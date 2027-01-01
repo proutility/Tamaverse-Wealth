@@ -1,6 +1,6 @@
-# Tamaverse Wealth
+# ArTama — Tata Aset, Mutasi & Anggaran
 
-Aplikasi web manajemen keuangan pribadi & aset berbasis HTML/CSS/Vanilla JS, Firebase (Google Auth & Cloud Firestore), dan GitHub Pages — tanpa build step.
+Aplikasi web manajemen keuangan pribadi & aset (sebelumnya *Tamaverse Wealth*) berbasis HTML/CSS/Vanilla JS, Firebase (Google Auth & Cloud Firestore), dan GitHub Pages — tanpa build step.
 
 **Live demo:** https://proutility.github.io/Tamaverse-Wealth/
 

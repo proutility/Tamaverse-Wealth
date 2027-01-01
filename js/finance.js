@@ -582,7 +582,7 @@ window.exportTrxToCSV = function() {
             t.amount
         ]);
     });
-    downloadCSV("Tamaverse-Wealth_Mutasi_Keuangan.csv", rows);
+    downloadCSV("ArTama_Mutasi_Keuangan.csv", rows);
 };
 
 // 3. Fungsi Render Donut Chart Kategori di Laporan

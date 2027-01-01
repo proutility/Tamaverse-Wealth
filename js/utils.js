@@ -1,4 +1,35 @@
 // Tamaverse Wealth - Shared Helpers & UI Utilities
+// ArTama Theme Manager (Light / Dark)
+const THEME_STORAGE_KEY = 'artama_theme';
+
+function applySavedTheme() {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY) || 'light';
+    if (saved === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+    } else {
+        document.documentElement.removeAttribute('data-theme');
+    }
+    updateThemeIcons(saved);
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) metaTheme.setAttribute('content', saved === 'dark' ? '#0b1120' : '#064e3b');
+}
+
+function updateThemeIcons(theme) {
+    document.querySelectorAll('.theme-toggle-icon').forEach(icon => {
+        icon.className = theme === 'dark'
+            ? 'fas fa-sun theme-toggle-icon'
+            : 'fas fa-moon theme-toggle-icon';
+    });
+}
+
+function toggleTheme() {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const next = isDark ? 'light' : 'dark';
+    localStorage.setItem(THEME_STORAGE_KEY, next);
+    applySavedTheme();
+}
+
+applySavedTheme();
 
 // ========================================================
 // Fungsi Tombol Menu HP (Buka/Tutup Sidebar)

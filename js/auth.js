@@ -59,9 +59,16 @@ function renderLandingPage() {
               <div class="login-hero">
                   <div class="landing-nav">
                       <div class="nav-left">
-                          <img src="logo.png" alt="Logo" style="width: 65px; height: 65px; object-fit: contain; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.08));">
-                          <div style="width: 2px; height: 40px; background: #cbd5e1; border-radius: 2px;"></div>
-                          <strong style="font-size: 1.6rem; color: #1e293b; letter-spacing: -0.5px;">TamaverseWealth</strong>
+                          <div class="artama-brand-anim">
+                              <img src="logo.png" alt="ArTama" class="artama-badge">
+                              <div class="artama-word-wrap">
+                                  <div class="artama-word-line">
+                                      <span class="artama-letter artama-ch-A" style="color:#0f172a;">A</span><span class="artama-expand artama-slot-r"><span class="artama-letter artama-ch-r" style="color:#0f172a;">r</span></span><span class="artama-letter is-accent artama-ch-T">T</span><span class="artama-expand artama-slot-ama"><span class="artama-letter is-accent artama-ch-a1">a</span><span class="artama-letter is-accent artama-ch-m">m</span><span class="artama-letter is-accent artama-ch-a2">a</span></span>
+                                  </div>
+                                  <div class="artama-accent-bar"></div>
+                                  <div class="artama-tagline" style="color:#64748b;">Tata Aset, Mutasi &amp; Anggaran</div>
+                              </div>
+                          </div>
                       </div>
                       <div></div>
                       <button class="nav-right-btn" onclick="login()">
@@ -112,19 +119,23 @@ function renderLandingPage() {
                           if(langText.innerText === 'ID') {
                               langText.innerText = 'EN';
                               this.querySelector('#langFlag').innerText = '🇺🇸';
-                              heroText.innerHTML = 'Track Assets, Budgets & Stocks<br>Easily inside Tamaverse';
+                              heroText.innerHTML = 'Track Assets, Money &amp; Allocation<br>Easily inside ArTama';
                           } else {
                               langText.innerText = 'ID';
                               this.querySelector('#langFlag').innerText = '🇮🇩';
-                              heroText.innerHTML = 'Catat Aset, Budgeting & Saham<br>Praktis Langsung di Tamaverse';
+                              heroText.innerHTML = 'Tata Aset, Mutasi &amp; Anggaran<br>Praktis Langsung di ArTama';
                           }
                       " style="background: rgba(255,255,255,0.15); padding: 6px 12px; border-radius: 20px; color: white; font-size: 0.85rem; font-weight: 700; display: flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; z-index: 2; position: relative;">
                           <span id="langFlag" style="font-size: 1.1rem;">🇮🇩</span> <span id="langText">ID</span>
                       </div>
                       
-                      <!-- Teks Logo TAMAWEALTH (Sekarang dijamin di tengah) -->
+                      <!-- Teks Logo ArTama (Tengah layar dengan animasi AT -> ArTama) -->
                       <div class="mobile-logo-text">
-                          TAMA<span style="font-family: 'Inter', sans-serif; font-size: 0.8rem; font-weight: 500; letter-spacing: 4px; margin-top: 2px;">WEALTH</span>
+                          <div class="artama-brand-anim is-light-on-dark">
+                              <div class="artama-word-line">
+                                  <span class="artama-letter artama-ch-A">A</span><span class="artama-expand artama-slot-r"><span class="artama-letter artama-ch-r">r</span></span><span class="artama-letter is-accent artama-ch-T">T</span><span class="artama-expand artama-slot-ama"><span class="artama-letter is-accent artama-ch-a1">a</span><span class="artama-letter is-accent artama-ch-m">m</span><span class="artama-letter is-accent artama-ch-a2">a</span></span>
+                              </div>
+                          </div>
                       </div>
                       
                       <div style="background: rgba(255,255,255,0.15); padding: 6px 12px; border-radius: 20px; color: white; font-size: 0.85rem; font-weight: 700; display: flex; align-items: center; gap: 6px; z-index: 2; position: relative;">
@@ -132,7 +143,7 @@ function renderLandingPage() {
                       </div>
                   </div>
 
-                  <h2 id="mobileHeroText" style="color: white; font-size: 1.2rem; text-align: center; line-height: 1.5; margin-bottom: auto; font-weight: 700; letter-spacing: -0.3px; text-shadow: 0 2px 4px rgba(0,0,0,0.2);">Catat Aset, Budgeting & Saham<br>Praktis Langsung di Tamaverse</h2>
+                  <h2 id="mobileHeroText" style="color: white; font-size: 1.2rem; text-align: center; line-height: 1.5; margin-bottom: auto; font-weight: 700; letter-spacing: -0.3px; text-shadow: 0 2px 4px rgba(0,0,0,0.2);">Tata Aset, Mutasi &amp; Anggaran<br>Praktis Langsung di ArTama</h2>
                   <div style="width: 100%; flex: 1; display: flex; justify-content: center; align-items: center; padding-top: 10px; padding-bottom: 10px;">
                       <img src="illustration.png" alt="Ilustrasi" onerror="this.src='logo.png'; this.style.filter='brightness(0) invert(1) opacity(0.5)';" style="max-height: 260px; max-width: 100%; object-fit: contain; z-index: 10; animation: floatMobile 4s ease-in-out infinite; filter: drop-shadow(0 10px 15px rgba(0,0,0,0.2)); transform: scale(1.05);">
                   </div>
@@ -186,15 +197,22 @@ function unlockApp() {
     
     let loaderWrapper = document.createElement('div');
     loaderWrapper.id = 'premium-loader';
-    loaderWrapper.setAttribute('style', 'position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; background: rgba(248, 250, 252, 0.95); z-index: 9999999; display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0; padding: 0; left: 0; top: 0;');
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    loaderWrapper.setAttribute('style', `position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; background: ${isDark ? 'rgba(11, 17, 32, 0.98)' : 'rgba(244, 247, 245, 0.98)'}; z-index: 9999999; display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0; padding: 0; left: 0; top: 0; backdrop-filter: blur(8px);`);
     
     loaderWrapper.innerHTML = `
-        <div style="position: relative; display: flex; justify-content: center; align-items: center; margin-bottom: 25px;">
-            <div style="width: 75px; height: 75px; border: 4px solid #e0f2fe; border-top-color: #0ea5e9; border-radius: 50%; animation: spinLoader 1s linear infinite; box-shadow: 0 4px 15px rgba(14, 165, 233, 0.2);"></div>
-            <i class="fas fa-wallet" style="position: absolute; font-size: 1.5rem; color: #0ea5e9; animation: pulseIcon 1.5s ease-in-out infinite;"></i>
+        <div class="artama-brand-anim is-splash">
+            <img src="logo.png" alt="ArTama" class="artama-badge">
+            <div class="artama-word-wrap">
+                <div class="artama-word-line">
+                    <span class="artama-letter artama-ch-A">A</span><span class="artama-expand artama-slot-r"><span class="artama-letter artama-ch-r">r</span></span><span class="artama-letter is-accent artama-ch-T">T</span><span class="artama-expand artama-slot-ama"><span class="artama-letter is-accent artama-ch-a1">a</span><span class="artama-letter is-accent artama-ch-m">m</span><span class="artama-letter is-accent artama-ch-a2">a</span></span>
+                </div>
+                <div class="artama-accent-bar"></div>
+                <div class="artama-tagline">Tata Aset, Mutasi &amp; Anggaran</div>
+            </div>
         </div>
-        <h3>Menyiapkan Dashboard</h3>
-        <p>Mengambil data keuangan Anda...</p>
+        <div class="artama-splash-progress"></div>
+        <p style="margin-top: 14px; font-size: 0.85rem; color: var(--muted);">Menyiapkan dashboard keuangan Anda...</p>
     `;
     document.body.appendChild(loaderWrapper);
 
@@ -206,7 +224,8 @@ function unlockApp() {
             // Langsung buka halaman sesuai pilihan Fast Menu atau Dashboard
             let target = window.targetPageAfterLogin || 'dashboard';
             showPage(target); 
-            update(); 
+            update();
+            applySavedTheme();
         } catch (error) {
             console.log("Abaikan error render sesaat:", error);
         } finally {
@@ -215,7 +234,7 @@ function unlockApp() {
             loaderWrapper.style.opacity = '0';
             setTimeout(() => loaderWrapper.remove(), 400); 
         }
-    }, 1200); 
+    }, 2000); 
 }
 
 // ==========================================

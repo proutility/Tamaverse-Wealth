@@ -417,7 +417,7 @@ function exportGuestsToCSV() {
             (g.isAttending !== false) ? "Hadir" : "Batal/Ragu"
         ]);
     });
-    downloadCSV("Tamaverse-wealth_Wedding_GuestList.csv", rows);
+    downloadCSV("ArTama_Wedding_GuestList.csv", rows);
 }
 
 function changeGuestSort(val) { currentGuestSort = val; renderWedding(); }
@@ -749,7 +749,7 @@ window.exportVendorToExcel = function() {
     worksheet.getRow(1).fill = {
         type: 'pattern',
         pattern: 'solid',
-        fgColor: { argb: 'FF3B82F6' } // Warna biru bawaan TamaWealth
+        fgColor: { argb: 'FF064E3B' } // Warna emerald ArTama
     };
     worksheet.getRow(1).alignment = { vertical: 'middle', horizontal: 'center' };
 
@@ -812,7 +812,7 @@ window.exportVendorToExcel = function() {
     // 6. Compile dan Download File Excel (.xlsx)
     workbook.xlsx.writeBuffer().then((data) => {
         let blob = new Blob([data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-        saveAs(blob, 'Tamaverse_Wedding_Vendors.xlsx');
+        saveAs(blob, 'ArTama_Wedding_Vendors.xlsx');
     });
 };
 

@@ -17,39 +17,49 @@ return `
 </div>
 
 <div class="mobile-only-header">
-   <div style="display:flex; align-items:center; gap:12px;">
-      <img src="logo.png" style="width: 65px; height: 65px; object-fit: contain; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.05));">
-      <div style="width: 2px; height: 35px; background: #cbd5e1; border-radius: 2px;"></div>
-      <strong style="font-size:1.3rem; color:#1e293b; letter-spacing: -0.5px;">TamaverseWealth</strong>
+   <div style="display:flex; align-items:center; gap:10px;">
+      <img src="logo.png" alt="ArTama" style="width: 42px; height: 42px; object-fit: contain; filter: drop-shadow(0 2px 6px rgba(6,78,59,0.18));">
+      <div class="brand-wordmark">
+         <strong style="font-size:1.2rem;">ArTama</strong>
+         <span style="font-size:0.62rem;">Tata Aset, Mutasi &amp; Anggaran</span>
+      </div>
    </div>
-   <i class="fas fa-bell" style="font-size:1.4rem; color:#64748b; cursor:pointer;" onclick="toggleNotif()"></i>
+   <div style="display:flex; align-items:center; gap:8px;">
+      <button class="header-icon-btn" style="width:38px; height:38px; border-radius:10px;" onclick="toggleTheme()" title="Ganti Tema"><i class="fas fa-moon theme-toggle-icon" style="font-size:1rem;"></i></button>
+      <button class="header-icon-btn" style="width:38px; height:38px; border-radius:10px;" onclick="toggleNotif()" title="Notifikasi"><i class="fas fa-bell" style="font-size:1rem; color:var(--warning);"></i></button>
+   </div>
 </div>
 
-<div class="desktop-global-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid #e2e8f0;">
-     <div style="display: flex; align-items: center; gap: 15px;">
-         <img src="logo.png" style="width: 85px; height: 85px; object-fit: contain; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.08));" alt="Logo">
-         
-         <div style="width: 2px; height: 45px; background: #cbd5e1; border-radius: 2px;"></div>
-         
-         <strong style="font-size:1.6rem; color:#1e293b; letter-spacing: -0.5px;">TamaverseWealth</strong>
+<div class="desktop-global-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid var(--border);">
+     <div style="display: flex; align-items: center; gap: 14px;">
+         <img src="logo.png" style="width: 52px; height: 52px; object-fit: contain; filter: drop-shadow(0 4px 10px rgba(6,78,59,0.18));" alt="ArTama">
+         <div style="width: 1.5px; height: 34px; background: var(--border); border-radius: 2px;"></div>
+         <div class="brand-wordmark">
+             <strong>ArTama</strong>
+             <span>Tata Aset, Mutasi &amp; Anggaran</span>
+         </div>
      </div>
      
-     <div style="display: flex; align-items: center; gap: 12px;">
-        <button id="globalBackBtn" onclick="showPage('dashboard')" style="display: none; background: #3b82f6; color: white; border: none; padding: 10px 20px; border-radius: 20px; font-weight: 600; cursor: pointer; transition: 0.2s; align-items: center; gap: 8px; font-size: 0.95rem; box-shadow: 0 4px 10px rgba(59, 130, 246, 0.3);" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
+     <div style="display: flex; align-items: center; gap: 10px;">
+        <button id="globalBackBtn" onclick="showPage('dashboard')" style="display: none; background: var(--primary); color: white; border: none; padding: 10px 20px; border-radius: 20px; font-weight: 600; cursor: pointer; transition: 0.2s; align-items: center; gap: 8px; font-size: 0.95rem; box-shadow: 0 4px 10px rgba(6, 78, 59, 0.25);" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
             <i class="fas fa-chevron-left" style="font-size: 0.85rem;"></i> Kembali
         </button>
 
-        <div onclick="toggleHideBalance()" style="display: flex; align-items: center; justify-content: center; background: white; width: 42px; height: 42px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.05); cursor: pointer; border: 1px solid #e2e8f0; transition: 0.2s; box-sizing: border-box; padding: 0;" title="Sembunyikan/Tampilkan Saldo" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='white'">
-            <i class="fas fa-eye toggle-eye-icon" style="font-size:1.2rem; color:#94a3b8; margin: 0;"></i>
-        </div>
-        
-        <div class="desktop-bell" onclick="toggleNotif()" style="display: flex; align-items: center; justify-content: center; background: white; width: 42px; height: 42px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.05); cursor: pointer; border: 1px solid #e2e8f0; transition: 0.2s; box-sizing: border-box; padding: 0;" title="Notifikasi" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='white'">
-           <i class="fas fa-bell" style="font-size:1.2rem; color:var(--warning); margin: 0;"></i>
-        </div>
+        <button class="header-icon-btn" onclick="toggleTheme()" title="Mode Gelap / Terang">
+            <i class="fas fa-moon theme-toggle-icon"></i>
+        </button>
 
-        <div onclick="showPage('profil')" style="display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; background: white; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.05); cursor: pointer; border: 1px solid #e2e8f0; transition: 0.2s; box-sizing: border-box; padding: 0;" title="Profil Saya" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='white'">
-             <i class="fas fa-user-circle" style="font-size:1.5rem; color:var(--primary); margin: 0;"></i>
-        </div>
+        <button class="header-icon-btn" onclick="toggleHideBalance()" title="Sembunyikan/Tampilkan Saldo">
+            <i class="fas fa-eye toggle-eye-icon"></i>
+        </button>
+        
+        <button class="header-icon-btn desktop-bell" onclick="toggleNotif()" title="Notifikasi">
+           <i class="fas fa-bell" style="color:var(--warning);"></i>
+        </button>
+
+        <button class="header-icon-btn" onclick="showPage('profil')" title="Profil Saya">
+             <i class="fas fa-user-circle" style="font-size:1.35rem; color:var(--primary);"></i>
+        </button>
      </div>
 </div>
 
@@ -72,7 +82,7 @@ return `
   
   <div style="margin-bottom: 20px; display:flex; justify-content:space-between; align-items:center;">
       <h3 style="margin:0; font-size:1.2rem; color:#1e293b; font-weight: 800;">Ringkasan Keuangan</h3>
-      <span style="font-size:0.85rem; color:var(--primary); font-weight:700; cursor:pointer; background: #e0f2fe; padding: 6px 12px; border-radius: 8px;" onclick="update()"><i class="fas fa-sync-alt"></i> Refresh</span>
+      <span style="font-size:0.85rem; color:var(--primary); font-weight:700; cursor:pointer; background: var(--primary-soft); padding: 6px 12px; border-radius: 8px;" onclick="update()"><i class="fas fa-sync-alt"></i> Refresh</span>
   </div>
   
   <div id="debtReminderContainer"></div>

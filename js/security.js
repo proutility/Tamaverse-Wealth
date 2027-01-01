@@ -184,11 +184,11 @@ async function registerBiometricForCurrentUser() {
         const cred = await navigator.credentials.create({
             publicKey: {
                 challenge,
-                rp: { name: "Tamaverse Wealth", id: window.location.hostname },
+                rp: { name: "ArTama", id: window.location.hostname },
                 user: {
                     id: userIdBytes,
                     name: auth.currentUser?.email || currentUid,
-                    displayName: currentUser || "Tamaverse User"
+                    displayName: currentUser || "ArTama User"
                 },
                 pubKeyCredParams: [
                     { type: "public-key", alg: -7 },   // ES256
