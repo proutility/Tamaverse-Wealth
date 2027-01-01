@@ -1,0 +1,718 @@
+// Tamaverse Wealth - Main App Layout, Navigation & Notifications
+
+function mainApp(){
+return `
+<div class="main-content" style="position: relative; width: 100%; max-width: 1100px; margin: 0 auto; padding: 0 15px 50px 15px; box-sizing: border-box;">
+
+<button class="hide-on-mobile" onclick="logout()" style="position: fixed; bottom: 30px; left: 30px; background: white; color: #ef4444; border: 1px solid #fecaca; padding: 12px 20px; border-radius: 12px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.15); z-index: 9999; display: flex; align-items: center; gap: 8px; transition: all 0.2s ease;" onmouseover="this.style.background='#fef2f2'; this.style.transform='translateY(-2px)';" onmouseout="this.style.background='white'; this.style.transform='translateY(0)';">
+    <i class="fas fa-sign-out-alt" style="font-size: 1.2rem;"></i> Logout
+</button>
+
+<div id="notifPanel" class="notif-panel">
+    <div class="notif-header">
+        <span><i class="fas fa-bell" style="color:var(--warning);"></i> Notifikasi</span>
+        <i class="fas fa-times" style="color:#94a3b8; cursor:pointer;" onclick="toggleNotif()"></i>
+    </div>
+    <div id="notifBody" class="notif-body"></div>
+</div>
+
+<div class="mobile-only-header">
+   <div style="display:flex; align-items:center; gap:12px;">
+      <img src="logo.png" style="width: 65px; height: 65px; object-fit: contain; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.05));">
+      <div style="width: 2px; height: 35px; background: #cbd5e1; border-radius: 2px;"></div>
+      <strong style="font-size:1.3rem; color:#1e293b; letter-spacing: -0.5px;">TamaverseWealth</strong>
+   </div>
+   <i class="fas fa-bell" style="font-size:1.4rem; color:#64748b; cursor:pointer;" onclick="toggleNotif()"></i>
+</div>
+
+<div class="desktop-global-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid #e2e8f0;">
+     <div style="display: flex; align-items: center; gap: 15px;">
+         <img src="logo.png" style="width: 85px; height: 85px; object-fit: contain; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.08));" alt="Logo">
+         
+         <div style="width: 2px; height: 45px; background: #cbd5e1; border-radius: 2px;"></div>
+         
+         <strong style="font-size:1.6rem; color:#1e293b; letter-spacing: -0.5px;">TamaverseWealth</strong>
+     </div>
+     
+     <div style="display: flex; align-items: center; gap: 12px;">
+        <button id="globalBackBtn" onclick="showPage('dashboard')" style="display: none; background: #3b82f6; color: white; border: none; padding: 10px 20px; border-radius: 20px; font-weight: 600; cursor: pointer; transition: 0.2s; align-items: center; gap: 8px; font-size: 0.95rem; box-shadow: 0 4px 10px rgba(59, 130, 246, 0.3);" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
+            <i class="fas fa-chevron-left" style="font-size: 0.85rem;"></i> Kembali
+        </button>
+
+        <div onclick="toggleHideBalance()" style="display: flex; align-items: center; justify-content: center; background: white; width: 42px; height: 42px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.05); cursor: pointer; border: 1px solid #e2e8f0; transition: 0.2s; box-sizing: border-box; padding: 0;" title="Sembunyikan/Tampilkan Saldo" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='white'">
+            <i class="fas fa-eye toggle-eye-icon" style="font-size:1.2rem; color:#94a3b8; margin: 0;"></i>
+        </div>
+        
+        <div class="desktop-bell" onclick="toggleNotif()" style="display: flex; align-items: center; justify-content: center; background: white; width: 42px; height: 42px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.05); cursor: pointer; border: 1px solid #e2e8f0; transition: 0.2s; box-sizing: border-box; padding: 0;" title="Notifikasi" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='white'">
+           <i class="fas fa-bell" style="font-size:1.2rem; color:var(--warning); margin: 0;"></i>
+        </div>
+
+        <div onclick="showPage('profil')" style="display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; background: white; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.05); cursor: pointer; border: 1px solid #e2e8f0; transition: 0.2s; box-sizing: border-box; padding: 0;" title="Profil Saya" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='white'">
+             <i class="fas fa-user-circle" style="font-size:1.5rem; color:var(--primary); margin: 0;"></i>
+        </div>
+     </div>
+</div>
+
+<div id="dashboard" class="page">
+  <div class="mobile-banner">
+     <img src="banner.jpg" alt="Banner">
+     <div id="headerGreeting" class="mobile-banner-text">${getGreeting()}, ${escapeHtml(userProfile.fullname || currentUser)}! ${getGreetingIcon()}</div>
+</div>
+
+ <div class="mobile-menu-grid">
+     <div class="menu-btn" onclick="showPage('aset')"><div class="icon-box" style="background:#e0f2fe; color:#0284c7;"><i class="fas fa-coins"></i></div><span>Asetku</span></div>
+     <div class="menu-btn" onclick="showPage('budgeting')"><div class="icon-box" style="background:#dcfce7; color:#16a34a;"><i class="fas fa-chart-pie"></i></div><span>Budgeting</span></div>
+     <div class="menu-btn" onclick="showPage('transaksi')"><div class="icon-box" style="background:#fef9c3; color:#ca8a04;"><i class="fas fa-exchange-alt"></i></div><span>Mutasi</span></div>
+     <div class="menu-btn" onclick="showPage('target')"><div class="icon-box" style="background:#f3e8ff; color:#9333ea;"><i class="fas fa-bullseye"></i></div><span>Target</span></div>
+     <div class="menu-btn" onclick="showPage('wedding')"><div class="icon-box" style="background:#fce7f3; color:#db2777;"><i class="fas fa-ring"></i></div><span>Wedding</span></div>
+     <div class="menu-btn" onclick="showPage('hutang')"><div class="icon-box" style="background:#fee2e2; color:#dc2626;"><i class="fas fa-hand-holding-usd"></i></div><span>Hutang</span></div>
+     <div class="menu-btn" onclick="showPage('kalkulator')"><div class="icon-box" style="background:#e0e7ff; color:#7c3aed;"><i class="fas fa-chart-line"></i></div><span>Saham</span></div>
+     <div class="menu-btn" onclick="showPage('laporan')"><div class="icon-box" style="background:#ccfbf1; color:#0d9488;"><i class="fas fa-file-invoice"></i></div><span>Laporan</span></div>
+  </div>
+  
+  <div style="margin-bottom: 20px; display:flex; justify-content:space-between; align-items:center;">
+      <h3 style="margin:0; font-size:1.2rem; color:#1e293b; font-weight: 800;">Ringkasan Keuangan</h3>
+      <span style="font-size:0.85rem; color:var(--primary); font-weight:700; cursor:pointer; background: #e0f2fe; padding: 6px 12px; border-radius: 8px;" onclick="update()"><i class="fas fa-sync-alt"></i> Refresh</span>
+  </div>
+  
+  <div id="debtReminderContainer"></div>
+  
+  <div class="grid-3" style="margin-bottom: 25px;">
+    <div class="card card-saldo" style="position: relative; border: none; box-shadow: 0 10px 25px rgba(37, 99, 235, 0.35);">
+      <h3 style="display:flex; align-items:center; margin-bottom: 5px; font-weight: 600; font-size: 1rem;"><div class="icon-glass"><i class="fas fa-wallet"></i></div> Saldo Kas (Liquid)</h3>
+      <h2 style="position: relative; font-size: 2.2rem; margin: 15px 0 5px 0; font-weight: 800;">Rp <span id="balance">0</span> <span id="balanceAnim" class="anim-float" style="right: 20px; top: 25px;"></span></h2>
+    </div>
+    <div class="card card-kekayaan" style="position: relative; border: none; box-shadow: 0 10px 25px rgba(5, 150, 105, 0.35);">
+      <h3 style="display:flex; align-items:center; margin-bottom: 5px; font-weight: 600; font-size: 1rem;"><div class="icon-glass"><i class="fas fa-gem"></i></div> Total Kekayaan Bersih</h3>
+      <h2 style="position: relative; font-size: 2.2rem; margin: 15px 0 5px 0; font-weight: 800;">Rp <span id="wealth">0</span> <span id="wealthAnim" class="anim-float" style="right: 20px; top: 25px;"></span></h2>
+    </div>
+    <div class="card card-hutang" style="position: relative; border: none; box-shadow: 0 10px 25px rgba(220, 38, 38, 0.35);">
+      <h3 style="display:flex; align-items:center; margin-bottom: 5px; font-weight: 600; font-size: 1rem;"><div class="icon-glass"><i class="fas fa-file-invoice-dollar"></i></div> Total Hutang</h3>
+      <h2 style="position: relative; font-size: 2.2rem; margin: 15px 0 5px 0; font-weight: 800;">Rp <span id="totalDebtDisplay">0</span> <span id="debtAnim" class="anim-float" style="right: 20px; top: 25px;"></span></h2>
+    </div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <h3>Arus Kas Bulanan (Pemasukan vs Pengeluaran)</h3>
+      <div class="chart-controls">
+        <button onclick="renderMonthlyChart(3)">3 Bulan</button>
+        <button onclick="renderMonthlyChart(6)">6 Bulan</button>
+        <button onclick="renderMonthlyChart(12)" class="active">1 Tahun</button>
+      </div>
+      <div class="chart-container"><canvas id="barChart"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>Alokasi Semua Aset</h3>
+      <div class="chart-container" style="display: flex; justify-content: center;"><canvas id="donutChart"></canvas></div>
+    </div>
+  </div>
+  
+  <div id="financialHealthContainer" style="margin-top: 25px; margin-bottom: 10px;"></div>
+  
+</div>
+
+<div id="profil" class="page" style="display:none;">
+  <div class="header-with-picker">
+    <h2 class="header-title">Profil Saya</h2>
+  </div>
+  <div class="card" style="max-width: 600px; margin: 0 auto;">
+    <div style="text-align: center; margin-bottom: 30px;">
+        <i class="fas fa-user-circle" style="font-size: 5rem; color: #cbd5e1; margin-bottom: 10px;"></i>
+        <h3 style="margin:0; color:#1e293b;">${escapeHtml(currentUser)}</h3>
+        <p style="color:#64748b; font-size:0.9rem; margin-top:5px;">Akun Google Tertaut</p>
+    </div>
+    <div class="form-group" style="flex-direction: column; align-items: stretch; gap: 15px;">
+        <div style="display:flex; flex-direction:column; gap:5px;">
+            <label style="font-size:0.85rem; font-weight:700; color:#475569; text-transform:uppercase;">Nama Lengkap</label>
+            <input type="text" id="profName" placeholder="Masukkan nama lengkap..." value="${escapeHtml(userProfile.fullname || '')}">
+        </div>
+        <div style="display:flex; flex-direction:column; gap:5px;">
+            <label style="font-size:0.85rem; font-weight:700; color:#475569; text-transform:uppercase;">No. Handphone / WhatsApp</label>
+            <input type="text" id="profPhone" placeholder="0812xxxxxx" value="${escapeHtml(userProfile.phone || '')}">
+        </div>
+        <div style="display:flex; flex-direction:column; gap:5px;">
+            <label style="font-size:0.85rem; font-weight:700; color:#475569; text-transform:uppercase;">Kota / Domisili</label>
+            <input type="text" id="profCity" placeholder="Serang, Bekasi, dll" value="${escapeHtml(userProfile.city || '')}">
+        </div>
+        <div style="display:flex; flex-direction:column; gap:5px;">
+            <label style="font-size:0.85rem; font-weight:700; color:#475569; text-transform:uppercase;">Instansi / Satker Kerja</label>
+            <input type="text" id="profJob" placeholder="Nama kantor/tempat kerja..." value="${escapeHtml(userProfile.job || '')}">
+        </div>
+        <button class="action" style="margin-top: 15px;" onclick="saveProfile()"><i class="fas fa-save"></i> Simpan Profil</button>
+    </div>
+    <hr style="border:none; border-top:1px dashed #e2e8f0; margin: 30px 0;">
+    <button id="btnToggleBiometric" class="action" style="width: 100%; padding: 14px; font-size: 1rem; border-radius: 8px; background: #0f766e; margin-bottom: 12px;" onclick="toggleBiometricForCurrentUser()"><i class="fas fa-fingerprint"></i> Aktifkan Biometrik Perangkat Ini</button>
+    <button class="btn-danger" style="width: 100%; padding: 14px; font-size: 1rem; border-radius: 8px;" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+  </div>
+</div>
+
+<div id="kalkulator" class="page" style="display:none;">
+  <div class="header-with-picker" style="margin-bottom: 20px;">
+    <h2 class="header-title">Kalkulator Saham</h2>
+  </div>
+
+  <div class="card" style="border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 4px 10px rgba(0,0,0,0.02); padding: 30px; margin-bottom: 25px;">
+    <h3 style="color:#1e293b; margin-top: 0; margin-bottom: 25px; display: flex; align-items: center; gap: 12px; font-size: 1.2rem;">
+      <div style="width: 42px; height: 42px; background: #e0f2fe; color: #0284c7; border-radius: 12px; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 2px 4px rgba(255,255,255,0.5);"><i class="fas fa-calculator"></i></div> 
+      Average Down Calculator
+    </h3>
+    
+    <div style="display:flex; gap:30px; flex-wrap:wrap;">
+      <div style="flex:1; min-width: 250px; display: flex; flex-direction: column; gap: 20px;">
+        <div style="background: #f8fafc; padding: 20px; border-radius: 14px; border: 1px solid #f1f5f9;">
+            <label style="font-size: 0.75rem; font-weight: 800; color: #64748b; letter-spacing: 0.5px;">POSISI AWAL SAAT INI</label>
+            <div style="display:flex; gap:10px; margin-top: 12px;">
+                <input type="number" id="calcLot1" placeholder="Jumlah Lot" style="flex: 1; width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #cbd5e1; outline: none; transition: 0.2s;" onfocus="this.style.borderColor='#3b82f6'">
+                <input type="number" id="calcPrice1" placeholder="Harga Beli (Rp)" style="flex: 1; width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #cbd5e1; outline: none; transition: 0.2s;" onfocus="this.style.borderColor='#3b82f6'">
+            </div>
+        </div>
+        
+        <div style="background: #f8fafc; padding: 20px; border-radius: 14px; border: 1px solid #f1f5f9;">
+            <label style="font-size: 0.75rem; font-weight: 800; color: #64748b; letter-spacing: 0.5px;">RENCANA TOP UP</label>
+            <div style="display:flex; gap:10px; margin-top: 12px;">
+                <input type="number" id="calcLot2" placeholder="Jumlah Lot" style="flex: 1; width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #cbd5e1; outline: none; transition: 0.2s;" onfocus="this.style.borderColor='#3b82f6'">
+                <input type="number" id="calcPrice2" placeholder="Harga Target (Rp)" style="flex: 1; width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #cbd5e1; outline: none; transition: 0.2s;" onfocus="this.style.borderColor='#3b82f6'">
+            </div>
+        </div>
+        
+        <button onclick="calculateAvg()" style="width: 100%; padding: 14px; border-radius: 10px; font-weight: 700; background: #3b82f6; color: white; border: none; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3); cursor: pointer; transition: 0.2s; display: flex; justify-content: center; align-items: center; gap: 8px;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
+          <i class="fas fa-magic"></i> Hitung Average
+        </button>
+      </div>
+      
+      <div style="flex:1; min-width: 250px; background: linear-gradient(135deg, #f0f9ff, #e0f2fe); padding:30px; border-radius:16px; border: 1px solid #bae6fd; display: flex; flex-direction: column; justify-content: center; box-shadow: 0 10px 25px rgba(2, 132, 199, 0.05);">
+        <span style="font-size: 0.8rem; color:#0369a1; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;">Average Baru Anda</span>
+        <h2 id="resAvg" style="color:#0284c7; font-size: 2.8rem; font-weight: 800; margin: 5px 0 25px 0; text-shadow: 0 2px 4px rgba(2,132,199,0.1);">Rp 0</h2>
+        
+        <div style="display: flex; justify-content: space-between; border-top: 1px dashed #7dd3fc; padding-top: 20px;">
+            <div>
+                <span style="font-size: 0.75rem; color:#0284c7; font-weight: 700;">TOTAL LOT</span>
+                <div id="resLot" style="font-weight:800; font-size: 1.2rem; color: #0f172a; margin-top: 4px;">0 Lot</div>
+            </div>
+            <div style="text-align: right;">
+                <span style="font-size: 0.75rem; color:#0284c7; font-weight: 700;">MODAL TAMBAHAN</span>
+                <div id="resFunds" style="color:#ef4444; font-weight:800; font-size: 1.2rem; margin-top: 4px;">Rp 0</div>
+            </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 4px 10px rgba(0,0,0,0.02); padding: 30px;">
+    <h3 style="color:#1e293b; margin-top: 0; margin-bottom: 25px; display: flex; align-items: center; gap: 12px; font-size: 1.2rem;">
+      <div style="width: 42px; height: 42px; background: #dcfce7; color: #16a34a; border-radius: 12px; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 2px 4px rgba(255,255,255,0.5);"><i class="fas fa-chart-line"></i></div> 
+      Profit / Loss Calculator (TP & SL)
+    </h3>
+    
+    <div style="display:flex; gap:30px; flex-wrap:wrap;">
+      <div style="flex:1; min-width: 250px; display: flex; flex-direction: column; gap: 20px;">
+        <div style="background: #f8fafc; padding: 20px; border-radius: 14px; border: 1px solid #f1f5f9;">
+            <label style="font-size: 0.75rem; font-weight: 800; color: #64748b; letter-spacing: 0.5px;">SIMULASI TRANSAKSI</label>
+            <div style="display:flex; gap:10px; margin-top: 12px;">
+                <input type="number" id="calcLotPL" placeholder="Jumlah Lot" style="flex: 1; width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #cbd5e1; outline: none; transition: 0.2s;" onfocus="this.style.borderColor='#3b82f6'">
+                <input type="number" id="calcBuyPrice" placeholder="Harga Beli (Rp)" style="flex: 1; width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #cbd5e1; outline: none; transition: 0.2s;" onfocus="this.style.borderColor='#3b82f6'">
+            </div>
+            <div style="margin-top: 10px;">
+                <input type="number" id="calcSellPrice" placeholder="Harga Jual / Target (Rp)" style="width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #cbd5e1; outline: none; transition: 0.2s;" onfocus="this.style.borderColor='#3b82f6'">
+            </div>
+        </div>
+        
+        <button onclick="calculatePL()" style="width: 100%; padding: 14px; border-radius: 10px; font-weight: 700; background: #3b82f6; color: white; border: none; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3); cursor: pointer; transition: 0.2s; display: flex; justify-content: center; align-items: center; gap: 8px;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
+          <i class="fas fa-bullseye"></i> Hitung Profit / Loss
+        </button>
+      </div>
+      
+      <div style="flex:1; min-width: 250px; background: #ffffff; padding:30px; border-radius:16px; border: 1px solid #e2e8f0; display: flex; flex-direction: column; justify-content: center; box-shadow: 0 10px 25px rgba(0,0,0,0.03);">
+        <span style="font-size: 0.8rem; color:#64748b; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;">Estimasi Profit / Loss</span>
+        <div style="display: flex; align-items: baseline; gap: 12px; margin: 5px 0 25px 0;">
+            <h2 id="resPLNominal" style="color:#1e293b; font-size: 2.4rem; font-weight: 800; margin: 0; letter-spacing: -0.5px;">Rp 0</h2>
+            <span id="resPLPercent" style="font-size: 1.1rem; font-weight: 800; padding: 6px 12px; border-radius: 8px; background: #f1f5f9; color: #475569;">0.00%</span>
+        </div>
+        
+        <div style="display: flex; justify-content: space-between; border-top: 1px dashed #cbd5e1; padding-top: 20px;">
+            <div>
+                <span style="font-size: 0.75rem; color:#64748b; font-weight: 700;">MODAL AWAL</span>
+                <div id="resModalAwal" style="font-weight:800; font-size: 1.1rem; color: #475569; margin-top: 4px;">Rp 0</div>
+            </div>
+            <div style="text-align: right;">
+                <span style="font-size: 0.75rem; color:#64748b; font-weight: 700;">TOTAL UANG KEMBALI</span>
+                <div id="resTotalReturn" style="color:#0f172a; font-weight:800; font-size: 1.2rem; margin-top: 4px;">Rp 0</div>
+            </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="laporan" class="page" style="display:none;">
+  <div class="header-with-picker" style="margin-bottom: 25px;">
+    <h2 class="header-title">Laporan Analytics</h2>
+    <div class="month-picker-capsule" onclick="try{document.getElementById('lapMonthFilter').showPicker()}catch(e){}" style="box-shadow: 0 2px 6px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; padding: 8px 16px;">
+      <i class="fas fa-calendar-alt text-primary"></i> <span id="lapMonthLabel" style="font-weight: 600;">Pilih Bulan</span>
+      <input type="month" id="lapMonthFilter" onchange="renderLaporan()" oninput="renderLaporan()">
+    </div>
+  </div>
+  
+  <div class="grid-3" id="laporanSummary" style="margin-bottom: 25px;"></div>
+  
+  <div style="display: flex; flex-wrap: wrap; gap: 20px;">
+      <div class="card" style="flex: 1; min-width: 300px; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 4px 10px rgba(0,0,0,0.02); padding: 25px; display: flex; flex-direction: column; align-items: center; background: white;">
+          <h3 style="margin-top: 0; margin-bottom: 25px; align-self: flex-start; color: #1e293b; font-size: 1.15rem; display: flex; align-items: center; gap: 12px;">
+              <div style="width: 38px; height: 38px; background: #f3e8ff; color: #9333ea; border-radius: 12px; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 2px 4px rgba(255,255,255,0.5);"><i class="fas fa-chart-pie"></i></div> 
+              Alokasi Pengeluaran
+          </h3>
+          <div class="chart-container" style="width:100%; max-width:350px; height:300px; position: relative;">
+              <canvas id="expenseDonutChart"></canvas>
+          </div>
+      </div>
+      
+      <div class="card" style="flex: 1.5; min-width: 320px; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 4px 10px rgba(0,0,0,0.02); padding: 25px; background: white;">
+          <h3 style="margin-top: 0; margin-bottom: 20px; color: #1e293b; font-size: 1.15rem; display: flex; align-items: center; gap: 12px;">
+              <div style="width: 38px; height: 38px; background: #fee2e2; color: #ef4444; border-radius: 12px; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 2px 4px rgba(255,255,255,0.5);"><i class="fas fa-fire"></i></div> 
+              Top 5 Pengeluaran Terbesar
+          </h3>
+          <div id="topExpenses" style="display:flex; flex-direction:column; gap:12px;"></div>
+      </div>
+  </div>
+</div>
+
+<div id="transaksi" class="page" style="display:none;">
+  <div class="header-with-picker">
+    <h2 class="header-title">Mutasi Keuangan</h2>
+  </div>
+  
+  <div class="card" style="border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px rgba(0,0,0,0.02); padding: 25px;">
+    <div class="form-group" style="display: flex; flex-direction: column; gap: 15px;">
+       <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+          <select id="type" style="flex: 1; min-width: 160px; padding: 12px; border-radius: 10px;" onchange="handleTypeChange()">
+            <option value="income">Pemasukan 📈</option>
+            <option value="expense">Pengeluaran 📉</option>
+            <option value="beli_aset">Beli Saham/Aset 🛒</option>
+            <option value="jual_aset">Jual Saham/Aset 💰</option>
+            <option value="transfer">Transfer Bank 🔄</option>
+          </select>
+          <select id="walletSelect" style="flex: 1.5; min-width: 160px; padding: 12px; border-radius: 10px;"><option value="">-- Rekening Sumber --</option></select>
+          <select id="assetTargetSelect" style="flex: 1.5; min-width: 160px; padding: 12px; border-radius: 10px; display: none;"><option value="">-- Target Aset --</option></select>
+       </div>
+       <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+          <select id="trxCategory" style="flex: 1.5; min-width: 160px; padding: 12px; border-radius: 10px;" onchange="handleTrxCategoryChange()"></select>
+          <select id="trxSubCategory" style="flex: 1.5; min-width: 160px; padding: 12px; border-radius: 10px; display: none;"></select>
+          <input type="text" id="customTrxCategory" placeholder="Ketik kategori baru..." style="flex: 1.5; min-width: 160px; padding: 12px; border-radius: 10px; display: none;">
+          <input type="number" id="amount" placeholder="Nominal (Rp)" style="flex: 1; min-width: 160px; padding: 12px; border-radius: 10px;">
+       </div>
+       <div style="display: flex; gap: 15px; flex-wrap: wrap; align-items: stretch;">
+          <input type="text" id="desc" placeholder="Keterangan transaksi..." style="flex: 2; min-width: 200px; padding: 12px; border-radius: 10px;">
+          <input type="date" id="date" onchange="updateDropdowns()" style="flex: 0.8; min-width: 140px; padding: 12px; border-radius: 10px; border: 1px solid #cbd5e1; outline: none;">
+          <button class="action" onclick="addTransaction()" style="flex: 1; min-width: 160px; border-radius: 10px; font-weight: 700; background: #3b82f6; color: white; border: none; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3); cursor: pointer;"><i class="fas fa-plus-circle"></i> Proses Transaksi</button>
+       </div>
+    </div>
+  </div>
+
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; flex-wrap:wrap; gap: 15px; padding: 0 5px;">
+      <h3 style="margin:0; color:#1e293b; font-size: 1.15rem; font-weight: 800;">Riwayat Transaksi</h3>
+      <div style="display:flex; gap:12px; align-items: center; flex-wrap:wrap;">
+          <div style="position: relative;">
+              <i class="fas fa-search" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #94a3b8;"></i>
+              <input type="text" id="searchTrx" placeholder="Cari mutasi..." oninput="update()" style="padding: 10px 10px 10px 40px; width: 200px; border-radius: 10px; border: 1px solid #cbd5e1; outline: none; transition: 0.2s;" onfocus="this.style.borderColor='#3b82f6'">
+          </div>
+          <input type="month" id="filterMonthTrx" onchange="update()" style="border-radius: 10px; border: 1px solid #cbd5e1; padding: 9px 14px; color: #475569; font-weight: 500; outline: none;">
+          <button onclick="exportTrxToCSV()" style="background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; padding: 10px 18px; border-radius: 10px; font-weight: 600; cursor: pointer; transition: 0.2s;" onmouseover="this.style.background='#dcfce7'" onmouseout="this.style.background='#f0fdf4'"><i class="fas fa-file-excel"></i> Export</button>
+      </div>
+  </div>
+  
+  <div class="card" style="padding: 0; overflow: hidden; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px rgba(0,0,0,0.02);">
+      <div id="trxList" style="display: flex; flex-direction: column;"></div>
+  </div>
+</div>
+
+<div id="budgeting" class="page" style="display:none;">
+  <div class="header-with-picker">
+    <h2 class="header-title">Anggaran Bulanan</h2>
+    <div class="month-picker-capsule" onclick="try{document.getElementById('budgetMonthFilter').showPicker()}catch(e){}">
+      <i class="fas fa-calendar-alt"></i> <span id="budgetMonthLabel">Pilih Bulan</span>
+      <input type="month" id="budgetMonthFilter" onchange="update()" oninput="update()">
+    </div>
+  </div>
+  <div id="budgetStatusCard" class="card" style="background: #f0f9ff; border: 1px solid #bae6fd; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+    <div style="flex: 1; min-width: 250px;">
+      <h3 id="budgetCardTitle" style="color: var(--primary-dark); margin-bottom: 5px;">Budgeting</h3>
+      <p style="margin: 0; font-size: 0.9rem; color: #64748b;">Target yang belum dibayar vs Saldo Kas saat ini.</p>
+    </div>
+    <div style="text-align: right; background: white; padding: 10px 20px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+      <h2 id="budgetVsLiquid" style="margin: 0; color: var(--text); font-size: 1.8rem;">Rp 0 / Rp 0</h2>
+    </div>
+  </div>
+  <div class="card">
+    <div class="form-group">
+      <select id="budgetCategory" style="flex: 1;" onchange="handleBudgetCategoryChange()"></select>
+      <input type="text" id="customBudgetCategory" placeholder="Ketik kategori baru..." style="flex: 1; display: none;">
+      <input type="number" id="budgetAmount" placeholder="Batas Maksimal (Rp)" style="flex: 1;">
+      <button class="action" onclick="addBudget()" style="flex: 1; min-width: 150px; border-radius: 10px; font-weight: 700; background: #3b82f6; color: white; border: none; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3); cursor: pointer;"><i class="fas fa-plus-circle"></i> Set Anggaran</button>
+    </div>
+  </div>
+  <div class="grid-2" id="budgetList"></div>
+</div>
+
+<div id="aset" class="page" style="display:none;">
+  <div class="header-with-picker">
+    <h2 class="header-title">Detail Aset & Portofolio</h2>
+    <div class="month-picker-capsule" onclick="try{document.getElementById('assetMonthFilter').showPicker()}catch(e){}">
+      <i class="fas fa-calendar-alt"></i> <span id="assetMonthLabel">Pilih Bulan</span>
+      <input type="month" id="assetMonthFilter" onchange="update()" oninput="update()">
+    </div>
+  </div>
+  <div class="card">
+    <div class="form-group">
+      <select id="assetType" style="flex: 0.5; min-width: 200px;" onchange="handleAssetTypeChange()">
+        <option value="rekening">Rekening Bank / RDN 💳</option>
+        <option value="saham">Saham (Ticker) 📈</option>
+        <option value="emas">Emas 🏅</option>
+        <option value="bergerak">Aset Bergerak 🚗</option>
+        <option value="nonbergerak">Aset Tetap 🏠</option>
+      </select>
+      <input id="assetName" placeholder="Nama (Misal: Saham INET, Seabank)">
+      <input type="number" id="assetLot" placeholder="Jml Lot" style="display:none; flex: 0.5;">
+      <input type="number" id="assetAvg" placeholder="Avg Beli (Rp)" step="any" style="display:none; flex: 0.5;">
+      <input type="number" id="assetValue" placeholder="Nilai Awal / Saldo (Rp)" step="any">
+      <button class="action" onclick="addAsset()" style="flex: 1; min-width: 150px; border-radius: 10px; font-weight: 700; background: #3b82f6; color: white; border: none; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3); cursor: pointer;"><i class="fas fa-plus-circle"></i> Tambah Aset</button>
+    </div>
+  </div>
+  <div style="margin-bottom: 15px; padding: 0 10px;">
+    <h3 style="margin: 0; color: #475569; font-size: 1.1rem;">Daftar Aset & Portofolio</h3>
+  </div>
+  <div id="assetListContainer"></div>
+</div>
+
+<div id="target" class="page" style="display:none;">
+  <div class="header-with-picker">
+    <h2 class="header-title">Target & Impian</h2>
+  </div>
+  
+  <div class="card" style="border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px rgba(0,0,0,0.02); padding: 25px;">
+    <div class="form-group" style="display: flex; gap: 15px; flex-wrap: wrap;">
+      <input id="goalName" placeholder="Nama Target (Misal: Biaya Nikah)" style="flex: 1.5; min-width: 200px; padding: 12px; border-radius: 10px;">
+      <input type="number" id="goalValue" placeholder="Nominal Target (Rp)" style="flex: 1; min-width: 160px; padding: 12px; border-radius: 10px;">
+      <button id="btnSelectSource" style="flex: 1; min-width: 180px; padding: 12px; border-radius: 10px; background: #f8fafc; color: #475569; border: 1px solid #cbd5e1; font-weight: 600; cursor: pointer; transition: 0.2s;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='#f8fafc'" onclick="openSourceModal('add')"><i class="fas fa-layer-group text-primary"></i> Semua Saldo Kas</button>
+      <button class="action" onclick="addGoal()" style="flex: 1; min-width: 160px; border-radius: 10px; font-weight: 700; background: #3b82f6; color: white; border: none; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3); cursor: pointer;"><i class="fas fa-plus-circle"></i> Simpan Target</button>
+    </div>
+  </div>
+  
+  <div class="grid-2" id="goalList" style="margin-top: 10px;"></div>
+</div>
+
+<div id="wedding" class="page" style="display:none;">
+  <div class="header-with-picker" style="margin-bottom: 20px;">
+    <h2 class="header-title" style="display: flex; align-items: center; gap: 12px; font-size: 1.5rem;">
+        <div style="width: 45px; height: 45px; background: linear-gradient(135deg, #fbcfe8, #f472b6); color: white; border-radius: 14px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(244, 114, 182, 0.3);"><i class="fas fa-ring"></i></div> 
+        Wedding Planner
+    </h2>
+  </div>
+
+  <div style="display: flex; gap: 8px; background: #f1f5f9; padding: 6px; border-radius: 16px; margin-bottom: 25px; overflow-x: auto; white-space: nowrap; border: 1px solid #e2e8f0;">
+      <button id="wed-tab-budget" class="wed-tab-btn" onclick="switchWedTab('budget')" style="flex:1; padding: 12px 20px; border-radius: 12px; border: none; font-weight: 700; cursor: pointer; transition: 0.3s; background: white; color: #db2777; box-shadow: 0 2px 8px rgba(0,0,0,0.05); font-size: 0.95rem;"><i class="fas fa-calculator" style="margin-right:6px;"></i> Budgeting</button>
+      <button id="wed-tab-vendor" class="wed-tab-btn" onclick="switchWedTab('vendor')" style="flex:1; padding: 12px 20px; border-radius: 12px; border: none; font-weight: 600; cursor: pointer; transition: 0.3s; background: transparent; color: #64748b; font-size: 0.95rem;"><i class="fas fa-store" style="margin-right:6px;"></i> Vendor Tracker</button>
+      <button id="wed-tab-guest" class="wed-tab-btn" onclick="switchWedTab('guest')" style="flex:1; padding: 12px 20px; border-radius: 12px; border: none; font-weight: 600; cursor: pointer; transition: 0.3s; background: transparent; color: #64748b; font-size: 0.95rem;"><i class="fas fa-users" style="margin-right:6px;"></i> Guest List</button>
+  </div>
+
+  <div id="wed-content-budget" class="wed-content">
+      <div class="card" style="background: linear-gradient(135deg, #f0f9ff, #e0f2fe); border: 1px solid #bae6fd; margin-bottom: 20px; border-radius: 16px; padding: 20px; box-shadow: 0 4px 10px rgba(14, 165, 233, 0.05);">
+         <h3 style="margin:0; color:#0369a1; display:flex; justify-content:space-between; align-items: center; flex-wrap: wrap; gap: 10px; font-weight: 700;">
+             <span style="display: flex; align-items: center; gap: 10px;"><div style="width:32px; height:32px; background:white; border-radius:8px; display:flex; align-items:center; justify-content:center; color:#0ea5e9;"><i class="fas fa-bullseye"></i></div> Patokan Maksimal (Dari Target):</span>
+             <strong id="wedMaxBudget" style="font-size: 1.6rem; color: #0284c7;">Rp 0</strong>
+         </h3>
+      </div>
+      <div class="card" style="border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px rgba(0,0,0,0.02); padding: 25px;">
+        <div class="form-group" style="display: flex; flex-wrap: wrap; gap: 15px;">
+          <input id="wedBudgetItem" placeholder="Item (Catering, Venue, dll)" style="flex: 1.5; min-width: 180px; padding: 12px; border-radius: 10px;">
+          <input type="number" id="wedBudgetTarget" placeholder="Alokasi Target (Rp)" style="flex: 1; min-width: 150px; padding: 12px; border-radius: 10px;">
+          <input id="wedBudgetNotes" placeholder="Keterangan / Link IG Vendor" style="flex: 2; min-width: 200px; padding: 12px; border-radius: 10px;">
+         <button class="action" onclick="addWedBudget()" style="flex: 1; min-width: 150px; border-radius: 10px; font-weight: 700; background: #3b82f6; color: white; border: none; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3); cursor: pointer;"><i class="fas fa-plus"></i> Tambah Item</button>
+        </div>
+      </div>
+      <div id="wedBudgetContainer"></div>
+  </div>
+  
+  <div id="wed-content-vendor" class="wed-content" style="display:none;">
+      <div class="card" style="border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px rgba(0,0,0,0.02); padding: 25px;">
+        <div class="form-group" style="display: flex; flex-wrap: wrap; gap: 15px;">
+          <input id="wedVendorName" placeholder="Nama Vendor" style="flex: 1.5; min-width: 160px; padding: 12px; border-radius: 10px;">
+          <input id="wedVendorService" placeholder="Layanan (MUA, Dekor)" style="flex: 1.5; min-width: 160px; padding: 12px; border-radius: 10px;">
+          <select id="wedVendorStatus" style="flex: 1; min-width: 150px; padding: 12px; border-radius: 10px;">
+              <option value="Tanya">Baru Nanya / Survei</option>
+              <option value="DP">Sudah DP</option>
+              <option value="Lunas">Lunas</option>
+          </select>
+         <button class="action" onclick="addWedVendor()" style="flex: 1; min-width: 150px; border-radius: 10px; font-weight: 700; background: #3b82f6; color: white; border: none; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3); cursor: pointer;"><i class="fas fa-plus"></i> Tambah Vendor</button>
+        </div>
+      </div>
+
+      <!-- INI BAGIAN TOMBOL EXPORT EXCEL-NYA -->
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 15px;">
+          <h3 style="margin:0; color:#1e293b; font-size: 1.15rem; font-weight: 800;">Daftar Vendor</h3>
+          <button onclick="exportVendorToExcel()" style="background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; padding: 10px 18px; border-radius: 10px; font-weight: 600; cursor: pointer; transition: 0.2s; box-shadow: 0 2px 4px rgba(0,0,0,0.02);" onmouseover="this.style.background='#dcfce7'" onmouseout="this.style.background='#f0fdf4'"><i class="fas fa-file-excel"></i> Export Excel</button>
+      </div>
+      <!-- BATAS TAMBAHAN -->
+
+      <div class="card" style="overflow-x: auto; border-radius: 16px; border: 1px solid #e2e8f0; padding: 0;">
+        <table id="wedVendorList" style="min-width: 100%; margin: 0;">
+            <thead style="background: #f8fafc;">
+              <tr>
+                <th style="padding:15px; width:50px; text-align:center;">No</th>
+                <th>Nama Vendor</th>
+                <th>Layanan</th>
+                <th>Estimasi Harga</th>
+                <th>Plus</th>
+                <th>Minus</th>
+                <th>Status</th>
+                <th style="width: 100px; text-align: center;">Aksi</th>
+              </tr>
+            </thead>
+          
+          <tbody id="wedVendorTbody"></tbody>
+        </table>
+      </div>
+  </div>
+  
+  <div id="wed-content-guest" class="wed-content" style="display:none;">
+      <div class="card" style="background: linear-gradient(135deg, #f0fdf4, #dcfce7); border: 1px solid #bbf7d0; margin-bottom: 20px; border-radius: 16px; padding: 20px; box-shadow: 0 4px 10px rgba(22, 163, 74, 0.05);">
+         <h3 style="margin:0; color:#15803d; display:flex; justify-content:space-between; align-items:center; flex-wrap: wrap; gap:10px;">
+             <span style="display: flex; align-items: center; gap: 10px;"><div style="width:32px; height:32px; background:white; border-radius:8px; display:flex; align-items:center; justify-content:center; color:#16a34a;"><i class="fas fa-users"></i></div> Total Tamu Diundang:</span>
+             <div style="text-align:right; display:flex; align-items:center; gap: 15px;">
+                <strong id="wedTotalGuests" style="font-size: 1.5rem; color: #166534;">0 Orang</strong>
+                <button onclick="exportGuestsToCSV()" style="background: white; color: #16a34a; border: 1px solid #bbf7d0; padding: 8px 14px; border-radius: 8px; font-weight: 600; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.05);"><i class="fas fa-file-excel"></i> Export</button>
+             </div>
+         </h3>
+      </div>
+      <div class="card" style="border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px rgba(0,0,0,0.02); padding: 25px;">
+        <div class="form-group" style="display: flex; flex-wrap: wrap; gap: 15px;">
+          <input id="wedGuestName" placeholder="Nama Tamu / Keluarga" style="flex: 2; min-width: 180px; padding: 12px; border-radius: 10px;">
+          <input id="wedGuestCity" placeholder="Kota Domisili" style="flex: 1.5; min-width: 140px; padding: 12px; border-radius: 10px;">
+          <select id="wedGuestType" style="flex: 1.5; min-width: 150px; padding: 12px; border-radius: 10px;">
+              <option value="Keluarga Pria">Keluarga Pria</option>
+              <option value="Keluarga Wanita">Keluarga Wanita</option>
+              <option value="VIP">VIP</option>
+              <option value="Reguler">Reguler</option>
+          </select>
+          <input type="number" id="wedGuestCount" placeholder="Jml (Pax)" style="flex: 0.8; min-width: 90px; padding: 12px; border-radius: 10px;" value="1">
+         <button class="action" onclick="addWedGuest()" style="flex: 1; min-width: 140px; border-radius: 10px; font-weight: 700; background: #3b82f6; color: white; border: none; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3); cursor: pointer;"><i class="fas fa-user-plus"></i> Tambah Tamu</button>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; margin-bottom: 15px;">
+          <select id="guestSortSelect" onchange="changeGuestSort(this.value)" style="padding: 10px 18px; border-radius: 10px; border: 1px solid #cbd5e1; background: white; font-weight: 600; color: #475569; outline: none; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.02);">
+              <option value="newest">Urutkan: Paling Baru</option>
+              <option value="name">Urutkan: Abjad (A-Z)</option>
+              <option value="city">Urutkan: Kota (A-Z)</option>
+          </select>
+      </div>
+      
+      <div class="card" style="overflow-x: auto; margin-bottom: 20px; border-top: 4px solid #3b82f6; border-radius: 16px;">
+        <h4 onclick="toggleGuestList('Pria')" style="margin-top:0; color:#1d4ed8; display: flex; align-items: center; justify-content: space-between; cursor: pointer;">
+            <span style="display: flex; align-items: center; gap: 8px;"><i class="fas fa-mars" style="color: #3b82f6;"></i> Daftar Keluarga Pria</span>
+            <i id="icon-guest-Pria" class="fas fa-chevron-down" style="color: #94a3b8;"></i>
+        </h4>
+        <table id="wedGuestListPria" style="min-width: 100%; display: none;">
+          <thead style="background:#f8fafc;"><tr><th style="padding:15px;">Nama Tamu</th><th>Kota</th><th>Jumlah (Pax)</th><th>Status Undangan</th><th>Kehadiran</th><th style="width: 100px; text-align: center;">Aksi</th></tr></thead>
+          <tbody id="wedGuestTbodyPria"></tbody>
+        </table>
+      </div>
+
+      <div class="card" style="overflow-x: auto; margin-bottom: 20px; border-top: 4px solid #ec4899; border-radius: 16px;">
+        <h4 onclick="toggleGuestList('Wanita')" style="margin-top:0; color:#be185d; display: flex; align-items: center; justify-content: space-between; cursor: pointer;">
+            <span style="display: flex; align-items: center; gap: 8px;"><i class="fas fa-venus" style="color: #ec4899;"></i> Daftar Keluarga Wanita</span>
+            <i id="icon-guest-Wanita" class="fas fa-chevron-down" style="color: #94a3b8;"></i>
+        </h4>
+        <table id="wedGuestListWanita" style="min-width: 100%; display: none;">
+          <thead style="background:#f8fafc;"><tr><th style="padding:15px;">Nama Tamu</th><th>Kota</th><th>Jumlah (Pax)</th><th>Status Undangan</th><th>Kehadiran</th><th style="width: 100px; text-align: center;">Aksi</th></tr></thead>
+          <tbody id="wedGuestTbodyWanita"></tbody>
+        </table>
+      </div>
+      
+      <div class="card" style="overflow-x: auto; margin-bottom: 20px; border-top: 4px solid #eab308; border-radius: 16px;">
+        <h4 onclick="toggleGuestList('VIP')" style="margin-top:0; color:#854d0e; display: flex; align-items: center; justify-content: space-between; cursor: pointer;">
+            <span style="display: flex; align-items: center; gap: 8px;"><i class="fas fa-star" style="color: #eab308;"></i> Daftar Tamu VIP</span>
+            <i id="icon-guest-VIP" class="fas fa-chevron-down" style="color: #94a3b8;"></i>
+        </h4>
+        <table id="wedGuestListVIP" style="min-width: 100%; display: none;">
+          <thead style="background:#f8fafc;"><tr><th style="padding:15px;">Nama Tamu</th><th>Kota</th><th>Jumlah (Pax)</th><th>Status Undangan</th><th>Kehadiran</th><th style="width: 100px; text-align: center;">Aksi</th></tr></thead>
+          <tbody id="wedGuestTbodyVIP"></tbody>
+        </table>
+      </div>
+
+      <div class="card" style="overflow-x: auto; border-top: 4px solid #94a3b8; border-radius: 16px;">
+        <h4 onclick="toggleGuestList('Reguler')" style="margin-top:0; color:#475569; display: flex; align-items: center; justify-content: space-between; cursor: pointer;">
+            <span style="display: flex; align-items: center; gap: 8px;"><i class="fas fa-users"></i> Daftar Tamu Reguler</span>
+            <i id="icon-guest-Reguler" class="fas fa-chevron-down" style="color: #94a3b8;"></i>
+        </h4>
+        <table id="wedGuestListReguler" style="min-width: 100%; display: none;">
+          <thead style="background:#f8fafc;"><tr><th style="padding:15px;">Nama Tamu</th><th>Kota</th><th>Jumlah (Pax)</th><th>Status Undangan</th><th>Kehadiran</th><th style="width: 100px; text-align: center;">Aksi</th></tr></thead>
+          <tbody id="wedGuestTbodyReguler"></tbody>
+        </table>
+      </div>
+  </div>
+</div>
+
+<div id="hutang" class="page" style="display:none;">
+  <div class="header-with-picker" style="margin-bottom: 20px;">
+    <h2 class="header-title">Manajemen Hutang & Cicilan</h2>
+  </div>
+  
+  <div class="card" style="border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px rgba(0,0,0,0.02); padding: 25px; margin-bottom: 25px;">
+    <div class="form-group" style="display: flex; flex-wrap: wrap; gap: 15px; align-items: stretch;">
+      <input id="debtName" placeholder="Nama Hutang / Cicilan" style="flex: 1.5; min-width: 180px; padding: 12px; border-radius: 10px; border: 1px solid #cbd5e1; outline: none;">
+      <input type="number" id="debtAmount" placeholder="Total Hutang (Rp)" style="flex: 1; min-width: 150px; padding: 12px; border-radius: 10px; border: 1px solid #cbd5e1; outline: none;">
+      <div style="flex: 1; min-width: 150px; display: flex; align-items: center; border: 1px solid #cbd5e1; border-radius: 10px; background: #ffffff; padding: 0 12px;">
+          <i class="far fa-calendar-alt" style="color: #94a3b8; margin-right: 8px;"></i>
+          <input type="date" id="debtDate" title="Tanggal Jatuh Tempo" style="border: none; background: transparent; width: 100%; outline: none; padding: 10px 0;">
+      </div>
+      <button class="action" onclick="addDebt()" style="flex: 1; min-width: 150px; border-radius: 10px; font-weight: 700; background: #3b82f6; color: white; border: none; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3); cursor: pointer;"><i class="fas fa-plus-circle"></i> Catat Hutang</button>
+    </div>
+  </div>
+  
+  <div style="margin-bottom: 15px; padding: 0 5px;">
+      <h3 style="margin:0; color:#1e293b; font-size: 1.15rem; font-weight: 800;">Daftar Tagihan Aktif</h3>
+  </div>
+
+  <div id="debtList" style="display: flex; flex-direction: column; gap: 15px;"></div>
+</div>
+
+<div id="sourceModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15, 23, 42, 0.7); z-index:9999; align-items:center; justify-content:center; backdrop-filter: blur(4px);">
+  <div style="background:white; padding:30px; border-radius:16px; width:90%; max-width:450px; max-height:85vh; display:flex; flex-direction:column; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h3 style="margin:0; font-size:1.3rem; color: #1e293b;">Pilih Sumber Dana</h3>
+        <button onclick="closeSourceModal()" style="background: none; border: none; font-size: 1.2rem; color: #94a3b8; cursor: pointer;"><i class="fas fa-times"></i></button>
+    </div>
+    <label style="display:flex; align-items:center; gap:12px; margin-bottom:20px; font-weight:700; padding: 15px; border-radius: 8px; background: #f0f9ff; border:1px solid #bae6fd; cursor:pointer;">
+      <input type="checkbox" id="selectAllSources" style="width:20px; height:20px; margin:0; flex:none; cursor: pointer;" onchange="toggleSelectAllSources()">
+      <span style="color:var(--primary-dark); font-size: 1.05rem;">Pilih Semua Aset</span>
+    </label>
+    <div id="sourceCheckboxes" style="overflow-y:auto; flex:1; padding-right:5px; display: flex; flex-direction: column; gap: 10px;"></div>
+    <div style="display:flex; justify-content:flex-end; gap:12px; margin-top:25px; padding-top:20px; border-top:1px solid var(--border);">
+      <button class="btn-danger" style="padding:12px 24px; font-weight: 600;" onclick="closeSourceModal()">Batal</button>
+      <button class="btn-success" style="padding:12px 24px; font-weight: 600; background: var(--primary);" onclick="saveSourceSelection()">Simpan Pilihan</button>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<div class="bottom-nav">
+  <div class="nav-item active" id="botnav-dashboard" onclick="showPage('dashboard')"><i class="fas fa-home"></i><span>Beranda</span></div>
+  <div class="nav-item" id="botnav-transaksi" onclick="showPage('transaksi')"><i class="fas fa-file-invoice"></i><span>Transaksi</span></div>
+  <div class="nav-item" id="botnav-profil" onclick="showPage('profil')"><i class="fas fa-user-circle"></i><span>Profil</span></div>
+</div>
+`;
+}
+// ==========================================
+// FITUR BARU: ANIMASI TRANSISI & ICON KATEGORI & KARTU GRADIENT
+// ==========================================
+// 2. Kamus Icon Kategori Otomatis
+
+function showPage(p){
+  document.querySelectorAll(".page").forEach(x => {
+      x.style.display="none";
+      x.classList.remove("page-transition"); // Reset animasi lama
+  });
+  
+  let targetPage = document.getElementById(p);
+  targetPage.style.display="block";
+  
+  // Pancing reflow biar animasinya keputar ulang
+  void targetPage.offsetWidth; 
+  targetPage.classList.add("page-transition");
+  
+  document.querySelectorAll(".bottom-nav .nav-item").forEach(btn => btn.classList.remove("active"));
+  if(document.getElementById("botnav-" + p)) document.getElementById("botnav-" + p).classList.add("active");
+  
+  // Logic Sapaan & Tombol Kembali
+  let backBtn = document.getElementById("globalBackBtn");
+  let greetingTxt = document.getElementById("headerGreeting");
+  
+  if(backBtn && greetingTxt) {
+      if(p === 'dashboard') {
+          backBtn.style.display = 'none';
+          greetingTxt.style.display = 'block';
+      } else {
+          backBtn.style.display = 'flex';
+          greetingTxt.style.display = 'none';
+      }
+  }
+
+  if (window.innerWidth <= 768) {
+    const sidebar = document.querySelector('.sidebar');
+    const overlay = document.getElementById('mobileOverlay');
+    if(sidebar && overlay) { sidebar.classList.remove('open'); overlay.style.display = 'none'; }
+  }
+  
+  if (p === 'wedding') renderWedding();
+  if (p === 'laporan') renderLaporan();
+  if (p === 'profil') updateBiometricProfileButton();
+  update();
+}
+
+// ================= FUNGSI PROFIL =================
+
+function toggleNotif() {
+    const el = document.getElementById('notifPanel');
+    
+    if(el.style.display === 'block') {
+        el.style.display = 'none';
+    } else {
+        renderNotifs();
+        el.style.display = 'block';
+    }
+}
+
+function renderNotifs() {
+    try {
+        let html = "";
+        let today = new Date();
+        let currentDay = today.getDate();
+        let ym = defaultYM;
+        
+        // 1. Notif Pemasukan
+        let recentIncomes = transactions.filter(t => t.type === 'income' && t.date.startsWith(ym)).sort((a,b) => new Date(b.date) - new Date(a.date));
+        if(recentIncomes.length > 0) {
+            let msg = `${recentIncomes[0].desc} (${formatRp(recentIncomes[0].amount)})`;
+            html += `<div class="notif-item success"><i class="fas fa-check-circle" style="color:#22c55e;"></i><div><strong>Pemasukan Masuk!</strong><br><span style="color:#64748b;">${escapeHtml(msg)}</span></div></div>`;
+            // Trigger Pop-up HP
+            if(!window.lastNotifIncome || window.lastNotifIncome !== recentIncomes[0].id) {
+                sendSystemNotification("Cuan Masuk! 💰", msg);
+                window.lastNotifIncome = recentIncomes[0].id;
+            }
+        }
+
+        // 2. Notif Cicilan
+        debts.filter(d => d.remaining > 0).forEach(d => {
+            let dueDay = parseInt(d.date.split('-')[2]);
+            if(!isNaN(dueDay)) {
+                let diff = dueDay - currentDay;
+                let isPaid = transactions.some(t => t.type === 'expense' && t.desc.toLowerCase().includes(d.name.toLowerCase()) && t.date.startsWith(ym));
+                if(!isPaid && diff <= 0) {
+                   html += `<div class="notif-item danger"><i class="fas fa-exclamation-circle" style="color:#ef4444;"></i><div><strong>Tagihan!</strong><br><span style="color:#64748b;">Bayar ${escapeHtml(d.name)} sekarang!</span></div></div>`;
+                   sendSystemNotification("Tagihan Jatuh Tempo! ⚠️", `Waktunya bayar ${d.name} bro.`);
+                }
+            }
+        });
+
+        // 3. Notif Overbudget
+        let currentBudgets = getBudgetsFor(ym);
+        let spentThisMonth = {};
+        transactions.filter(t => t.date.startsWith(ym) && t.type === 'expense').forEach(t => {
+            spentThisMonth[t.category] = (spentThisMonth[t.category] || 0) + t.amount;
+        });
+
+        currentBudgets.forEach(b => {
+            let spent = spentThisMonth[b.category] || 0;
+            let target = b.amount || 0;
+            if(target > 0) {
+                let pct = Math.round((spent / target) * 100);
+                if(pct > 100) {
+                    html += `<div class="notif-item danger"><i class="fas fa-times-circle" style="color:#ef4444;"></i><div><strong>Overbudget: ${escapeHtml(b.category)}</strong></div></div>`;
+                    sendSystemNotification("Anggaran Jebol! 🔥", `Kategori ${b.category} lo udah tembus ${pct}%!`);
+                }
+            }
+        });
+        document.getElementById('notifBody').innerHTML = html || `<div style="text-align:center; padding:20px; color:#94a3b8; font-size:0.85rem;">Belum ada notifikasi baru bro. ☕</div>`;
+    } catch(e) { console.error(e); }
+}
