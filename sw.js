@@ -1,22 +1,56 @@
-// Service Worker untuk PWA Pro-Tama Finance
-const CACHE_NAME = 'protama-cache-v1';
+// Service Worker untuk PWA ArTama
+const CACHE_NAME = 'artama-cache-v2';
+const APP_SHELL = [
+    './',
+    './index.html',
+    './style.css',
+    './manifest.json',
+    './logo.png',
+    './favicon.png',
+    './icon-192.jpg',
+    './icon-512.jpg',
+    './js/config.js',
+    './js/utils.js',
+    './js/security.js',
+    './js/storage.js',
+    './js/views.js',
+    './js/finance.js',
+    './js/wedding.js',
+    './js/reports.js',
+    './js/dashboard.js',
+    './js/auth.js'
+];
 
-// Install Service Worker
 self.addEventListener('install', (event) => {
+    event.waitUntil(
+        caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)).catch(() => {})
+    );
     self.skipWaiting();
 });
 
-// Aktifkan Service Worker
 self.addEventListener('activate', (event) => {
-    event.waitUntil(clients.claim());
+    event.waitUntil(
+        caches.keys().then((keys) =>
+            Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+        ).then(() => clients.claim())
+    );
 });
 
-// Strategi Network-First: Selalu ambil data terbaru dari internet, 
-// biar kalau lo update codingan di GitHub, webnya langsung berubah.
+// Strategi Network-First: selalu ambil versi terbaru dari internet,
+// dan simpan cache same-origin GET agar tetap terbuka saat offline.
 self.addEventListener('fetch', (event) => {
+    const req = event.request;
+    if (req.method !== 'GET' || !req.url.startsWith(self.location.origin)) return;
+
     event.respondWith(
-        fetch(event.request).catch(() => {
-            return caches.match(event.request);
-        })
+        fetch(req)
+            .then((res) => {
+                if (res && res.status === 200) {
+                    const copy = res.clone();
+                    caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+                }
+                return res;
+            })
+            .catch(() => caches.match(req).then((cached) => cached || caches.match('./index.html')))
     );
 });

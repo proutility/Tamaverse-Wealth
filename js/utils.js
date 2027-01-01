@@ -59,6 +59,156 @@ function toggleTheme() {
     const next = isDark ? 'light' : 'dark';
     localStorage.setItem(THEME_STORAGE_KEY, next);
     applySavedTheme();
+    if (typeof update === 'function') {
+        try { update(); } catch (e) {}
+    }
+    if (typeof renderLaporan === 'function' && document.getElementById('laporan')?.style.display === 'block') {
+        try { renderLaporan(); } catch (e) {}
+    }
+}
+
+function formatRupiahInput(el) {
+    if (!el) return;
+    const digits = el.value.replace(/\D/g, '');
+    el.value = digits ? parseInt(digits, 10).toLocaleString('id-ID') : '';
+}
+
+function parseRupiahInput(val) {
+    if (val === null || val === undefined) return 0;
+    const digits = String(val).replace(/\D/g, '');
+    return digits ? parseInt(digits, 10) : 0;
+}
+
+async function modernConfirm(title, text = '', confirmText = 'Ya, Hapus') {
+    if (typeof Swal === 'undefined') return confirm(text || title);
+    const res = await Swal.fire({
+        titleText: title,
+        text: text,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: confirmText,
+        cancelButtonText: 'Batal',
+        confirmButtonColor: '#dc2626',
+        cancelButtonColor: '#64748b',
+        customClass: { popup: 'swal2-custom-popup' }
+    });
+    return res.isConfirmed;
+}
+
+let quickAddCurrentType = 'expense';
+
+function openQuickAdd(type = 'expense') {
+    const sheet = document.getElementById('quickAddSheet');
+    if (!sheet) return;
+    setQuickAddType(type);
+    const qaAmount = document.getElementById('qaAmount');
+    const qaDesc = document.getElementById('qaDesc');
+    if (qaAmount) qaAmount.value = '';
+    if (qaDesc) qaDesc.value = '';
+    populateQuickAddDropdowns();
+    sheet.classList.add('show');
+    setTimeout(() => { if (qaAmount) qaAmount.focus(); }, 180);
+}
+
+function closeQuickAdd() {
+    const sheet = document.getElementById('quickAddSheet');
+    if (sheet) sheet.classList.remove('show');
+}
+
+function setQuickAddType(type) {
+    quickAddCurrentType = type;
+    document.querySelectorAll('.qa-type-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.qatype === type);
+    });
+    const targetWrap = document.getElementById('qaTargetWrap');
+    const catWrap = document.getElementById('qaCatWrap');
+    if (targetWrap) targetWrap.style.display = type === 'transfer' ? 'block' : 'none';
+    if (catWrap) catWrap.style.display = type === 'transfer' ? 'none' : 'block';
+    populateQuickAddDropdowns();
+}
+
+function populateQuickAddDropdowns() {
+    const walletSel = document.getElementById('qaWallet');
+    const targetSel = document.getElementById('qaTarget');
+    const catSel = document.getElementById('qaCategory');
+    const curAssets = getAssetsFor(defaultYM);
+
+    if (walletSel) {
+        const opts = ['<option value="">-- Pilih Rekening --</option>'];
+        curAssets.forEach((a, i) => {
+            if (a.type === 'rekening') {
+                opts.push(`<option value="${i}">${escapeHtml(a.name)} (${formatRp(a.value)})</option>`);
+            }
+        });
+        walletSel.innerHTML = opts.join('');
+    }
+    if (targetSel) {
+        const opts = ['<option value="">-- Rekening Tujuan --</option>'];
+        curAssets.forEach((a, i) => {
+            if (a.type === 'rekening') {
+                opts.push(`<option value="${i}">${escapeHtml(a.name)}</option>`);
+            }
+        });
+        targetSel.innerHTML = opts.join('');
+    }
+    if (catSel) {
+        const defaults = quickAddCurrentType === 'income'
+            ? ["Gaji Pokok", "Tunjangan / Bonus", "Dividen Saham", "Pendapatan Lain"]
+            : ["Kebutuhan Pokok", "Transportasi", "Cicilan / Tagihan", "Hiburan / Ngedate"];
+        const extras = [];
+        transactions.forEach(t => {
+            if (t.type === quickAddCurrentType && t.category && !defaults.includes(t.category) && !extras.includes(t.category) && t.category !== 'Tanpa Kategori' && t.category !== 'Lainnya') {
+                extras.push(t.category);
+            }
+        });
+        catSel.innerHTML = defaults.concat(extras).map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+    }
+}
+
+function submitQuickAdd() {
+    const amountVal = parseRupiahInput(document.getElementById('qaAmount')?.value);
+    const walletRaw = document.getElementById('qaWallet')?.value;
+    const targetRaw = document.getElementById('qaTarget')?.value;
+    const desc = (document.getElementById('qaDesc')?.value || '').trim();
+    const category = quickAddCurrentType === 'transfer' ? null : (document.getElementById('qaCategory')?.value || 'Tanpa Kategori');
+
+    if (amountVal <= 0 || walletRaw === '' || !desc) {
+        return alert('Lengkapi nominal (> 0), rekening, dan keterangan ya bro!');
+    }
+    const curAssets = assetsData[defaultYM];
+    if (!curAssets || curAssets.length === 0) {
+        return alert(`Aset di bulan ${defaultYM} masih kosong. Tambah rekening dulu di menu Asetku!`);
+    }
+    const walletIdx = parseInt(walletRaw, 10);
+    if (quickAddCurrentType === 'income') {
+        curAssets[walletIdx].value += amountVal;
+    } else if (quickAddCurrentType === 'expense') {
+        if (curAssets[walletIdx].value < amountVal) return alert('Saldo rekening tidak cukup!');
+        curAssets[walletIdx].value -= amountVal;
+    } else if (quickAddCurrentType === 'transfer') {
+        if (targetRaw === '') return alert('Pilih rekening tujuan dulu!');
+        const targetIdx = parseInt(targetRaw, 10);
+        if (walletIdx === targetIdx) return alert('Rekening sumber dan tujuan tidak boleh sama!');
+        if (curAssets[walletIdx].value < amountVal) return alert('Saldo rekening tidak cukup untuk transfer!');
+        curAssets[walletIdx].value -= amountVal;
+        curAssets[targetIdx].value += amountVal;
+    }
+
+    const todayStr = new Date().toISOString().split('T')[0];
+    transactions.push({
+        id: Date.now(),
+        amount: amountVal,
+        desc,
+        date: todayStr,
+        type: quickAddCurrentType,
+        walletName: curAssets[walletIdx].name,
+        category,
+        subCategory: null
+    });
+    save();
+    update();
+    closeQuickAdd();
+    if (typeof showSaveToast === 'function') showSaveToast('success', 'Transaksi berhasil dicatat!');
 }
 
 applySavedTheme();

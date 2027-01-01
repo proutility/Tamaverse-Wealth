@@ -59,8 +59,8 @@ function updateWedBudgetReal(id) {
     save(); renderWedding();
 }
 
-function deleteWedBudget(id) {
-    if(confirm("Hapus budget item ini?")) {
+async function deleteWedBudget(id) {
+    if (await modernConfirm("Hapus Item Budget?", "Item budget wedding ini beserta sub-itemnya akan dihapus.")) {
         weddingData.budget = weddingData.budget.filter(b => b.id !== id);
         save(); renderWedding();
     }
@@ -98,8 +98,8 @@ function updateWedSubItemReal(itemId, subId) {
     save(); renderWedding();
 }
 
-function deleteWedSubItem(itemId, subId) {
-    if(confirm("Hapus sub item ini?")) {
+async function deleteWedSubItem(itemId, subId) {
+    if (await modernConfirm("Hapus Sub Item?", "Sub item ini akan dihapus dari anggaran.")) {
         let item = weddingData.budget.find(b => b.id === itemId);
         item.subItems = item.subItems.filter(s => s.id !== subId);
         item.real = item.subItems.reduce((acc, curr) => acc + (curr.real || 0), 0);
@@ -295,8 +295,8 @@ function toggleWedVendorStatus(id) {
     save(); renderWedding();
 }
 
-function deleteWedVendor(id) {
-    if(confirm("Hapus vendor ini?")) { weddingData.vendors = weddingData.vendors.filter(v => v.id !== id); save(); renderWedding(); }
+async function deleteWedVendor(id) {
+    if (await modernConfirm("Hapus Vendor?", "Data vendor ini akan dihapus dari daftar.")) { weddingData.vendors = weddingData.vendors.filter(v => v.id !== id); save(); renderWedding(); }
 }
 window.editWedVendorBasic = function(id) {
     let vendor = weddingData.vendors.find(v => v.id === id);
@@ -367,8 +367,8 @@ function toggleWedGuestAttend(id) {
     save(); renderWedding();
 }
 
-function deleteWedGuest(id) {
-    if(confirm("Hapus tamu ini?")) { weddingData.guests = weddingData.guests.filter(g => g.id !== id); save(); renderWedding(); }
+async function deleteWedGuest(id) {
+    if (await modernConfirm("Hapus Tamu?", "Nama tamu ini akan dihapus dari daftar undangan.")) { weddingData.guests = weddingData.guests.filter(g => g.id !== id); save(); renderWedding(); }
 }
 
 function editWedGuest(id) {

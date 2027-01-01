@@ -111,6 +111,10 @@ function update(){
           if(t.type === 'income') incBulanIni += t.amount;
           if(t.type === 'expense') expBulanIni += t.amount;
       });
+      const inEl = document.getElementById("dashMonthIn");
+      const outEl = document.getElementById("dashMonthOut");
+      if (inEl) inEl.innerText = isBalanceHidden ? "Rp ***.***" : formatRp(incBulanIni);
+      if (outEl) outEl.innerText = isBalanceHidden ? "Rp ***.***" : formatRp(expBulanIni);
 
       if (incBulanIni > 0) {
           let rasioPengeluaran = expBulanIni / incBulanIni;
@@ -463,9 +467,36 @@ function update(){
     for(let i=0; i<chartData.length; i++){ if(chartData[i] > 0) { filteredData.push(chartData[i]); filteredLabels.push(chartLabels[i]); } }
     if(filteredData.length === 0) { filteredData = [1]; filteredLabels = ["Belum ada aset"]; }
 
+    const isEmptyAssets = filteredLabels.length === 1 && filteredLabels[0] === "Belum ada aset";
+    const isDarkTheme = document.documentElement.getAttribute('data-theme') === 'dark';
     donutChart = new Chart(document.getElementById("donutChart"),{
-      type: 'doughnut', data: { labels: filteredLabels, datasets: [{ data: filteredData, backgroundColor: ['#0ea5e9', '#3b82f6', '#10b981', '#f59e0b', '#8b5cf6'], borderWidth: 0 }] },
-      options: { maintainAspectRatio: false, cutout: '70%', plugins: { legend: { position: 'right', labels: { usePointStyle: true, boxWidth: 8 } } } }
+      type: 'doughnut',
+      data: {
+        labels: filteredLabels,
+        datasets: [{
+          data: filteredData,
+          backgroundColor: isEmptyAssets
+            ? [isDarkTheme ? '#334155' : '#e2e8f0']
+            : ['#2563eb', '#0f2942', '#10b981', '#f59e0b', '#8b5cf6'],
+          borderWidth: 2,
+          borderColor: isDarkTheme ? '#111827' : '#ffffff'
+        }]
+      },
+      options: {
+        maintainAspectRatio: false,
+        cutout: '72%',
+        plugins: {
+          legend: { position: 'bottom', labels: { color: isDarkTheme ? '#94a3b8' : '#475569', usePointStyle: true, boxWidth: 8, padding: 14 } },
+          tooltip: {
+            backgroundColor: isDarkTheme ? '#1e293b' : '#0f2942',
+            padding: 12,
+            cornerRadius: 10,
+            callbacks: {
+              label: c => isEmptyAssets ? 'Belum ada aset' : `${c.label}: ${formatRp(c.parsed)}`
+            }
+          }
+        }
+      }
     });
     renderMonthlyChart(12);
   }

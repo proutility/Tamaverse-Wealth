@@ -64,42 +64,66 @@ return `
 </div>
 
 <div id="dashboard" class="page">
-  <div class="mobile-banner">
-     <img src="banner.jpg" alt="Banner">
-     <div id="headerGreeting" class="mobile-banner-text">${getGreeting()}, ${escapeHtml(userProfile.fullname || currentUser)}! ${getGreetingIcon()}</div>
-</div>
+  <div class="dash-greeting-row">
+    <div>
+      <h2 id="headerGreeting" class="dash-greeting-title">${getGreeting()}, ${escapeHtml(userProfile.fullname || currentUser)}! ${getGreetingIcon()}</h2>
+      <p class="dash-greeting-sub">Ringkasan keuangan &amp; portofolio kamu</p>
+    </div>
+    <button onclick="update()" style="font-size:0.82rem; color:var(--primary); font-weight:700; cursor:pointer; background: var(--primary-soft); border: 1px solid var(--border); padding: 8px 14px; border-radius: 10px; display:inline-flex; align-items:center; gap:7px;"><i class="fas fa-sync-alt"></i> Refresh</button>
+  </div>
 
- <div class="mobile-menu-grid">
+  <div id="debtReminderContainer"></div>
+
+  <div class="bento-summary">
+    <div class="bento-hero">
+      <div class="bento-hero-top">
+        <span class="bento-hero-label"><i class="fas fa-gem"></i> Total Kekayaan Bersih</span>
+        <button class="bento-eye-btn" onclick="toggleHideBalance()" title="Sembunyikan/Tampilkan Saldo"><i class="fas fa-eye toggle-eye-icon"></i></button>
+      </div>
+      <div class="bento-hero-amount">
+        <small>Rp</small><span id="wealth">0</span>
+        <span id="wealthAnim" class="anim-float" style="right: 0; top: 0;"></span>
+      </div>
+      <div class="bento-hero-flows">
+        <span class="flow-chip in"><i class="fas fa-arrow-down"></i> Masuk: <span id="dashMonthIn">Rp 0</span></span>
+        <span class="flow-chip out"><i class="fas fa-arrow-up"></i> Keluar: <span id="dashMonthOut">Rp 0</span></span>
+      </div>
+    </div>
+
+    <div class="bento-stack">
+      <div class="bento-stat">
+        <div class="bento-stat-ico cash"><i class="fas fa-wallet"></i></div>
+        <div class="bento-stat-meta">
+          <small>Saldo Kas (Liquid)</small>
+          <div class="bento-stat-val">Rp <span id="balance">0</span> <span id="balanceAnim" class="anim-float" style="right: 0; top: 0;"></span></div>
+        </div>
+      </div>
+      <div class="bento-stat">
+        <div class="bento-stat-ico debt"><i class="fas fa-file-invoice-dollar"></i></div>
+        <div class="bento-stat-meta">
+          <small>Total Hutang</small>
+          <div class="bento-stat-val">Rp <span id="totalDebtDisplay">0</span> <span id="debtAnim" class="anim-float" style="right: 0; top: 0;"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="quick-actions-row">
+    <button class="qa-btn qa-in" onclick="openQuickAdd('income')"><i class="fas fa-plus-circle"></i> Pemasukan</button>
+    <button class="qa-btn qa-out" onclick="openQuickAdd('expense')"><i class="fas fa-minus-circle"></i> Pengeluaran</button>
+    <button class="qa-btn qa-trf" onclick="openQuickAdd('transfer')"><i class="fas fa-right-left"></i> Transfer</button>
+    <button class="qa-btn qa-stk" onclick="showPage('kalkulator')"><i class="fas fa-chart-line"></i> Kalkulator Saham</button>
+  </div>
+
+  <div class="mobile-menu-grid">
      <div class="menu-btn" onclick="showPage('aset')"><div class="icon-box" style="background:#e0f2fe; color:#0284c7;"><i class="fas fa-coins"></i></div><span>Asetku</span></div>
      <div class="menu-btn" onclick="showPage('budgeting')"><div class="icon-box" style="background:#dcfce7; color:#16a34a;"><i class="fas fa-chart-pie"></i></div><span>Budgeting</span></div>
-     <div class="menu-btn" onclick="showPage('transaksi')"><div class="icon-box" style="background:#fef9c3; color:#ca8a04;"><i class="fas fa-exchange-alt"></i></div><span>Mutasi</span></div>
+     <div class="menu-btn" onclick="showPage('transaksi')"><div class="icon-box" style="background:#fef3c7; color:#d97706;"><i class="fas fa-exchange-alt"></i></div><span>Mutasi</span></div>
      <div class="menu-btn" onclick="showPage('target')"><div class="icon-box" style="background:#f3e8ff; color:#9333ea;"><i class="fas fa-bullseye"></i></div><span>Target</span></div>
      <div class="menu-btn" onclick="showPage('wedding')"><div class="icon-box" style="background:#fce7f3; color:#db2777;"><i class="fas fa-ring"></i></div><span>Wedding</span></div>
      <div class="menu-btn" onclick="showPage('hutang')"><div class="icon-box" style="background:#fee2e2; color:#dc2626;"><i class="fas fa-hand-holding-usd"></i></div><span>Hutang</span></div>
-     <div class="menu-btn" onclick="showPage('kalkulator')"><div class="icon-box" style="background:#e0e7ff; color:#7c3aed;"><i class="fas fa-chart-line"></i></div><span>Saham</span></div>
+     <div class="menu-btn" onclick="showPage('kalkulator')"><div class="icon-box" style="background:#e0e7ff; color:#4f46e5;"><i class="fas fa-chart-line"></i></div><span>Saham</span></div>
      <div class="menu-btn" onclick="showPage('laporan')"><div class="icon-box" style="background:#ccfbf1; color:#0d9488;"><i class="fas fa-file-invoice"></i></div><span>Laporan</span></div>
-  </div>
-  
-  <div style="margin-bottom: 20px; display:flex; justify-content:space-between; align-items:center;">
-      <h3 style="margin:0; font-size:1.2rem; color:#1e293b; font-weight: 800;">Ringkasan Keuangan</h3>
-      <span style="font-size:0.85rem; color:var(--primary); font-weight:700; cursor:pointer; background: var(--primary-soft); padding: 6px 12px; border-radius: 8px;" onclick="update()"><i class="fas fa-sync-alt"></i> Refresh</span>
-  </div>
-  
-  <div id="debtReminderContainer"></div>
-  
-  <div class="grid-3" style="margin-bottom: 25px;">
-    <div class="card card-saldo" style="position: relative; border: none; box-shadow: 0 10px 25px rgba(37, 99, 235, 0.35);">
-      <h3 style="display:flex; align-items:center; margin-bottom: 5px; font-weight: 600; font-size: 1rem;"><div class="icon-glass"><i class="fas fa-wallet"></i></div> Saldo Kas (Liquid)</h3>
-      <h2 style="position: relative; font-size: 2.2rem; margin: 15px 0 5px 0; font-weight: 800;">Rp <span id="balance">0</span> <span id="balanceAnim" class="anim-float" style="right: 20px; top: 25px;"></span></h2>
-    </div>
-    <div class="card card-kekayaan" style="position: relative; border: none; box-shadow: 0 10px 25px rgba(5, 150, 105, 0.35);">
-      <h3 style="display:flex; align-items:center; margin-bottom: 5px; font-weight: 600; font-size: 1rem;"><div class="icon-glass"><i class="fas fa-gem"></i></div> Total Kekayaan Bersih</h3>
-      <h2 style="position: relative; font-size: 2.2rem; margin: 15px 0 5px 0; font-weight: 800;">Rp <span id="wealth">0</span> <span id="wealthAnim" class="anim-float" style="right: 20px; top: 25px;"></span></h2>
-    </div>
-    <div class="card card-hutang" style="position: relative; border: none; box-shadow: 0 10px 25px rgba(220, 38, 38, 0.35);">
-      <h3 style="display:flex; align-items:center; margin-bottom: 5px; font-weight: 600; font-size: 1rem;"><div class="icon-glass"><i class="fas fa-file-invoice-dollar"></i></div> Total Hutang</h3>
-      <h2 style="position: relative; font-size: 2.2rem; margin: 15px 0 5px 0; font-weight: 800;">Rp <span id="totalDebtDisplay">0</span> <span id="debtAnim" class="anim-float" style="right: 20px; top: 25px;"></span></h2>
-    </div>
   </div>
   <div class="grid-2">
     <div class="card">
@@ -308,7 +332,7 @@ return `
           <select id="trxCategory" style="flex: 1.5; min-width: 160px; padding: 12px; border-radius: 10px;" onchange="handleTrxCategoryChange()"></select>
           <select id="trxSubCategory" style="flex: 1.5; min-width: 160px; padding: 12px; border-radius: 10px; display: none;"></select>
           <input type="text" id="customTrxCategory" placeholder="Ketik kategori baru..." style="flex: 1.5; min-width: 160px; padding: 12px; border-radius: 10px; display: none;">
-          <input type="number" id="amount" placeholder="Nominal (Rp)" style="flex: 1; min-width: 160px; padding: 12px; border-radius: 10px;">
+          <input type="text" inputmode="numeric" id="amount" placeholder="Nominal (Rp)" oninput="formatRupiahInput(this)" style="flex: 1; min-width: 160px; padding: 12px; border-radius: 10px;">
        </div>
        <div style="display: flex; gap: 15px; flex-wrap: wrap; align-items: stretch;">
           <input type="text" id="desc" placeholder="Keterangan transaksi..." style="flex: 2; min-width: 200px; padding: 12px; border-radius: 10px;">
@@ -606,9 +630,47 @@ return `
 
 </div>
 
+<div id="quickAddSheet" class="qa-sheet-backdrop" onclick="if(event.target===this) closeQuickAdd()">
+  <div class="qa-sheet">
+    <div class="qa-sheet-handle"></div>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+      <h3 style="margin:0; font-size:1.1rem; font-weight:800; color:var(--text);">Catat Cepat</h3>
+      <button type="button" onclick="closeQuickAdd()" style="border:none; background:transparent; color:var(--muted); font-size:1.15rem; cursor:pointer;"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="qa-type-tabs">
+      <button type="button" class="qa-type-tab active" data-qatype="expense" onclick="setQuickAddType('expense')">Pengeluaran</button>
+      <button type="button" class="qa-type-tab" data-qatype="income" onclick="setQuickAddType('income')">Pemasukan</button>
+      <button type="button" class="qa-type-tab" data-qatype="transfer" onclick="setQuickAddType('transfer')">Transfer</button>
+    </div>
+    <div class="qa-field">
+      <label>Nominal (Rp)</label>
+      <input type="text" inputmode="numeric" id="qaAmount" placeholder="Contoh: 50.000" oninput="formatRupiahInput(this)">
+    </div>
+    <div class="qa-field">
+      <label>Rekening Sumber</label>
+      <select id="qaWallet"></select>
+    </div>
+    <div class="qa-field" id="qaTargetWrap" style="display:none;">
+      <label>Rekening Tujuan</label>
+      <select id="qaTarget"></select>
+    </div>
+    <div class="qa-field" id="qaCatWrap">
+      <label>Kategori</label>
+      <select id="qaCategory"></select>
+    </div>
+    <div class="qa-field">
+      <label>Keterangan</label>
+      <input type="text" id="qaDesc" placeholder="Makan siang, gaji, transfer tabungan...">
+    </div>
+    <button type="button" class="action" style="width:100%; border-radius:14px; padding:14px;" onclick="submitQuickAdd()"><i class="fas fa-check"></i> Simpan Transaksi</button>
+  </div>
+</div>
+
 <div class="bottom-nav">
   <div class="nav-item active" id="botnav-dashboard" onclick="showPage('dashboard')"><i class="fas fa-home"></i><span>Beranda</span></div>
-  <div class="nav-item" id="botnav-transaksi" onclick="showPage('transaksi')"><i class="fas fa-file-invoice"></i><span>Transaksi</span></div>
+  <div class="nav-item" id="botnav-transaksi" onclick="showPage('transaksi')"><i class="fas fa-receipt"></i><span>Mutasi</span></div>
+  <button type="button" class="nav-fab" onclick="openQuickAdd('expense')" title="Catat Cepat" aria-label="Catat Transaksi"><i class="fas fa-plus"></i></button>
+  <div class="nav-item" id="botnav-aset" onclick="showPage('aset')"><i class="fas fa-wallet"></i><span>Aset</span></div>
   <div class="nav-item" id="botnav-profil" onclick="showPage('profil')"><i class="fas fa-user-circle"></i><span>Profil</span></div>
 </div>
 `;
@@ -700,7 +762,12 @@ function renderNotifs() {
                 let isPaid = transactions.some(t => t.type === 'expense' && t.desc.toLowerCase().includes(d.name.toLowerCase()) && t.date.startsWith(ym));
                 if(!isPaid && diff <= 0) {
                    html += `<div class="notif-item danger"><i class="fas fa-exclamation-circle" style="color:#ef4444;"></i><div><strong>Tagihan!</strong><br><span style="color:#64748b;">Bayar ${escapeHtml(d.name)} sekarang!</span></div></div>`;
-                   sendSystemNotification("Tagihan Jatuh Tempo! ⚠️", `Waktunya bayar ${d.name} bro.`);
+                   if (!window.sentNotifKeys) window.sentNotifKeys = new Set();
+                   const nKey = `debt:${ym}:${d.name}`;
+                   if (!window.sentNotifKeys.has(nKey)) {
+                       sendSystemNotification("Tagihan Jatuh Tempo! ⚠️", `Waktunya bayar ${d.name} bro.`);
+                       window.sentNotifKeys.add(nKey);
+                   }
                 }
             }
         });
@@ -719,7 +786,12 @@ function renderNotifs() {
                 let pct = Math.round((spent / target) * 100);
                 if(pct > 100) {
                     html += `<div class="notif-item danger"><i class="fas fa-times-circle" style="color:#ef4444;"></i><div><strong>Overbudget: ${escapeHtml(b.category)}</strong></div></div>`;
-                    sendSystemNotification("Anggaran Jebol! 🔥", `Kategori ${b.category} lo udah tembus ${pct}%!`);
+                    if (!window.sentNotifKeys) window.sentNotifKeys = new Set();
+                    const nKey = `budget:${ym}:${b.category}`;
+                    if (!window.sentNotifKeys.has(nKey)) {
+                        sendSystemNotification("Anggaran Jebol! 🔥", `Kategori ${b.category} lo udah tembus ${pct}%!`);
+                        window.sentNotifKeys.add(nKey);
+                    }
                 }
             }
         });

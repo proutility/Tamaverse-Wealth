@@ -82,10 +82,10 @@ function renderLaporan() {
                 exp += t.amount;
                 let cName = t.category || "Lainnya";
                 catExp[cName] = (catExp[cName] || 0) + t.amount;
-    renderExpenseDonut(catExp);
             }
         }
     });
+    renderExpenseDonut(catExp);
 
     let net = inc - exp;
     let netColor = net >= 0 ? 'text-success' : 'text-danger';
@@ -188,14 +188,50 @@ function getMonthlyData(range){
 function renderMonthlyChart(range){
   let dataObj = getMonthlyData(range); let labels = Object.keys(dataObj);
   document.querySelectorAll('.chart-controls button').forEach(btn => btn.classList.remove('active'));
-  document.querySelector(`.chart-controls button[onclick="renderMonthlyChart(${range})"]`).classList.add('active');
+  const activeBtn = document.querySelector(`.chart-controls button[onclick="renderMonthlyChart(${range})"]`);
+  if (activeBtn) activeBtn.classList.add('active');
+
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const tickColor = isDark ? '#94a3b8' : '#64748b';
+  const gridColor = isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(15, 41, 66, 0.06)';
 
   if(barChart) barChart.destroy();
   barChart = new Chart(document.getElementById("barChart"),{
-    type: 'bar', data: { labels: labels, datasets: [
-      { label: 'Pemasukan', data: labels.map(l => dataObj[l].income), backgroundColor: '#10b981', borderRadius: 4 },
-      { label: 'Pengeluaran', data: labels.map(l => dataObj[l].expense), backgroundColor: '#ef4444', borderRadius: 4 }
-    ]}, options: { maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [
+        { label: 'Pemasukan', data: labels.map(l => dataObj[l].income), backgroundColor: '#10b981', borderRadius: 8, borderSkipped: false, maxBarThickness: 28 },
+        { label: 'Pengeluaran', data: labels.map(l => dataObj[l].expense), backgroundColor: '#ef4444', borderRadius: 8, borderSkipped: false, maxBarThickness: 28 }
+      ]
+    },
+    options: {
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: tickColor, font: { size: 11, weight: '600' } } },
+        y: {
+          border: { display: false },
+          grid: { color: gridColor, borderDash: [4, 4] },
+          ticks: {
+            color: tickColor,
+            font: { size: 11 },
+            callback: v => isBalanceHidden ? '***' : (v >= 1000000 ? (v / 1000000).toFixed(1) + 'jt' : (v >= 1000 ? (v / 1000) + 'rb' : v))
+          }
+        }
+      },
+      plugins: {
+        legend: { position: 'bottom', labels: { color: tickColor, usePointStyle: true, boxWidth: 8, padding: 16 } },
+        tooltip: {
+          backgroundColor: isDark ? '#1e293b' : '#0f2942',
+          padding: 12,
+          cornerRadius: 10,
+          callbacks: {
+            label: ctx => `${ctx.dataset.label}: ${formatRp(ctx.parsed.y)}`
+          }
+        }
+      }
+    }
   });
 }
 
@@ -208,8 +244,11 @@ function renderExpenseDonut(dataObj) {
     
     let labels = Object.keys(dataObj);
     let values = Object.values(dataObj);
-    
-    if(labels.length === 0) { labels = ["Belum ada data"]; values = [1]; }
+    const isEmpty = labels.length === 0;
+    if(isEmpty) { labels = ["Belum ada data"]; values = [1]; }
+
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const tickColor = isDark ? '#94a3b8' : '#475569';
 
     expenseDonutChart = new Chart(ctx, {
         type: 'doughnut',
@@ -217,11 +256,28 @@ function renderExpenseDonut(dataObj) {
             labels: labels,
             datasets: [{
                 data: values,
-                backgroundColor: ['#ef4444', '#f59e0b', '#3b82f6', '#10b981', '#8b5cf6', '#ec4899', '#06b6d4'],
-                borderWidth: 0
+                backgroundColor: isEmpty
+                    ? [isDark ? '#334155' : '#e2e8f0']
+                    : ['#2563eb', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#06b6d4'],
+                borderWidth: 2,
+                borderColor: isDark ? '#111827' : '#ffffff'
             }]
         },
-        options: { maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+        options: {
+            maintainAspectRatio: false,
+            cutout: '72%',
+            plugins: {
+                legend: { position: 'bottom', labels: { color: tickColor, usePointStyle: true, boxWidth: 8, padding: 14 } },
+                tooltip: {
+                    backgroundColor: isDark ? '#1e293b' : '#0f2942',
+                    padding: 12,
+                    cornerRadius: 10,
+                    callbacks: {
+                        label: c => isEmpty ? 'Belum ada pengeluaran' : `${c.label}: ${formatRp(c.parsed)}`
+                    }
+                }
+            }
+        }
     });
 }
 // ==========================================

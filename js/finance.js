@@ -188,24 +188,24 @@ function saveSourceSelection() {
 function closeSourceModal() { document.getElementById("sourceModal").style.display = "none"; }
 
 function addTransaction(){
-  let amountVal = parseInt(document.getElementById("amount").value);
-  let desc = document.getElementById("desc").value;
+  let amountVal = parseRupiahInput(document.getElementById("amount").value);
+  let desc = document.getElementById("desc").value.trim();
   let date = document.getElementById("date").value || new Date().toISOString().split('T')[0];
   let type = document.getElementById("type").value;
   let walletIdx = document.getElementById("walletSelect").value;
-  let assetIdx = document.getElementById("assetTargetSelect").value;
+  let assetIdxRaw = document.getElementById("assetTargetSelect").value;
   
   let category = document.getElementById("trxCategory").value; 
   if (category === 'Lainnya') {
-    category = document.getElementById("customTrxCategory").value;
+    category = document.getElementById("customTrxCategory").value.trim();
     if (!category) return alert("Isi nama kategori barunya bro!");
   }
   
   let subCatEl = document.getElementById("trxSubCategory");
   let subCategory = (subCatEl.style.display !== 'none' && subCatEl.value !== "") ? subCatEl.value : null;
 
-  if(!amountVal || !desc || walletIdx === "") return alert("Lengkapi data mutasi, bro!");
-  walletIdx = parseInt(walletIdx);
+  if(amountVal <= 0 || !desc || walletIdx === "") return alert("Lengkapi nominal (> 0), rekening, dan keterangan mutasi, bro!");
+  walletIdx = parseInt(walletIdx, 10);
 
   let trxYM = date.substring(0, 7);
   if(!assetsData[trxYM]) return alert("Aset di bulan " + trxYM + " masih kosong. Buka menu Aset Portofolio, pilih bulan tersebut, lalu salin asetnya dulu bro!");
@@ -218,19 +218,21 @@ function addTransaction(){
     if(trxAssets[walletIdx].value < amountVal) return alert("Saldo ga cukup!");
     trxAssets[walletIdx].value -= amountVal;
   } else if(type === "beli_aset") {
-    if(assetIdx === "") return alert("Pilih target aset!");
-    assetIdx = parseInt(assetIdx);
+    if(assetIdxRaw === "") return alert("Pilih target aset!");
+    let assetIdx = parseInt(assetIdxRaw, 10);
     if(trxAssets[walletIdx].value < amountVal) return alert("Saldo kas ga cukup!");
     trxAssets[walletIdx].value -= amountVal;
     trxAssets[assetIdx].value += amountVal;
   } else if(type === "jual_aset") {
-    if(assetIdx === "") return alert("Pilih aset yg dijual!");
-    assetIdx = parseInt(assetIdx);
+    if(assetIdxRaw === "") return alert("Pilih aset yg dijual!");
+    let assetIdx = parseInt(assetIdxRaw, 10);
+    if(trxAssets[assetIdx].value < amountVal) return alert("Nominal penjualan melebihi nilai aset!");
     trxAssets[assetIdx].value -= amountVal;
     trxAssets[walletIdx].value += amountVal;
   } else if(type === "transfer") {
-    if(assetIdx === "" || walletIdx === assetIdx) return alert("Pilih rekening tujuan yang berbeda bro!");
-    assetIdx = parseInt(assetIdx);
+    if(assetIdxRaw === "") return alert("Pilih rekening tujuan bro!");
+    let assetIdx = parseInt(assetIdxRaw, 10);
+    if(walletIdx === assetIdx) return alert("Pilih rekening tujuan yang berbeda bro!");
     if(trxAssets[walletIdx].value < amountVal) return alert("Saldo ga cukup buat transfer!");
     trxAssets[walletIdx].value -= amountVal;
     trxAssets[assetIdx].value += amountVal;
@@ -247,10 +249,12 @@ function addTransaction(){
   if(document.getElementById("trxSubCategory")) { document.getElementById("trxSubCategory").value = ""; document.getElementById("trxSubCategory").style.display = "none"; }
   
   save(); update();
+  if (typeof showSaveToast === 'function') showSaveToast('success', 'Mutasi berhasil disimpan!');
 }
 
-function deleteTransaction(index) {
-  if(confirm("Hapus catatan transaksi ini? (Aset harus direvisi manual biar sinkron)")) { transactions.splice(index, 1); save(); update(); }
+async function deleteTransaction(index) {
+  const ok = await modernConfirm("Hapus Transaksi?", "Catatan transaksi ini akan dihapus (saldo aset disesuaikan manual jika perlu).");
+  if (ok) { transactions.splice(index, 1); save(); update(); }
 }
 
 function addBudget() {
@@ -277,8 +281,8 @@ function addBudget() {
   save(); update();
 }
 
-function deleteBudget(ym, index) {
-  if(confirm("Hapus anggaran untuk kategori ini?")) { budgetsData[ym].splice(index, 1); save(); update(); }
+async function deleteBudget(ym, index) {
+  if (await modernConfirm("Hapus Anggaran?", "Anggaran untuk kategori ini akan dihapus.")) { budgetsData[ym].splice(index, 1); save(); update(); }
 }
 
 function addSubBudget(ym, index) {
@@ -296,8 +300,8 @@ function addSubBudget(ym, index) {
   save(); update();
 }
 
-function deleteSubBudget(ym, bIdx, subIdx) {
-  if(confirm("Hapus sub kategori ini?")) { budgetsData[ym][bIdx].subBudgets.splice(subIdx, 1); save(); update(); }
+async function deleteSubBudget(ym, bIdx, subIdx) {
+  if (await modernConfirm("Hapus Sub Kategori?", "Sub anggaran ini akan dihapus.")) { budgetsData[ym][bIdx].subBudgets.splice(subIdx, 1); save(); update(); }
 }
 
 window.inlineEditBudget = async function(ym, bIdx, subIdx = null) {
@@ -403,8 +407,8 @@ function updateStockValue(i) {
   save(); update();
 }
 
-function deleteAsset(index) { 
-  if(confirm("Hapus aset ini?")) { 
+async function deleteAsset(index) { 
+  if (await modernConfirm("Hapus Aset?", "Data aset ini akan dihapus dari bulan yang dipilih.")) { 
     let assetYM = document.getElementById("assetMonthFilter") ? document.getElementById("assetMonthFilter").value : defaultYM;
     if(!assetYM) assetYM = defaultYM;
     assetsData[assetYM].splice(index, 1); 
@@ -474,7 +478,7 @@ function editGoal(i) {
   save(); update();
 }
 
-function deleteGoal(index) { if(confirm("Hapus target ini?")) { goals.splice(index, 1); save(); update(); } }
+async function deleteGoal(index) { if (await modernConfirm("Hapus Target?", "Target impian ini akan dihapus.")) { goals.splice(index, 1); save(); update(); } }
 
 function addDebt(){
   let name = document.getElementById("debtName").value; 
@@ -529,7 +533,7 @@ function payDebt(i){
   save(); update();
 }
 
-function deleteDebt(index) { if(confirm("Hapus catatan hutang?")) { debts.splice(index, 1); save(); update(); } }
+async function deleteDebt(index) { if (await modernConfirm("Hapus Hutang?", "Catatan hutang ini akan dihapus.")) { debts.splice(index, 1); save(); update(); } }
 
 
 window.inlineEditTrx = async function(id, field) {
