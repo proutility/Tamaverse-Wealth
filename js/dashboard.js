@@ -344,9 +344,11 @@ function update(){
         let catPL = catCost > 0 ? (catTotal - catCost) : 0;
         let grpPLBadge = '';
         if (catCost > 0 && Math.abs(catPL) >= 1) {
-          const gp = ((catPL / catCost) * 100).toFixed(1);
+          const gp = ((catPL / catCost) * 100).toFixed(2);
           const up = catPL > 0;
-          grpPLBadge = `<span class="asset-grp-pl ${up ? 'is-up' : 'is-down'}">${up ? '+' : ''}${gp}%</span>`;
+          const gSign = up ? '+' : '';
+          const gNominal = isBalanceHidden ? 'Rp ***' : formatRp(catPL);
+          grpPLBadge = `<span class="asset-grp-pl ${up ? 'is-up' : 'is-down'}">${gSign}${gNominal} (${gSign}${gp}%)</span>`;
         }
         let meta = groupMeta[cat] || { title: cat, sub: '', icon: 'fa-box', bg: 'var(--surface-alt)', color: 'var(--primary)' };
         let totalDisplay = isBalanceHidden ? "Rp ***.***" : formatRp(catTotal);
