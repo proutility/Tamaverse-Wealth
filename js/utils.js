@@ -317,14 +317,112 @@ function toggleHideBalance() {
       if(isBalanceHidden) {
           icon.classList.remove("fa-eye");
           icon.classList.add("fa-eye-slash");
-          icon.style.color = "#3b82f6";
       } else {
           icon.classList.remove("fa-eye-slash");
           icon.classList.add("fa-eye");
-          icon.style.color = "#94a3b8";
       }
+      icon.style.color = "";
   });
   update();
+}
+
+// ================= HELPER FOTO PROFIL KUSTOM =================
+function getUserAvatarUrl() {
+    const custom = userProfile && typeof userProfile.photoData === 'string' ? userProfile.photoData : '';
+    if (custom && custom.startsWith('data:image/')) return custom;
+    if (typeof currentUserPhoto === 'string' && currentUserPhoto.startsWith('https://')) return currentUserPhoto;
+    return '';
+}
+
+function renderAvatarHtml(fallbackIcon = 'fa-user') {
+    const url = getUserAvatarUrl();
+    if (url) {
+        return `<img src="${escapeHtml(url)}" alt="Foto Profil" class="avatar-img" referrerpolicy="no-referrer">`;
+    }
+    return `<i class="fas ${fallbackIcon}"></i>`;
+}
+
+function refreshUserAvatars() {
+    const url = getUserAvatarUrl();
+    const headerAvatar = document.getElementById('headerAvatarSlot');
+    if (headerAvatar) headerAvatar.innerHTML = renderAvatarHtml('fa-user');
+
+    const profileAvatar = document.getElementById('profileAvatarPreview');
+    if (profileAvatar) profileAvatar.innerHTML = renderAvatarHtml('fa-user');
+
+    const botnavAvatar = document.getElementById('botnavAvatarSlot');
+    if (botnavAvatar) {
+        botnavAvatar.innerHTML = url
+            ? `<img src="${escapeHtml(url)}" alt="Profil" class="botnav-avatar-img" referrerpolicy="no-referrer">`
+            : `<i class="fas fa-user"></i>`;
+    }
+
+    const removeBtn = document.getElementById('btnRemovePhoto');
+    if (removeBtn) {
+        removeBtn.style.display = (userProfile && userProfile.photoData) ? 'inline-flex' : 'none';
+    }
+}
+
+function handleProfilePhotoUpload(input) {
+    const file = input && input.files ? input.files[0] : null;
+    if (!file) return;
+    if (!file.type || !file.type.startsWith('image/')) {
+        input.value = '';
+        return alert('Pilih file gambar ya bro (JPG, PNG, atau WebP).');
+    }
+    if (file.size > 10 * 1024 * 1024) {
+        input.value = '';
+        return alert('Ukuran foto maksimal 10 MB.');
+    }
+
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+            const size = 200;
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            // Center-crop ke rasio 1:1
+            const minSide = Math.min(img.width, img.height);
+            const sx = (img.width - minSide) / 2;
+            const sy = (img.height - minSide) / 2;
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+            if (dataUrl.length > 80000) {
+                input.value = '';
+                return alert('Foto gagal dikompres cukup kecil. Coba gambar lain ya bro.');
+            }
+            userProfile.photoData = dataUrl;
+            refreshUserAvatars();
+            save();
+            input.value = '';
+            if (typeof showSaveToast === 'function') showSaveToast('success', 'Foto profil berhasil diperbarui!');
+            else alert('Foto profil berhasil diperbarui!');
+        };
+        img.onerror = () => {
+            input.value = '';
+            alert('Gagal membaca gambar. Coba file lain ya bro.');
+        };
+        img.src = ev.target.result;
+    };
+    reader.onerror = () => {
+        input.value = '';
+        alert('Gagal membuka file foto.');
+    };
+    reader.readAsDataURL(file);
+}
+
+async function removeProfilePhoto() {
+    if (!userProfile || !userProfile.photoData) return;
+    const ok = await modernConfirm('Hapus Foto Profil?', 'Foto kustom akan dihapus dan kembali ke foto default.', 'Hapus');
+    if (!ok) return;
+    delete userProfile.photoData;
+    refreshUserAvatars();
+    save();
+    if (typeof showSaveToast === 'function') showSaveToast('success', 'Foto profil dihapus.');
 }
 
 

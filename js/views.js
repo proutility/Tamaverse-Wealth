@@ -2,11 +2,7 @@
 
 function mainApp(){
 return `
-<div class="main-content" style="position: relative; width: 100%; max-width: 1100px; margin: 0 auto; padding: 0 15px 50px 15px; box-sizing: border-box;">
-
-<button class="hide-on-mobile" onclick="logout()" style="position: fixed; bottom: 30px; left: 30px; background: white; color: #ef4444; border: 1px solid #fecaca; padding: 12px 20px; border-radius: 12px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.15); z-index: 9999; display: flex; align-items: center; gap: 8px; transition: all 0.2s ease;" onmouseover="this.style.background='#fef2f2'; this.style.transform='translateY(-2px)';" onmouseout="this.style.background='white'; this.style.transform='translateY(0)';">
-    <i class="fas fa-sign-out-alt" style="font-size: 1.2rem;"></i> Logout
-</button>
+<div class="main-content" style="position: relative; width: 100%; margin: 0 auto; box-sizing: border-box;">
 
 <div id="notifPanel" class="notif-panel">
     <div class="notif-header">
@@ -17,51 +13,71 @@ return `
 </div>
 
 <div class="mobile-only-header">
-   <div style="display:flex; align-items:center; gap:10px;">
-      <img src="logo.png" alt="ArTama" style="width: 42px; height: 42px; object-fit: contain; filter: drop-shadow(0 2px 6px rgba(6,78,59,0.18));">
+   <div id="mobileHeaderBrand" class="mobile-header-brand" onclick="showPage('dashboard')">
+      <img src="logo.png" alt="ArTama" style="width: 36px; height: 36px; border-radius: 10px; object-fit: contain;">
       <div class="brand-wordmark">
-         <strong style="font-size:1.18rem;">Ar<em>Tama</em></strong>
-         <span style="font-size:0.55rem;">ASET · MUTASI · ANGGARAN</span>
+         <strong style="font-size:1.12rem;">Ar<em>Tama</em></strong>
+         <span style="font-size:0.5rem;">ASET · MUTASI · ANGGARAN</span>
       </div>
    </div>
-   <div style="display:flex; align-items:center; gap:8px;">
-      <button class="header-icon-btn" style="width:38px; height:38px; border-radius:10px;" onclick="toggleTheme()" title="Ganti Tema"><i class="fas fa-moon theme-toggle-icon" style="font-size:1rem;"></i></button>
-      <button class="header-icon-btn" style="width:38px; height:38px; border-radius:10px;" onclick="toggleNotif()" title="Notifikasi"><i class="fas fa-bell" style="font-size:1rem; color:var(--warning);"></i></button>
+   <div id="mobileHeaderBack" class="mobile-header-back" style="display:none;" onclick="showPage('dashboard')">
+      <span class="mobile-back-circle"><i class="fas fa-chevron-left"></i></span>
+      <span id="mobilePageTitle" class="mobile-page-title">Menu</span>
+   </div>
+   <div class="mobile-header-actions">
+      <button class="header-icon-btn is-sm" onclick="toggleHideBalance()" title="Sembunyikan/Tampilkan Saldo"><i class="fas fa-eye toggle-eye-icon"></i></button>
+      <button class="header-icon-btn is-sm" onclick="toggleTheme()" title="Ganti Tema"><i class="fas fa-moon theme-toggle-icon"></i></button>
+      <button class="header-icon-btn is-sm" onclick="toggleNotif()" title="Notifikasi"><i class="fas fa-bell"></i></button>
    </div>
 </div>
 
-<div class="desktop-global-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid var(--border);">
-     <div style="display: flex; align-items: center; gap: 14px;">
-         <img src="logo.png" style="width: 52px; height: 52px; object-fit: contain; filter: drop-shadow(0 4px 10px rgba(6,78,59,0.18));" alt="ArTama">
-         <div style="width: 1.5px; height: 34px; background: var(--border); border-radius: 2px;"></div>
-         <div class="brand-wordmark">
-             <strong>Ar<em>Tama</em></strong>
-             <span>ASET · MUTASI · ANGGARAN</span>
+<header class="desktop-global-header">
+     <div class="desktop-header-top">
+         <div class="desktop-brand" onclick="showPage('dashboard')" title="Ke Beranda">
+             <img src="logo.png" class="desktop-brand-logo" alt="ArTama">
+             <div class="brand-wordmark">
+                 <strong>Ar<em>Tama</em></strong>
+                 <span>ASET · MUTASI · ANGGARAN</span>
+             </div>
+         </div>
+         
+         <div class="desktop-header-actions">
+            <button class="header-icon-btn" onclick="toggleHideBalance()" title="Sembunyikan/Tampilkan Saldo">
+                <i class="fas fa-eye toggle-eye-icon"></i>
+            </button>
+
+            <button class="header-icon-btn" onclick="toggleTheme()" title="Mode Gelap / Terang">
+                <i class="fas fa-moon theme-toggle-icon"></i>
+            </button>
+            
+            <button class="header-icon-btn" onclick="toggleNotif()" title="Notifikasi">
+               <i class="fas fa-bell"></i>
+            </button>
+
+            <button id="headerAvatarBtn" class="header-icon-btn header-avatar-btn" onclick="showPage('profil')" title="Profil Saya">
+                <span id="headerAvatarSlot" class="header-avatar-slot">${renderAvatarHtml('fa-user')}</span>
+            </button>
+
+            <span class="header-divider" aria-hidden="true"></span>
+
+            <button class="header-icon-btn header-logout-btn" onclick="logout()" title="Logout" aria-label="Logout">
+                <i class="fas fa-right-from-bracket"></i>
+            </button>
          </div>
      </div>
-     
-     <div style="display: flex; align-items: center; gap: 10px;">
-        <button id="globalBackBtn" onclick="showPage('dashboard')" style="display: none; background: var(--primary); color: white; border: none; padding: 10px 20px; border-radius: 20px; font-weight: 600; cursor: pointer; transition: 0.2s; align-items: center; gap: 8px; font-size: 0.95rem; box-shadow: 0 4px 10px rgba(6, 78, 59, 0.25);" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
-            <i class="fas fa-chevron-left" style="font-size: 0.85rem;"></i> Kembali
-        </button>
 
-        <button class="header-icon-btn" onclick="toggleTheme()" title="Mode Gelap / Terang">
-            <i class="fas fa-moon theme-toggle-icon"></i>
-        </button>
-
-        <button class="header-icon-btn" onclick="toggleHideBalance()" title="Sembunyikan/Tampilkan Saldo">
-            <i class="fas fa-eye toggle-eye-icon"></i>
-        </button>
-        
-        <button class="header-icon-btn desktop-bell" onclick="toggleNotif()" title="Notifikasi">
-           <i class="fas fa-bell" style="color:var(--warning);"></i>
-        </button>
-
-        <button class="header-icon-btn" onclick="showPage('profil')" title="Profil Saya">
-             <i class="fas fa-user-circle" style="font-size:1.35rem; color:var(--primary);"></i>
-        </button>
-     </div>
-</div>
+     <nav class="desktop-subnav" aria-label="Navigasi Fitur">
+        <button class="subnav-item active" id="topnav-dashboard" onclick="showPage('dashboard')"><i class="fas fa-house"></i><span>Beranda</span></button>
+        <button class="subnav-item" id="topnav-aset" onclick="showPage('aset')"><i class="fas fa-wallet"></i><span>Aset</span></button>
+        <button class="subnav-item" id="topnav-budgeting" onclick="showPage('budgeting')"><i class="fas fa-chart-pie"></i><span>Budget</span></button>
+        <button class="subnav-item" id="topnav-transaksi" onclick="showPage('transaksi')"><i class="fas fa-arrow-right-arrow-left"></i><span>Mutasi</span></button>
+        <button class="subnav-item" id="topnav-target" onclick="showPage('target')"><i class="fas fa-bullseye"></i><span>Target</span></button>
+        <button class="subnav-item" id="topnav-wedding" onclick="showPage('wedding')"><i class="fas fa-heart"></i><span>Wedding</span></button>
+        <button class="subnav-item" id="topnav-hutang" onclick="showPage('hutang')"><i class="fas fa-credit-card"></i><span>Hutang</span></button>
+        <button class="subnav-item" id="topnav-kalkulator" onclick="showPage('kalkulator')"><i class="fas fa-arrow-trend-up"></i><span>Saham</span></button>
+        <button class="subnav-item" id="topnav-laporan" onclick="showPage('laporan')"><i class="fas fa-chart-column"></i><span>Laporan</span></button>
+     </nav>
+</header>
 
 <div id="dashboard" class="page">
   <div class="dash-greeting-row">
@@ -116,14 +132,14 @@ return `
   </div>
 
   <div class="mobile-menu-grid">
-     <div class="menu-btn" onclick="showPage('aset')"><div class="icon-box" style="background:#e0f2fe; color:#0284c7;"><i class="fas fa-coins"></i></div><span>Asetku</span></div>
-     <div class="menu-btn" onclick="showPage('budgeting')"><div class="icon-box" style="background:#dcfce7; color:#16a34a;"><i class="fas fa-chart-pie"></i></div><span>Budgeting</span></div>
-     <div class="menu-btn" onclick="showPage('transaksi')"><div class="icon-box" style="background:#fef3c7; color:#d97706;"><i class="fas fa-exchange-alt"></i></div><span>Mutasi</span></div>
+     <div class="menu-btn" onclick="showPage('aset')"><div class="icon-box" style="background:#e0f2fe; color:#0284c7;"><i class="fas fa-wallet"></i></div><span>Asetku</span></div>
+     <div class="menu-btn" onclick="showPage('budgeting')"><div class="icon-box" style="background:#dcfce7; color:#16a34a;"><i class="fas fa-chart-pie"></i></div><span>Budget</span></div>
+     <div class="menu-btn" onclick="showPage('transaksi')"><div class="icon-box" style="background:#fef3c7; color:#d97706;"><i class="fas fa-arrow-right-arrow-left"></i></div><span>Mutasi</span></div>
      <div class="menu-btn" onclick="showPage('target')"><div class="icon-box" style="background:#f3e8ff; color:#9333ea;"><i class="fas fa-bullseye"></i></div><span>Target</span></div>
-     <div class="menu-btn" onclick="showPage('wedding')"><div class="icon-box" style="background:#fce7f3; color:#db2777;"><i class="fas fa-ring"></i></div><span>Wedding</span></div>
-     <div class="menu-btn" onclick="showPage('hutang')"><div class="icon-box" style="background:#fee2e2; color:#dc2626;"><i class="fas fa-hand-holding-usd"></i></div><span>Hutang</span></div>
-     <div class="menu-btn" onclick="showPage('kalkulator')"><div class="icon-box" style="background:#e0e7ff; color:#4f46e5;"><i class="fas fa-chart-line"></i></div><span>Saham</span></div>
-     <div class="menu-btn" onclick="showPage('laporan')"><div class="icon-box" style="background:#ccfbf1; color:#0d9488;"><i class="fas fa-file-invoice"></i></div><span>Laporan</span></div>
+     <div class="menu-btn" onclick="showPage('wedding')"><div class="icon-box" style="background:#fce7f3; color:#db2777;"><i class="fas fa-heart"></i></div><span>Wedding</span></div>
+     <div class="menu-btn" onclick="showPage('hutang')"><div class="icon-box" style="background:#fee2e2; color:#dc2626;"><i class="fas fa-credit-card"></i></div><span>Hutang</span></div>
+     <div class="menu-btn" onclick="showPage('kalkulator')"><div class="icon-box" style="background:#e0e7ff; color:#4f46e5;"><i class="fas fa-arrow-trend-up"></i></div><span>Saham</span></div>
+     <div class="menu-btn" onclick="showPage('laporan')"><div class="icon-box" style="background:#ccfbf1; color:#0d9488;"><i class="fas fa-chart-column"></i></div><span>Laporan</span></div>
   </div>
   <div class="grid-2">
     <div class="card">
@@ -160,34 +176,42 @@ return `
   <div class="header-with-picker">
     <h2 class="header-title">Profil Saya</h2>
   </div>
-  <div class="card" style="max-width: 600px; margin: 0 auto;">
-    <div style="text-align: center; margin-bottom: 30px;">
-        <i class="fas fa-user-circle" style="font-size: 5rem; color: #cbd5e1; margin-bottom: 10px;"></i>
-        <h3 style="margin:0; color:#1e293b;">${escapeHtml(currentUser)}</h3>
-        <p style="color:#64748b; font-size:0.9rem; margin-top:5px;">Akun Google Tertaut</p>
+  <div class="card profile-card">
+    <div class="profile-avatar-section">
+        <div class="profile-avatar-wrap" onclick="document.getElementById('profilePhotoInput').click()" title="Ganti Foto Profil">
+            <div id="profileAvatarPreview" class="profile-avatar-circle">${renderAvatarHtml('fa-user')}</div>
+            <span class="profile-avatar-badge"><i class="fas fa-camera"></i></span>
+        </div>
+        <input type="file" id="profilePhotoInput" accept="image/*" style="display:none;" onchange="handleProfilePhotoUpload(this)">
+        <div class="profile-avatar-actions">
+            <button type="button" class="profile-photo-btn" onclick="document.getElementById('profilePhotoInput').click()"><i class="fas fa-upload"></i> Ganti Foto</button>
+            <button type="button" id="btnRemovePhoto" class="profile-photo-btn is-danger" style="display:${userProfile && userProfile.photoData ? 'inline-flex' : 'none'};" onclick="removeProfilePhoto()"><i class="fas fa-trash-can"></i> Hapus</button>
+        </div>
+        <h3 class="profile-display-name">${escapeHtml(currentUser)}</h3>
+        <p class="profile-sub-label">Akun Google Tertaut</p>
     </div>
     <div class="form-group" style="flex-direction: column; align-items: stretch; gap: 15px;">
-        <div style="display:flex; flex-direction:column; gap:5px;">
-            <label style="font-size:0.85rem; font-weight:700; color:#475569; text-transform:uppercase;">Nama Lengkap</label>
+        <div class="profile-field">
+            <label>Nama Lengkap</label>
             <input type="text" id="profName" placeholder="Masukkan nama lengkap..." value="${escapeHtml(userProfile.fullname || '')}">
         </div>
-        <div style="display:flex; flex-direction:column; gap:5px;">
-            <label style="font-size:0.85rem; font-weight:700; color:#475569; text-transform:uppercase;">No. Handphone / WhatsApp</label>
+        <div class="profile-field">
+            <label>No. Handphone / WhatsApp</label>
             <input type="text" id="profPhone" placeholder="0812xxxxxx" value="${escapeHtml(userProfile.phone || '')}">
         </div>
-        <div style="display:flex; flex-direction:column; gap:5px;">
-            <label style="font-size:0.85rem; font-weight:700; color:#475569; text-transform:uppercase;">Kota / Domisili</label>
+        <div class="profile-field">
+            <label>Kota / Domisili</label>
             <input type="text" id="profCity" placeholder="Serang, Bekasi, dll" value="${escapeHtml(userProfile.city || '')}">
         </div>
-        <div style="display:flex; flex-direction:column; gap:5px;">
-            <label style="font-size:0.85rem; font-weight:700; color:#475569; text-transform:uppercase;">Instansi / Satker Kerja</label>
+        <div class="profile-field">
+            <label>Instansi / Satker Kerja</label>
             <input type="text" id="profJob" placeholder="Nama kantor/tempat kerja..." value="${escapeHtml(userProfile.job || '')}">
         </div>
-        <button class="action" style="margin-top: 15px;" onclick="saveProfile()"><i class="fas fa-save"></i> Simpan Profil</button>
+        <button class="action" style="margin-top: 10px; border-radius: 12px; padding: 14px;" onclick="saveProfile()"><i class="fas fa-save"></i> Simpan Profil</button>
     </div>
-    <hr style="border:none; border-top:1px dashed #e2e8f0; margin: 30px 0;">
-    <button id="btnToggleBiometric" class="action" style="width: 100%; padding: 14px; font-size: 1rem; border-radius: 8px; background: #0f766e; margin-bottom: 12px;" onclick="toggleBiometricForCurrentUser()"><i class="fas fa-fingerprint"></i> Aktifkan Biometrik Perangkat Ini</button>
-    <button class="btn-danger" style="width: 100%; padding: 14px; font-size: 1rem; border-radius: 8px;" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    <hr style="border:none; border-top:1px dashed var(--border); margin: 26px 0;">
+    <button id="btnToggleBiometric" class="action" style="width: 100%; padding: 14px; font-size: 0.96rem; border-radius: 12px; background: #0f766e; margin-bottom: 10px;" onclick="toggleBiometricForCurrentUser()"><i class="fas fa-fingerprint"></i> Aktifkan Biometrik Perangkat Ini</button>
+    <button class="btn-danger" style="width: 100%; padding: 14px; font-size: 0.96rem; border-radius: 12px; font-weight: 700;" onclick="logout()"><i class="fas fa-right-from-bracket"></i> Keluar Akun (Logout)</button>
   </div>
 </div>
 
@@ -678,11 +702,11 @@ return `
 </div>
 
 <div class="bottom-nav">
-  <div class="nav-item active" id="botnav-dashboard" onclick="showPage('dashboard')"><i class="fas fa-home"></i><span>Beranda</span></div>
-  <div class="nav-item" id="botnav-transaksi" onclick="showPage('transaksi')"><i class="fas fa-receipt"></i><span>Mutasi</span></div>
+  <div class="nav-item active" id="botnav-dashboard" onclick="showPage('dashboard')"><i class="fas fa-house"></i><span>Beranda</span></div>
+  <div class="nav-item" id="botnav-transaksi" onclick="showPage('transaksi')"><i class="fas fa-arrow-right-arrow-left"></i><span>Mutasi</span></div>
   <button type="button" class="nav-fab" onclick="openQuickAdd('expense')" title="Catat Cepat" aria-label="Catat Transaksi"><i class="fas fa-plus"></i></button>
   <div class="nav-item" id="botnav-aset" onclick="showPage('aset')"><i class="fas fa-wallet"></i><span>Aset</span></div>
-  <div class="nav-item" id="botnav-profil" onclick="showPage('profil')"><i class="fas fa-user-circle"></i><span>Profil</span></div>
+  <div class="nav-item" id="botnav-profil" onclick="showPage('profil')"><span id="botnavAvatarSlot" class="botnav-avatar-slot">${getUserAvatarUrl() ? `<img src="${escapeHtml(getUserAvatarUrl())}" alt="Profil" class="botnav-avatar-img" referrerpolicy="no-referrer">` : `<i class="fas fa-user"></i>`}</span><span>Profil</span></div>
 </div>
 `;
 }
@@ -706,30 +730,53 @@ function showPage(p){
   
   document.querySelectorAll(".bottom-nav .nav-item").forEach(btn => btn.classList.remove("active"));
   if(document.getElementById("botnav-" + p)) document.getElementById("botnav-" + p).classList.add("active");
-  
-  // Logic Sapaan & Tombol Kembali
-  let backBtn = document.getElementById("globalBackBtn");
-  let greetingTxt = document.getElementById("headerGreeting");
-  
-  if(backBtn && greetingTxt) {
-      if(p === 'dashboard') {
-          backBtn.style.display = 'none';
-          greetingTxt.style.display = 'block';
+
+  document.querySelectorAll(".desktop-subnav .subnav-item").forEach(btn => btn.classList.remove("active"));
+  if(document.getElementById("topnav-" + p)) document.getElementById("topnav-" + p).classList.add("active");
+
+  const pageTitles = {
+      dashboard: 'Beranda',
+      aset: 'Asetku',
+      budgeting: 'Anggaran',
+      transaksi: 'Mutasi',
+      target: 'Target',
+      wedding: 'Wedding Planner',
+      hutang: 'Hutang & Cicilan',
+      kalkulator: 'Kalkulator Saham',
+      laporan: 'Laporan',
+      profil: 'Profil Saya'
+  };
+
+  // Logic Mobile Header: Logo di Beranda, Tombol Kembali + Judul di halaman dalam
+  const mBrand = document.getElementById('mobileHeaderBrand');
+  const mBack = document.getElementById('mobileHeaderBack');
+  const mTitle = document.getElementById('mobilePageTitle');
+  if (mBrand && mBack) {
+      if (p === 'dashboard') {
+          mBrand.style.display = 'flex';
+          mBack.style.display = 'none';
       } else {
-          backBtn.style.display = 'flex';
-          greetingTxt.style.display = 'none';
+          mBrand.style.display = 'none';
+          mBack.style.display = 'flex';
+          if (mTitle) mTitle.innerText = pageTitles[p] || 'ArTama';
       }
   }
 
-  if (window.innerWidth <= 768) {
-    const sidebar = document.querySelector('.sidebar');
-    const overlay = document.getElementById('mobileOverlay');
-    if(sidebar && overlay) { sidebar.classList.remove('open'); overlay.style.display = 'none'; }
-  }
+  // Tutup panel notifikasi ketika pindah halaman
+  const notifEl = document.getElementById('notifPanel');
+  if (notifEl) notifEl.style.display = 'none';
+
+  // Scroll ke atas ketika ganti halaman
+  const mc = document.querySelector('.main-content');
+  if (mc) mc.scrollTop = 0;
+  if (window.innerWidth <= 768) window.scrollTo({ top: 0, behavior: 'instant' });
   
   if (p === 'wedding') renderWedding();
   if (p === 'laporan') renderLaporan();
-  if (p === 'profil') updateBiometricProfileButton();
+  if (p === 'profil') {
+      updateBiometricProfileButton();
+      if (typeof refreshUserAvatars === 'function') refreshUserAvatars();
+  }
   update();
 }
 

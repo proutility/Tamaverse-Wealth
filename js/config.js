@@ -42,8 +42,9 @@ window.alert = function(message) {
 // ================= VARIABEL GLOBAL =================
 let currentUser = null;
 let currentUid = null;
+let currentUserPhoto = '';
 
-let userProfile = { fullname: '', phone: '', city: '', job: '' };
+let userProfile = { fullname: '', phone: '', city: '', job: '', photoData: '' };
 
 let tempSelectedSources = ['all_liquid'];
 let currentSourceMode = 'add';

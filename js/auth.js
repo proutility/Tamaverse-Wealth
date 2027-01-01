@@ -10,6 +10,7 @@ auth.onAuthStateChanged((user) => {
   if (user) {
     currentUser = user.displayName || user.email.split('@')[0];
     currentUid = user.uid;
+    currentUserPhoto = user.photoURL || '';
     
     // Tarik data dari Firebase, SETELAH ITU baru cek PIN/Fingerprint
     loadDataFromFirebase();
