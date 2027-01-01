@@ -2729,3 +2729,260 @@ button, .nav-item, .menu-btn, .rem-row, .asset-preset-chip, .asset-group-head {
   .bento-stat-meta small { font-size: 0.62rem; }
   .bento-stat-val { font-size: 0.98rem; }
 }
+
+/* ========================================================= */
+/* MODERN ANIMATED INNER PAGES: TARGET, HUTANG, SAHAM, WED   */
+/* ========================================================= */
+@keyframes tileRise {
+  from { opacity: 0; transform: translateY(14px) scale(0.985); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes barShimmer {
+  0%   { background-position: -180% 0; }
+  100% { background-position: 180% 0; }
+}
+@keyframes orbFloat {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
+}
+
+/* Target & Impian — 2-Col Animated Circular Ring Tiles */
+#goalList {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 16px !important;
+}
+.goal-tile {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 20px 22px 16px;
+  display: flex; flex-direction: column; gap: 16px;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+  animation: tileRise 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.goal-tile:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+  border-color: #93c5fd;
+}
+.goal-tile.is-achieved {
+  border-color: rgba(16, 185, 129, 0.45);
+  box-shadow: 0 8px 24px rgba(16, 185, 129, 0.08);
+}
+.goal-tile-main { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.goal-ring-box { position: relative; width: 76px; height: 76px; flex-shrink: 0; }
+.goal-ring-svg { width: 76px; height: 76px; transform: rotate(-90deg); }
+.gr-track { fill: none; stroke: var(--surface-alt); stroke-width: 7; }
+.gr-fill { fill: none; stroke-width: 7; stroke-linecap: round; transition: stroke-dashoffset 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
+.goal-ring-ico {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.25rem;
+}
+.goal-tile-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.goal-title-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.goal-tile-name {
+  font-size: 1.02rem; font-weight: 800; color: var(--text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.goal-pct-badge {
+  flex-shrink: 0;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.72rem; font-weight: 700;
+  padding: 3px 9px; border-radius: 999px;
+  background: var(--primary-soft); color: var(--primary);
+}
+.goal-pct-badge.is-ok { background: rgba(16, 185, 129, 0.14); color: #059669; }
+[data-theme="dark"] .goal-pct-badge.is-ok { color: #34d399; }
+.goal-src-chip {
+  align-self: flex-start;
+  font-size: 0.72rem; font-weight: 600; color: var(--muted);
+  background: var(--surface-alt); border: 1px solid var(--border);
+  padding: 3px 9px; border-radius: 999px;
+  max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.goal-amt-row { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
+.goal-amt-row strong { font-size: 1.05rem; font-weight: 800; color: var(--text); }
+.goal-amt-row span { font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+.goal-tile-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding-top: 12px; border-top: 1px dashed var(--border);
+}
+.goal-topup-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 14px; border-radius: 999px; border: none;
+  background: var(--primary); color: #ffffff;
+  font-size: 0.78rem; font-weight: 700; cursor: pointer;
+  transition: transform 0.15s, opacity 0.15s;
+}
+.goal-topup-btn:hover { transform: translateY(-1px); opacity: 0.92; }
+.goal-act-group { display: flex; gap: 6px; }
+
+/* Hutang & Cicilan — Summary Hero + Modern Tiles */
+.debt-summary-strip {
+  background: linear-gradient(135deg, #0a1c2e 0%, #0f2942 62%, #1e3a8a 100%);
+  color: #ffffff; border-radius: 20px; padding: 20px 24px;
+  display: flex; align-items: center; gap: 22px; flex-wrap: wrap;
+  box-shadow: 0 14px 30px rgba(15, 41, 66, 0.2);
+  margin-bottom: 4px;
+}
+.debt-sum-ring { position: relative; width: 80px; height: 80px; flex-shrink: 0; }
+.debt-sum-ring svg { width: 80px; height: 80px; transform: rotate(-90deg); }
+.dsr-track { fill: none; stroke: rgba(255,255,255,0.16); stroke-width: 7; }
+.dsr-fill { fill: none; stroke: #34d399; stroke-width: 7; stroke-linecap: round; transition: stroke-dashoffset 0.9s ease; }
+.debt-sum-ring span {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-size: 1rem; font-weight: 800; color: #ffffff; font-variant-numeric: tabular-nums;
+}
+.debt-sum-stats { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.debt-sum-stats small {
+  display: block; font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.62rem; letter-spacing: 0.09em; text-transform: uppercase;
+  color: rgba(255,255,255,0.7); margin-bottom: 4px;
+}
+.debt-sum-stats strong { font-size: 1.15rem; font-weight: 800; color: #ffffff; font-variant-numeric: tabular-nums; }
+.debt-sum-stats strong.is-ok { color: #6ee7b7; }
+
+.debt-tile {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 18px; padding: 18px 20px;
+  box-shadow: var(--shadow-sm);
+  display: flex; flex-direction: column; gap: 14px;
+  animation: tileRise 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.debt-tile:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+.debt-tile.is-paid { border-color: rgba(16, 185, 129, 0.4); }
+.debt-tile-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
+.debt-tile-left { display: flex; align-items: center; gap: 13px; min-width: 0; }
+.debt-tile-ico {
+  width: 44px; height: 44px; border-radius: 13px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
+}
+.debt-tile-info { min-width: 0; }
+.debt-tile-info strong { display: block; font-size: 1rem; font-weight: 800; color: var(--text); margin-bottom: 4px; }
+.debt-tile-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.76rem; color: var(--muted); }
+.dt-pill { font-size: 0.66rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.04em; }
+.dt-pill.is-unpaid { background: rgba(239,68,68,0.12); color: #dc2626; }
+.dt-pill.is-paid { background: rgba(16,185,129,0.14); color: #059669; }
+[data-theme="dark"] .dt-pill.is-unpaid { color: #f87171; }
+[data-theme="dark"] .dt-pill.is-paid { color: #34d399; }
+.debt-tile-right { text-align: right; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.debt-tile-right small { display: block; font-family: 'IBM Plex Mono', monospace; font-size: 0.6rem; color: var(--muted); letter-spacing: 0.08em; }
+.debt-tile-right strong { display: block; font-size: 1.18rem; font-weight: 800; }
+.debt-tile-right em { font-style: normal; font-size: 0.72rem; color: var(--muted); }
+
+.modern-bar-wrap { display: flex; align-items: center; gap: 10px; }
+.modern-bar-track { flex: 1; height: 8px; border-radius: 99px; background: var(--surface-alt); overflow: hidden; }
+.modern-bar-fill { height: 100%; border-radius: 99px; transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
+.modern-bar-fill.is-primary {
+  background: linear-gradient(90deg, #0f2942, #2563eb, #0f2942);
+  background-size: 200% 100%;
+  animation: barShimmer 3s linear infinite;
+}
+.modern-bar-fill.is-ok { background: #10b981; }
+.modern-bar-pct { font-family: 'IBM Plex Mono', monospace; font-size: 0.74rem; font-weight: 700; color: var(--muted); min-width: 34px; text-align: right; }
+
+.debt-tile-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.dt-paid-lbl { font-size: 0.78rem; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+.debt-tile-actions { display: flex; align-items: center; gap: 6px; }
+.dt-pay-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 14px; border-radius: 999px; border: none;
+  background: #059669; color: #ffffff;
+  font-size: 0.78rem; font-weight: 700; cursor: pointer;
+  transition: transform 0.15s;
+}
+.dt-pay-btn:hover { transform: translateY(-1px); background: #047857; }
+
+/* Kalkulator Saham Sapphire Hero Result Panel */
+.calc-result-hero {
+  flex: 1; min-width: 250px;
+  background: linear-gradient(135deg, #0a1c2e 0%, #0f2942 62%, #1e3a8a 100%);
+  color: #ffffff; padding: 28px; border-radius: 18px;
+  display: flex; flex-direction: column; justify-content: center;
+  box-shadow: 0 16px 34px rgba(15, 41, 66, 0.22);
+}
+.crh-label {
+  font-family: 'IBM Plex Mono', monospace; font-size: 0.68rem; font-weight: 600;
+  letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.72);
+}
+.crh-val {
+  margin: 8px 0 22px !important; font-size: 2.35rem !important; font-weight: 800;
+  color: #ffffff !important; font-variant-numeric: tabular-nums; letter-spacing: -0.03em;
+}
+.crh-foot {
+  display: flex; justify-content: space-between; gap: 12px;
+  padding-top: 16px; border-top: 1px dashed rgba(255,255,255,0.2);
+}
+.crh-foot small { display: block; font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255,255,255,0.68); margin-bottom: 3px; }
+.crh-foot strong { font-size: 1.15rem; font-weight: 800; color: #ffffff; font-variant-numeric: tabular-nums; }
+
+/* Wedding Guest Modern Accordions & Sort Dropdown Fix */
+.wed-sort-select {
+  width: auto !important; min-width: 195px; flex: 0 0 auto !important;
+  padding: 10px 14px; border-radius: 11px;
+  border: 1px solid var(--border); background: var(--card); color: var(--text);
+  font-weight: 600; font-size: 0.85rem; cursor: pointer;
+}
+.wed-guest-group {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 16px; margin-bottom: 12px; overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+.wed-guest-head {
+  margin: 0 !important; padding: 14px 18px;
+  display: flex; align-items: center; justify-content: space-between;
+  cursor: pointer; transition: background 0.16s;
+}
+.wed-guest-head:hover { background: var(--surface-alt); }
+.wgh-left { display: flex; align-items: center; gap: 11px; font-size: 0.94rem; font-weight: 800; color: var(--text); }
+.wgh-ico {
+  width: 34px; height: 34px; border-radius: 10px;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 0.9rem;
+}
+.wgh-ico.is-pria { background: rgba(37,99,235,0.12); color: #2563eb; }
+.wgh-ico.is-wanita { background: rgba(236,72,153,0.12); color: #db2777; }
+.wgh-ico.is-vip { background: rgba(234,179,8,0.16); color: #ca8a04; }
+.wgh-ico.is-reg { background: var(--surface-alt); color: var(--muted); }
+.wgh-cnt {
+  font-style: normal; font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.66rem; font-weight: 700; color: var(--muted);
+  background: var(--surface-alt); border: 1px solid var(--border);
+  padding: 2px 8px; border-radius: 999px;
+}
+.wgh-chev { color: var(--muted); font-size: 0.85rem; }
+
+/* Animated Minimalist Empty State Box */
+.empty-modern-box {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; gap: 6px; padding: 42px 20px;
+  background: var(--card); border: 1px dashed var(--border); border-radius: 20px;
+}
+.empty-modern-box.is-inline { background: transparent; border: none; padding: 34px 16px; }
+.empty-orb {
+  width: 56px; height: 56px; border-radius: 50%; margin-bottom: 6px;
+  background: var(--primary-soft); color: var(--primary);
+  display: flex; align-items: center; justify-content: center; font-size: 1.35rem;
+  animation: orbFloat 3.6s ease-in-out infinite;
+}
+.empty-orb.is-ok { background: rgba(16, 185, 129, 0.14); color: #059669; }
+.empty-modern-box strong { font-size: 0.96rem; color: var(--text); }
+.empty-modern-box small { font-size: 0.82rem; color: var(--muted); max-width: 300px; }
+
+/* Laporan Subtle Stagger Hover */
+.lap-stat-card {
+  animation: tileRise 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.lap-stat-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: #93c5fd; }
+
+@media (max-width: 768px) {
+  #goalList { grid-template-columns: 1fr !important; }
+  .debt-sum-stats { grid-template-columns: 1fr 1fr; }
+  .debt-sum-stats > div:last-child { grid-column: span 2; }
+  .wed-sort-select { width: 100% !important; min-width: 0; }
+  .crh-val { font-size: 1.85rem !important; }
+}

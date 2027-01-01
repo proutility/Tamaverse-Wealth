@@ -523,6 +523,27 @@ function detectAssetSubTags(asset) {
     return tags;
 }
 
+function getGoalIconMeta(name) {
+    const n = String(name || '').toLowerCase();
+    if (/nikah|wedding|lamaran|mahar|seserahan/.test(n)) return { icon: 'fa-heart', bg: 'rgba(236,72,153,0.14)', color: '#db2777' };
+    if (/kuliah|s2|s1|sekolah|pendidik|kursus|untirta|kampus/.test(n)) return { icon: 'fa-graduation-cap', bg: 'rgba(124,58,237,0.14)', color: '#7c3aed' };
+    if (/rumah|kpr|subsidi|tanah|properti|kost|apart/.test(n)) return { icon: 'fa-house', bg: 'rgba(15,41,66,0.12)', color: '#0f2942' };
+    if (/mobil|motor|vespa|nmax|kendaraan/.test(n)) return { icon: 'fa-car', bg: 'rgba(37,99,235,0.12)', color: '#2563eb' };
+    if (/libur|travel|trip|umroh|haji|bali|jepang/.test(n)) return { icon: 'fa-plane', bg: 'rgba(14,165,233,0.14)', color: '#0284c7' };
+    if (/emas|antam|gold/.test(n)) return { icon: 'fa-coins', bg: 'rgba(217,119,6,0.14)', color: '#d97706' };
+    if (/juta|miliar|darurat|tabung|dana|pensiun|bebas/.test(n)) return { icon: 'fa-sack-dollar', bg: 'rgba(16,185,129,0.14)', color: '#059669' };
+    return { icon: 'fa-bullseye', bg: 'rgba(37,99,235,0.12)', color: '#2563eb' };
+}
+
+function getDebtIconMeta(name) {
+    const n = String(name || '').toLowerCase();
+    if (/emas|antam|ubs|pegadaian/.test(n)) return { icon: 'fa-coins', bg: 'rgba(217,119,6,0.14)', color: '#d97706' };
+    if (/motor|mobil|leasing|kredit\s*kendaraan/.test(n)) return { icon: 'fa-car', bg: 'rgba(37,99,235,0.12)', color: '#2563eb' };
+    if (/rumah|kpr/.test(n)) return { icon: 'fa-house', bg: 'rgba(15,41,66,0.12)', color: '#0f2942' };
+    if (/kartu|cc|paylater|spay|gopay|kredivo|akulaku|pinjol/.test(n)) return { icon: 'fa-credit-card', bg: 'rgba(239,68,68,0.12)', color: '#dc2626' };
+    return { icon: 'fa-file-invoice-dollar', bg: 'rgba(239,68,68,0.12)', color: '#dc2626' };
+}
+
 function getCatIcon(catName) {
     let c = catName ? catName.toLowerCase() : "";
     if (c.includes('pokok') || c.includes('makan') || c.includes('belanja')) return '<i class="fas fa-shopping-basket" style="color: #3b82f6;"></i>';

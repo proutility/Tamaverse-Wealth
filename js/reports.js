@@ -179,7 +179,7 @@ function renderLaporan() {
     
     let topHTML = '';
     if(sortedCats.length === 0) {
-        topHTML = '<div style="text-align:center; padding: 40px 20px; color:#94a3b8;"><i class="fas fa-box-open" style="font-size: 2.5rem; margin-bottom: 12px; color: #cbd5e1;"></i><br>Bulan ini aman, belum ada pengeluaran!</div>';
+        topHTML = '<div class="empty-modern-box is-inline"><div class="empty-orb is-ok"><i class="fas fa-leaf"></i></div><strong>Belum Ada Pengeluaran</strong><small>Bulan ini aman terkendali, tidak ada pengeluaran tercatat.</small></div>';
     } else {
         sortedCats.forEach(item => {
             let pct = exp > 0 ? ((item.amount / exp) * 100).toFixed(1) : 0;

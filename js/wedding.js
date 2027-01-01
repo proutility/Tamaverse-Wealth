@@ -775,10 +775,14 @@ function renderWedding() {
             else rowsReguler.push(rowHTML);
         });
         
-        tbodyPria.innerHTML = rowsPria.length ? rowsPria.join('') : '<tr><td colspan="6" style="text-align:center; color:#94a3b8; font-size:0.9rem;">Belum ada Keluarga Pria</td></tr>';
-        tbodyWanita.innerHTML = rowsWanita.length ? rowsWanita.join('') : '<tr><td colspan="6" style="text-align:center; color:#94a3b8; font-size:0.9rem;">Belum ada Keluarga Wanita</td></tr>';
-        tbodyVIP.innerHTML = rowsVIP.length ? rowsVIP.join('') : '<tr><td colspan="6" style="text-align:center; color:#94a3b8; font-size:0.9rem;">Belum ada tamu VIP</td></tr>';
-        tbodyReguler.innerHTML = rowsReguler.length ? rowsReguler.join('') : '<tr><td colspan="6" style="text-align:center; color:#94a3b8; font-size:0.9rem;">Belum ada tamu Reguler</td></tr>';
+        tbodyPria.innerHTML = rowsPria.length ? rowsPria.join('') : '<tr><td colspan="6" style="text-align:center; color:var(--muted); font-size:0.86rem; padding:18px;">Belum ada Keluarga Pria</td></tr>';
+        tbodyWanita.innerHTML = rowsWanita.length ? rowsWanita.join('') : '<tr><td colspan="6" style="text-align:center; color:var(--muted); font-size:0.86rem; padding:18px;">Belum ada Keluarga Wanita</td></tr>';
+        tbodyVIP.innerHTML = rowsVIP.length ? rowsVIP.join('') : '<tr><td colspan="6" style="text-align:center; color:var(--muted); font-size:0.86rem; padding:18px;">Belum ada tamu VIP</td></tr>';
+        tbodyReguler.innerHTML = rowsReguler.length ? rowsReguler.join('') : '<tr><td colspan="6" style="text-align:center; color:var(--muted); font-size:0.86rem; padding:18px;">Belum ada tamu Reguler</td></tr>';
+        if (document.getElementById('cnt-guest-Pria')) document.getElementById('cnt-guest-Pria').innerText = `${totalPria} pax`;
+        if (document.getElementById('cnt-guest-Wanita')) document.getElementById('cnt-guest-Wanita').innerText = `${totalWanita} pax`;
+        if (document.getElementById('cnt-guest-VIP')) document.getElementById('cnt-guest-VIP').innerText = `${totalVIP} pax`;
+        if (document.getElementById('cnt-guest-Reguler')) document.getElementById('cnt-guest-Reguler').innerText = `${totalReguler} pax`;
 
         totalGuestsEl.innerHTML = `
             <div style="text-align: right;">

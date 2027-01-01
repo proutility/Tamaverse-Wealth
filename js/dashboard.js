@@ -392,66 +392,70 @@ function update(){
   if(debtList) {
     debtList.innerHTML = "";
     if (debts.length === 0) {
-        debtList.innerHTML = `<div style="text-align:center; padding: 50px 20px; background: white; border-radius: 16px; border: 1px dashed #cbd5e1; color:#94a3b8;"><i class="fas fa-file-invoice-dollar" style="font-size: 3rem; margin-bottom: 15px; color: #e2e8f0;"></i><br>Alhamdulillah, belum ada catatan hutang atau cicilan bro!</div>`;
+        debtList.innerHTML = `<div class="empty-modern-box"><div class="empty-orb is-ok"><i class="fas fa-shield-check"></i></div><strong>Bebas Hutang &amp; Cicilan</strong><small>Belum ada tagihan aktif. Pertahankan kondisi sehat ini!</small></div>`;
     } else {
-        const debtCards = [];
+        const sumTotal = debts.reduce((s, d) => s + (d.total || 0), 0);
+        const sumRem = debts.reduce((s, d) => s + (d.remaining || 0), 0);
+        const sumPaid = Math.max(0, sumTotal - sumRem);
+        const overallPct = sumTotal > 0 ? Math.round((sumPaid / sumTotal) * 100) : 0;
+        const rBig = 34;
+        const cBig = 2 * Math.PI * rBig;
+        const offBig = cBig * (1 - overallPct / 100);
+
+        const debtCards = [`
+          <div class="debt-summary-strip">
+            <div class="debt-sum-ring">
+              <svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="${rBig}" class="dsr-track"/><circle cx="40" cy="40" r="${rBig}" class="dsr-fill" stroke-dasharray="${cBig.toFixed(1)}" stroke-dashoffset="${offBig.toFixed(1)}"/></svg>
+              <span>${overallPct}%</span>
+            </div>
+            <div class="debt-sum-stats">
+              <div><small>Sisa Hutang</small><strong>${isBalanceHidden ? 'Rp ***' : formatRp(sumRem)}</strong></div>
+              <div><small>Sudah Terbayar</small><strong class="is-ok">${isBalanceHidden ? 'Rp ***' : formatRp(sumPaid)}</strong></div>
+              <div><small>Total Pinjaman</small><strong>${isBalanceHidden ? 'Rp ***' : formatRp(sumTotal)}</strong></div>
+            </div>
+          </div>
+        `];
+
         debts.forEach((d, i) => {
           let isLunas = d.remaining === 0;
-          let paidAmount = d.total - d.remaining;
-          let percent = (paidAmount / d.total) * 100;
-          
+          let paidAmount = Math.max(0, d.total - d.remaining);
+          let percent = d.total > 0 ? Math.min(100, (paidAmount / d.total) * 100) : 0;
+          let meta = getDebtIconMeta(d.name);
           let sisaDisplay = isBalanceHidden ? "Rp ***.***" : formatRp(d.remaining);
           let totalDisplay = isBalanceHidden ? "Rp ***.***" : formatRp(d.total);
-          
-          let statusBadge = isLunas 
-              ? `<span style="background: #dcfce7; color: #16a34a; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 700;"><i class="fas fa-check-circle"></i> LUNAS</span>` 
-              : `<span style="background: #fee2e2; color: #ef4444; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 700;"><i class="fas fa-exclamation-circle"></i> BELUM LUNAS</span>`;
-          
-          let bayarBtn = !isLunas 
-              ? `<button style="padding: 8px 16px; border-radius: 8px; background: #10b981; color: white; border: none; font-weight: 600; cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 6px; box-shadow: 0 4px 10px rgba(16, 185, 129, 0.2);" onmouseover="this.style.background='#059669'" onmouseout="this.style.background='#10b981'" onclick="payDebt(${i})"><i class="fas fa-money-bill-wave"></i> Bayar</button>` 
-              : ``;
 
           debtCards.push(`
-            <div class="card" style="margin-bottom: 0; padding: 20px; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px rgba(0,0,0,0.02); background: ${isLunas ? '#f8fafc' : '#ffffff'}; transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
-              <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 15px;">
-                  
-                  <div style="display: flex; gap: 15px; flex: 1; min-width: 250px;">
-                      <div style="width: 48px; height: 48px; border-radius: 12px; background: ${isLunas ? '#dcfce7' : '#fee2e2'}; color: ${isLunas ? '#16a34a' : '#ef4444'}; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; flex-shrink: 0;">
-                          <i class="fas fa-file-invoice-dollar"></i>
-                      </div>
-                      <div>
-                          <strong style="font-size: 1.15rem; color: #1e293b; display: block; margin-bottom: 5px;">${escapeHtml(d.name)}</strong>
-                          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                              ${statusBadge}
-                              <span style="font-size: 0.8rem; color: #64748b;"><i class="far fa-calendar-alt"></i> Jatuh Tempo: <strong style="color: #475569;">${escapeHtml(d.date)}</strong></span>
-                          </div>
-                      </div>
+            <div class="debt-tile ${isLunas ? 'is-paid' : ''}" style="animation-delay:${i * 0.05}s;">
+              <div class="debt-tile-top">
+                <div class="debt-tile-left">
+                  <div class="debt-tile-ico" style="background:${isLunas ? 'rgba(16,185,129,0.14)' : meta.bg}; color:${isLunas ? '#059669' : meta.color};">
+                    <i class="fas ${isLunas ? 'fa-check' : meta.icon}"></i>
                   </div>
-                  
-                  <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 12px;">
-                      <div style="text-align: right;">
-                          <div style="font-size: 0.8rem; color: #64748b; font-weight: 600; text-transform: uppercase;">Sisa Tagihan</div>
-                          <div style="font-size: 1.4rem; font-weight: 800; color: ${isLunas ? '#16a34a' : '#ef4444'};">${sisaDisplay}</div>
-                          <div style="font-size: 0.85rem; color: #94a3b8; margin-top: 2px;">dari total ${totalDisplay}</div>
-                      </div>
-                      
-                      <div style="display: flex; gap: 8px;">
-                          ${bayarBtn}
-                          <button style="width: 36px; height: 36px; border-radius: 8px; background: #f1f5f9; color: #0ea5e9; border: none; cursor: pointer; transition: 0.2s; display: flex; align-items: center; justify-content: center;" onmouseover="this.style.background='#e0f2fe'" onmouseout="this.style.background='#f1f5f9'" onclick="editDebt(${i})" title="Edit Hutang"><i class="fas fa-edit"></i></button>
-                          <button style="width: 36px; height: 36px; border-radius: 8px; background: #fee2e2; color: #ef4444; border: none; cursor: pointer; transition: 0.2s; display: flex; align-items: center; justify-content: center;" onmouseover="this.style.background='#fecaca'" onmouseout="this.style.background='#fee2e2'" onclick="deleteDebt(${i})" title="Hapus Hutang"><i class="fas fa-trash"></i></button>
-                      </div>
+                  <div class="debt-tile-info">
+                    <strong>${escapeHtml(d.name)}</strong>
+                    <div class="debt-tile-meta">
+                      <span class="dt-pill ${isLunas ? 'is-paid' : 'is-unpaid'}">${isLunas ? 'Lunas' : 'Aktif'}</span>
+                      <span><i class="far fa-calendar"></i> ${escapeHtml(d.date || '-')}</span>
+                    </div>
                   </div>
-
+                </div>
+                <div class="debt-tile-right">
+                  <small>${isLunas ? 'TOTAL' : 'SISA'}</small>
+                  <strong style="color:${isLunas ? 'var(--success)' : 'var(--danger)'};">${isLunas ? totalDisplay : sisaDisplay}</strong>
+                  ${!isLunas ? `<em>dari ${totalDisplay}</em>` : ''}
+                </div>
               </div>
-              
-              <div style="margin-top: 15px;">
-                  <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: #64748b; margin-bottom: 5px; font-weight: 600;">
-                      <span>Progress Pembayaran</span>
-                      <span>${Math.round(percent)}%</span>
-                  </div>
-                  <div style="height: 8px; background: #e2e8f0; border-radius: 4px; overflow: hidden;">
-                      <div style="height: 100%; width: ${percent}%; background: ${isLunas ? '#10b981' : '#3b82f6'}; border-radius: 4px; transition: width 0.5s ease;"></div>
-                  </div>
+              <div class="modern-bar-wrap">
+                <div class="modern-bar-track"><div class="modern-bar-fill ${isLunas ? 'is-ok' : 'is-primary'}" style="width:${percent.toFixed(1)}%;"></div></div>
+                <span class="modern-bar-pct">${Math.round(percent)}%</span>
+              </div>
+              <div class="debt-tile-foot">
+                <span class="dt-paid-lbl">Terbayar: ${isBalanceHidden ? 'Rp ***' : formatRp(paidAmount)}</span>
+                <div class="debt-tile-actions">
+                  ${!isLunas ? `<button class="dt-pay-btn" onclick="payDebt(${i})"><i class="fas fa-wallet"></i> Bayar</button>` : ''}
+                  <button class="asset-act-btn is-edit" onclick="editDebt(${i})" title="Edit Hutang"><i class="fas fa-pen"></i></button>
+                  <button class="asset-act-btn is-del" onclick="deleteDebt(${i})" title="Hapus Hutang"><i class="fas fa-trash-can"></i></button>
+                </div>
               </div>
             </div>
           `);
@@ -464,9 +468,11 @@ function update(){
   if(goalList) {
     goalList.innerHTML = "";
     if (goals.length === 0) {
-       goalList.innerHTML = `<div style="grid-column: span 2; text-align:center; padding: 50px 20px; color:#94a3b8; background: white; border-radius: 16px; border: 1px dashed #cbd5e1;"><i class="fas fa-bullseye" style="font-size: 3rem; margin-bottom: 15px; color: #e2e8f0;"></i><br>Belum ada target impian nih bro. Yuk mulai nabung!</div>`;
+       goalList.innerHTML = `<div class="empty-modern-box" style="grid-column:1/-1;"><div class="empty-orb"><i class="fas fa-bullseye"></i></div><strong>Belum Ada Target Impian</strong><small>Buat target tabungan pertamamu dan pantau progresnya otomatis!</small></div>`;
     } else {
         const goalCards = [];
+        const rGoal = 32;
+        const cGoal = 2 * Math.PI * rGoal;
         goals.forEach((g, i) => {
           let currentAmount = 0; let sourceLabel = "";
           let srcList = Array.isArray(g.source) ? g.source : [g.source || 'all_liquid'];
@@ -479,52 +485,47 @@ function update(){
              if(validNames.length === 0) sourceLabel = "Aset Dihapus"; else if(validNames.length <= 2) sourceLabel = validNames.join(" + "); else sourceLabel = validNames.length + " Sumber Gabungan";
           }
 
-          let percentRaw = (currentAmount / g.target) * 100;
-          let percent = Math.min(percentRaw, 100).toFixed(1); 
-          let isAchieved = currentAmount >= g.target;
+          let percentRaw = g.target > 0 ? (currentAmount / g.target) * 100 : 0;
+          let percent = Math.min(percentRaw, 100);
+          let isAchieved = currentAmount >= g.target && g.target > 0;
+          let dashOff = cGoal * (1 - percent / 100);
+          let meta = getGoalIconMeta(g.name);
+          let ringColor = isAchieved ? '#10b981' : meta.color;
           
           let caDisplay = isBalanceHidden ? "Rp ***.***" : formatRp(Math.min(currentAmount, g.target));
           let tgDisplay = isBalanceHidden ? "Rp ***.***" : formatRp(g.target);
           
-          // Styling dinamis kalo target udah 100%
-          let cardBg = isAchieved ? 'background: linear-gradient(145deg, #f0fdf4, #dcfce7); border: 1px solid #bbf7d0;' : 'background: #ffffff; border: 1px solid #e2e8f0;';
-          let barColor = isAchieved ? '#16a34a' : '#3b82f6';
-          let iconColor = isAchieved ? '#16a34a' : '#0ea5e9';
-          let iconBg = isAchieved ? '#dcfce7' : '#e0f2fe';
-          
           goalCards.push(`
-            <div class="card" style="margin-bottom: 0; padding: 22px; border-radius: 16px; box-shadow: 0 4px 10px rgba(0,0,0,0.02); ${cardBg} transition: transform 0.2s ease;" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform='translateY(0)'">
-              
-              <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px;">
-                <div style="display: flex; align-items: center; gap: 12px; flex: 1;">
-                    <div style="width: 42px; height: 42px; border-radius: 12px; background: ${iconBg}; color: ${iconColor}; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0;">
-                        <i class="fas ${isAchieved ? 'fa-check-circle' : 'fa-bullseye'}"></i>
-                    </div>
-                    <div style="overflow: hidden;">
-                        <strong style="font-size: 1.15rem; color: #1e293b; display: block; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(g.name)}</strong>
-                        <span style="font-size: 0.75rem; color: #64748b; background: rgba(255,255,255,0.6); padding: 4px 8px; border-radius: 6px; border: 1px solid rgba(0,0,0,0.05); display: inline-flex; align-items: center; gap: 4px;"><i class="fas fa-link"></i> ${escapeHtml(sourceLabel)}</span>
-                    </div>
-                </div>
-                
-                <div style="display:flex; gap:6px; flex-shrink: 0;">
-                    <button style="padding: 0 10px; height: 32px; border-radius: 8px; background: var(--primary-soft); color: var(--primary); border: none; cursor: pointer; font-size:0.72rem; font-weight:700; display: flex; align-items: center; gap:4px;" onclick="openQuickAdd('transfer')" title="Top Up Target"><i class="fas fa-plus"></i> Top Up</button>
-                    <button style="width: 32px; height: 32px; border-radius: 8px; background: var(--surface-alt); color: var(--primary); border: 1px solid var(--border); cursor: pointer; display: flex; align-items: center; justify-content: center;" onclick="editGoal(${i})" title="Edit Target & Sumber Dana"><i class="fas fa-pen"></i></button>
-                    <button style="width: 32px; height: 32px; border-radius: 8px; background: rgba(239,68,68,0.12); color: var(--danger); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center;" onclick="deleteGoal(${i})" title="Hapus Target"><i class="fas fa-trash-can"></i></button>
-                </div>
-              </div>
-
-              <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 10px;">
-                  <div>
-                      <div style="font-size: 0.8rem; color: #64748b; text-transform: uppercase; font-weight: 700; margin-bottom: 2px;">Terkumpul</div>
-                      <div style="font-size: 1.15rem; font-weight: 800; color: #1e293b;">${caDisplay} <span style="font-size:0.85rem; color:#94a3b8; font-weight: 600;">/ ${tgDisplay}</span></div>
+            <div class="goal-tile ${isAchieved ? 'is-achieved' : ''}" style="animation-delay:${i * 0.06}s;">
+              <div class="goal-tile-main">
+                <div class="goal-ring-box">
+                  <svg viewBox="0 0 76 76" class="goal-ring-svg">
+                    <circle cx="38" cy="38" r="${rGoal}" class="gr-track"/>
+                    <circle cx="38" cy="38" r="${rGoal}" class="gr-fill" stroke="${ringColor}" stroke-dasharray="${cGoal.toFixed(1)}" stroke-dashoffset="${dashOff.toFixed(1)}"/>
+                  </svg>
+                  <div class="goal-ring-ico" style="color:${ringColor};">
+                    <i class="fas ${isAchieved ? 'fa-check' : meta.icon}"></i>
                   </div>
-                  <div style="text-align: right; font-size: 1.4rem; font-weight: 800; color: ${barColor};">${percent}%</div>
+                </div>
+                <div class="goal-tile-info">
+                  <div class="goal-title-row">
+                    <strong class="goal-tile-name" title="${escapeHtml(g.name)}">${escapeHtml(g.name)}</strong>
+                    <span class="goal-pct-badge ${isAchieved ? 'is-ok' : ''}">${percent.toFixed(1)}%</span>
+                  </div>
+                  <span class="goal-src-chip"><i class="fas fa-link"></i> ${escapeHtml(sourceLabel)}</span>
+                  <div class="goal-amt-row">
+                    <strong>${caDisplay}</strong>
+                    <span>/ ${tgDisplay}</span>
+                  </div>
+                </div>
               </div>
-
-              <div style="height: 12px; background: ${isAchieved ? '#bbf7d0' : '#e2e8f0'}; border-radius: 6px; overflow: hidden; box-shadow: inset 0 1px 2px rgba(0,0,0,0.05);">
-                  <div style="width:${percent}%; height: 100%; background: ${barColor}; border-radius: 6px; transition: width 0.5s ease;"></div>
+              <div class="goal-tile-foot">
+                <button class="goal-topup-btn" onclick="openQuickAdd('transfer')"><i class="fas fa-plus"></i> Top Up</button>
+                <div class="goal-act-group">
+                  <button class="asset-act-btn is-edit" onclick="editGoal(${i})" title="Edit Target & Sumber Dana"><i class="fas fa-pen"></i></button>
+                  <button class="asset-act-btn is-del" onclick="deleteGoal(${i})" title="Hapus Target"><i class="fas fa-trash-can"></i></button>
+                </div>
               </div>
-              
             </div>
           `);
         });

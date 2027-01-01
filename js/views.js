@@ -262,18 +262,17 @@ return `
         </button>
       </div>
       
-      <div style="flex:1; min-width: 250px; background: linear-gradient(135deg, #f0f9ff, #e0f2fe); padding:30px; border-radius:16px; border: 1px solid #bae6fd; display: flex; flex-direction: column; justify-content: center; box-shadow: 0 10px 25px rgba(2, 132, 199, 0.05);">
-        <span style="font-size: 0.8rem; color:#0369a1; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;">Average Baru Anda</span>
-        <h2 id="resAvg" style="color:#0284c7; font-size: 2.8rem; font-weight: 800; margin: 5px 0 25px 0; text-shadow: 0 2px 4px rgba(2,132,199,0.1);">Rp 0</h2>
-        
-        <div style="display: flex; justify-content: space-between; border-top: 1px dashed #7dd3fc; padding-top: 20px;">
+      <div class="calc-result-hero">
+        <span class="crh-label"><i class="fas fa-sparkles"></i> Average Baru Anda</span>
+        <h2 id="resAvg" class="crh-val">Rp 0</h2>
+        <div class="crh-foot">
             <div>
-                <span style="font-size: 0.75rem; color:#0284c7; font-weight: 700;">TOTAL LOT</span>
-                <div id="resLot" style="font-weight:800; font-size: 1.2rem; color: #0f172a; margin-top: 4px;">0 Lot</div>
+                <small>Total Lot</small>
+                <strong id="resLot">0 Lot</strong>
             </div>
             <div style="text-align: right;">
-                <span style="font-size: 0.75rem; color:#0284c7; font-weight: 700;">MODAL TAMBAHAN</span>
-                <div id="resFunds" style="color:#ef4444; font-weight:800; font-size: 1.2rem; margin-top: 4px;">Rp 0</div>
+                <small>Modal Tambahan</small>
+                <strong id="resFunds" style="color:#fca5a5;">Rp 0</strong>
             </div>
         </div>
       </div>
@@ -294,12 +293,20 @@ return `
                 <input type="number" id="calcLotPL" placeholder="Jumlah Lot" style="flex: 1; width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #cbd5e1; outline: none; transition: 0.2s;" onfocus="this.style.borderColor='#3b82f6'">
                 <input type="number" id="calcBuyPrice" placeholder="Harga Beli (Rp)" style="flex: 1; width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #cbd5e1; outline: none; transition: 0.2s;" onfocus="this.style.borderColor='#3b82f6'">
             </div>
-            <div style="margin-top: 10px; display:flex; gap:10px; flex-wrap:wrap;">
-                <input type="number" id="calcSellPrice" placeholder="Harga Jual / Target (Rp)" style="flex: 2; min-width:160px; padding: 12px; border-radius: 10px; border: 1px solid #cbd5e1; outline: none;">
-                <input type="number" step="0.01" id="calcFeeBuy" value="0.15" title="Fee Beli (%)" placeholder="Fee Beli %" style="flex: 1; min-width:85px; padding: 12px; border-radius: 10px; border: 1px solid #cbd5e1; outline: none;">
-                <input type="number" step="0.01" id="calcFeeSell" value="0.25" title="Fee Jual (%)" placeholder="Fee Jual %" style="flex: 1; min-width:85px; padding: 12px; border-radius: 10px; border: 1px solid #cbd5e1; outline: none;">
+            <div style="margin-top: 12px; display:grid; grid-template-columns: 2fr 1fr 1fr; gap:10px;">
+                <div class="trx-field">
+                  <label>Harga Jual / Target</label>
+                  <input type="number" id="calcSellPrice" placeholder="Rp">
+                </div>
+                <div class="trx-field">
+                  <label>Fee Beli (%)</label>
+                  <input type="number" step="0.01" id="calcFeeBuy" value="0.15">
+                </div>
+                <div class="trx-field">
+                  <label>Fee Jual (%)</label>
+                  <input type="number" step="0.01" id="calcFeeSell" value="0.25">
+                </div>
             </div>
-            <div style="font-size:0.72rem; color:var(--muted); margin-top:6px;">Default fee broker Stockbit/Ajaib: Beli 0.15% · Jual 0.25% (ubah ke 0 jika tanpa fee).</div>
         </div>
         
         <button onclick="calculatePL()" style="width: 100%; padding: 14px; border-radius: 10px; font-weight: 700; background: #3b82f6; color: white; border: none; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3); cursor: pointer; transition: 0.2s; display: flex; justify-content: center; align-items: center; gap: 8px;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
@@ -524,7 +531,7 @@ return `
       <input id="goalName" placeholder="Nama Target (Misal: Biaya Nikah)" style="flex: 1.5; min-width: 200px; padding: 12px; border-radius: 10px;">
       <input type="text" inputmode="numeric" id="goalValue" placeholder="Nominal Target (Rp)" oninput="formatRupiahInput(this)" style="flex: 1; min-width: 160px; padding: 12px; border-radius: 10px;">
       <button id="btnSelectSource" style="flex: 1; min-width: 180px; padding: 12px; border-radius: 10px; background: #f8fafc; color: #475569; border: 1px solid #cbd5e1; font-weight: 600; cursor: pointer; transition: 0.2s;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='#f8fafc'" onclick="openSourceModal('add')"><i class="fas fa-layer-group text-primary"></i> Semua Saldo Kas</button>
-      <button class="action" onclick="addGoal()" style="flex: 1; min-width: 160px; border-radius: 10px; font-weight: 700; background: #3b82f6; color: white; border: none; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3); cursor: pointer;"><i class="fas fa-plus-circle"></i> Simpan Target</button>
+      <button class="action" onclick="addGoal()" style="flex: 1; min-width: 160px; border-radius: 12px; font-weight: 700; background: var(--primary); color: white; border: none;"><i class="fas fa-plus"></i> Simpan Target</button>
     </div>
   </div>
   
@@ -634,53 +641,53 @@ return `
               <i class="fas fa-search"></i>
               <input type="text" id="wedGuestSearch" placeholder="Cari nama atau kota tamu..." oninput="renderWedding()">
           </div>
-          <select id="guestSortSelect" onchange="changeGuestSort(this.value)" style="padding: 10px 18px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); font-weight: 600; color: var(--text); outline: none; cursor: pointer; flex:0;">
+          <select id="guestSortSelect" onchange="changeGuestSort(this.value)" class="wed-sort-select">
               <option value="newest">Urutkan: Paling Baru</option>
               <option value="name">Urutkan: Abjad (A-Z)</option>
               <option value="city">Urutkan: Kota (A-Z)</option>
           </select>
       </div>
       
-      <div class="card" style="overflow-x: auto; margin-bottom: 20px; border-top: 4px solid #3b82f6; border-radius: 16px;">
-        <h4 onclick="toggleGuestList('Pria')" style="margin-top:0; color:#1d4ed8; display: flex; align-items: center; justify-content: space-between; cursor: pointer;">
-            <span style="display: flex; align-items: center; gap: 8px;"><i class="fas fa-mars" style="color: #3b82f6;"></i> Daftar Keluarga Pria</span>
-            <i id="icon-guest-Pria" class="fas fa-chevron-down" style="color: #94a3b8;"></i>
+      <div class="wed-guest-group is-pria">
+        <h4 onclick="toggleGuestList('Pria')" class="wed-guest-head">
+            <span class="wgh-left"><i class="wgh-ico is-pria fas fa-mars"></i> Keluarga Pria <em id="cnt-guest-Pria" class="wgh-cnt">0</em></span>
+            <i id="icon-guest-Pria" class="fas fa-chevron-down wgh-chev"></i>
         </h4>
         <table id="wedGuestListPria" style="min-width: 100%; display: none;">
-          <thead style="background:#f8fafc;"><tr><th style="padding:15px;">Nama Tamu</th><th>Kota</th><th>Jumlah (Pax)</th><th>Status Undangan</th><th>Kehadiran</th><th style="width: 100px; text-align: center;">Aksi</th></tr></thead>
+          <thead style="background:var(--surface-alt);"><tr><th style="padding:14px;">Nama Tamu</th><th>Kota</th><th>Pax</th><th>Undangan</th><th>Kehadiran</th><th style="width: 100px; text-align: center;">Aksi</th></tr></thead>
           <tbody id="wedGuestTbodyPria"></tbody>
         </table>
       </div>
 
-      <div class="card" style="overflow-x: auto; margin-bottom: 20px; border-top: 4px solid #ec4899; border-radius: 16px;">
-        <h4 onclick="toggleGuestList('Wanita')" style="margin-top:0; color:#be185d; display: flex; align-items: center; justify-content: space-between; cursor: pointer;">
-            <span style="display: flex; align-items: center; gap: 8px;"><i class="fas fa-venus" style="color: #ec4899;"></i> Daftar Keluarga Wanita</span>
-            <i id="icon-guest-Wanita" class="fas fa-chevron-down" style="color: #94a3b8;"></i>
+      <div class="wed-guest-group is-wanita">
+        <h4 onclick="toggleGuestList('Wanita')" class="wed-guest-head">
+            <span class="wgh-left"><i class="wgh-ico is-wanita fas fa-venus"></i> Keluarga Wanita <em id="cnt-guest-Wanita" class="wgh-cnt">0</em></span>
+            <i id="icon-guest-Wanita" class="fas fa-chevron-down wgh-chev"></i>
         </h4>
         <table id="wedGuestListWanita" style="min-width: 100%; display: none;">
-          <thead style="background:#f8fafc;"><tr><th style="padding:15px;">Nama Tamu</th><th>Kota</th><th>Jumlah (Pax)</th><th>Status Undangan</th><th>Kehadiran</th><th style="width: 100px; text-align: center;">Aksi</th></tr></thead>
+          <thead style="background:var(--surface-alt);"><tr><th style="padding:14px;">Nama Tamu</th><th>Kota</th><th>Pax</th><th>Undangan</th><th>Kehadiran</th><th style="width: 100px; text-align: center;">Aksi</th></tr></thead>
           <tbody id="wedGuestTbodyWanita"></tbody>
         </table>
       </div>
       
-      <div class="card" style="overflow-x: auto; margin-bottom: 20px; border-top: 4px solid #eab308; border-radius: 16px;">
-        <h4 onclick="toggleGuestList('VIP')" style="margin-top:0; color:#854d0e; display: flex; align-items: center; justify-content: space-between; cursor: pointer;">
-            <span style="display: flex; align-items: center; gap: 8px;"><i class="fas fa-star" style="color: #eab308;"></i> Daftar Tamu VIP</span>
-            <i id="icon-guest-VIP" class="fas fa-chevron-down" style="color: #94a3b8;"></i>
+      <div class="wed-guest-group is-vip">
+        <h4 onclick="toggleGuestList('VIP')" class="wed-guest-head">
+            <span class="wgh-left"><i class="wgh-ico is-vip fas fa-star"></i> Tamu VIP <em id="cnt-guest-VIP" class="wgh-cnt">0</em></span>
+            <i id="icon-guest-VIP" class="fas fa-chevron-down wgh-chev"></i>
         </h4>
         <table id="wedGuestListVIP" style="min-width: 100%; display: none;">
-          <thead style="background:#f8fafc;"><tr><th style="padding:15px;">Nama Tamu</th><th>Kota</th><th>Jumlah (Pax)</th><th>Status Undangan</th><th>Kehadiran</th><th style="width: 100px; text-align: center;">Aksi</th></tr></thead>
+          <thead style="background:var(--surface-alt);"><tr><th style="padding:14px;">Nama Tamu</th><th>Kota</th><th>Pax</th><th>Undangan</th><th>Kehadiran</th><th style="width: 100px; text-align: center;">Aksi</th></tr></thead>
           <tbody id="wedGuestTbodyVIP"></tbody>
         </table>
       </div>
 
-      <div class="card" style="overflow-x: auto; border-top: 4px solid #94a3b8; border-radius: 16px;">
-        <h4 onclick="toggleGuestList('Reguler')" style="margin-top:0; color:#475569; display: flex; align-items: center; justify-content: space-between; cursor: pointer;">
-            <span style="display: flex; align-items: center; gap: 8px;"><i class="fas fa-users"></i> Daftar Tamu Reguler</span>
-            <i id="icon-guest-Reguler" class="fas fa-chevron-down" style="color: #94a3b8;"></i>
+      <div class="wed-guest-group is-reg">
+        <h4 onclick="toggleGuestList('Reguler')" class="wed-guest-head">
+            <span class="wgh-left"><i class="wgh-ico is-reg fas fa-users"></i> Tamu Reguler <em id="cnt-guest-Reguler" class="wgh-cnt">0</em></span>
+            <i id="icon-guest-Reguler" class="fas fa-chevron-down wgh-chev"></i>
         </h4>
         <table id="wedGuestListReguler" style="min-width: 100%; display: none;">
-          <thead style="background:#f8fafc;"><tr><th style="padding:15px;">Nama Tamu</th><th>Kota</th><th>Jumlah (Pax)</th><th>Status Undangan</th><th>Kehadiran</th><th style="width: 100px; text-align: center;">Aksi</th></tr></thead>
+          <thead style="background:var(--surface-alt);"><tr><th style="padding:14px;">Nama Tamu</th><th>Kota</th><th>Pax</th><th>Undangan</th><th>Kehadiran</th><th style="width: 100px; text-align: center;">Aksi</th></tr></thead>
           <tbody id="wedGuestTbodyReguler"></tbody>
         </table>
       </div>
@@ -700,7 +707,7 @@ return `
           <i class="far fa-calendar-alt" style="color: #94a3b8; margin-right: 8px;"></i>
           <input type="date" id="debtDate" title="Tanggal Jatuh Tempo" style="border: none; background: transparent; width: 100%; outline: none; padding: 10px 0;">
       </div>
-      <button class="action" onclick="addDebt()" style="flex: 1; min-width: 150px; border-radius: 10px; font-weight: 700; background: #3b82f6; color: white; border: none; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3); cursor: pointer;"><i class="fas fa-plus-circle"></i> Catat Hutang</button>
+      <button class="action" onclick="addDebt()" style="flex: 1; min-width: 150px; border-radius: 12px; font-weight: 700; background: var(--primary); color: white; border: none;"><i class="fas fa-plus"></i> Catat Hutang</button>
     </div>
   </div>
   
