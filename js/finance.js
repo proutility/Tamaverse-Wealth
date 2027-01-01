@@ -588,40 +588,40 @@ async function updateStockValue(i) {
     return;
   }
 
-  // Aset Investasi (Reksa Dana, Saham, Kripto, Emas) -> 2 Tab: Update % / Update Manual
+  // Aset Investasi (Reksa Dana, Saham, Kripto, Emas) -> Modal, Untung/Rugi (% & Rp), Nilai Pasar (live 2-way sync!)
   const curCost = Math.round(getAssetCostBasis(asset));
   const curVal = Math.round(asset.value || 0);
-  const curPct = curCost > 0 ? (((curVal - curCost) / curCost) * 100).toFixed(2) : '0.00';
+  const curPL = curVal - curCost;
+  const curPct = curCost > 0 ? ((curPL / curCost) * 100).toFixed(2) : '0.00';
   const curPrice = isStock ? Math.round(curVal / (asset.lot * 100)) : curVal;
-  let activeMode = 'pct';
+
+  const fmtSignedRp = (n) => {
+    const r = Math.round(n);
+    if (r === 0) return '0';
+    return (r < 0 ? '-' : '+') + Math.abs(r).toLocaleString('id-ID');
+  };
 
   const res = await Swal.fire({
     titleText: `Update ${asset.name}`,
     html: `
-      <div class="inv-mode-tabs">
-        <button type="button" id="invTabPct" class="inv-tab active">Update Persen (%)</button>
-        <button type="button" id="invTabMan" class="inv-tab">Edit Manual (Rp)</button>
+      <div style="text-align:left; font-size:0.72rem; font-weight:700; color:var(--muted); margin-bottom:4px; text-transform:uppercase;">Modal Pokok / Pure Tabungan (Rp)</div>
+      <input id="swal-inv-cost" type="text" inputmode="numeric" class="swal2-custom-input" style="width:100%; box-sizing:border-box; margin-bottom:12px;" value="${curCost.toLocaleString('id-ID')}" oninput="formatRupiahInput(this)">
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;">
+        <div>
+          <div style="text-align:left; font-size:0.7rem; font-weight:700; color:var(--muted); margin-bottom:4px; text-transform:uppercase;">Untung / Rugi (Rp)</div>
+          <input id="swal-inv-pl" type="text" inputmode="decimal" class="swal2-custom-input" style="width:100%; box-sizing:border-box; font-size:0.98rem;" value="${fmtSignedRp(curPL)}" placeholder="cth: 1000000 atau -500000">
+        </div>
+        <div>
+          <div style="text-align:left; font-size:0.7rem; font-weight:700; color:var(--muted); margin-bottom:4px; text-transform:uppercase;">Untung / Rugi (%)</div>
+          <input id="swal-inv-pct" type="number" step="0.01" class="swal2-custom-input" style="width:100%; box-sizing:border-box; font-size:0.98rem;" value="${curPct}" placeholder="cth: 4.5 atau -8.2">
+        </div>
       </div>
 
-      <div id="invPanePct">
-        <div style="text-align:left; font-size:0.72rem; font-weight:700; color:var(--muted); margin-bottom:4px; text-transform:uppercase;">Modal Pokok / Pure Tabungan (Rp)</div>
-        <input id="swal-inv-cost-pct" type="text" inputmode="numeric" class="swal2-custom-input" style="width:100%; box-sizing:border-box; margin-bottom:12px;" value="${curCost.toLocaleString('id-ID')}" oninput="formatRupiahInput(this)">
+      <div style="text-align:left; font-size:0.72rem; font-weight:700; color:var(--muted); margin-bottom:4px; text-transform:uppercase;">${isStock ? `Harga Saat Ini / Lembar (${asset.lot} lot)` : 'Total Nilai Pasar Saat Ini (Rp)'}</div>
+      <input id="swal-inv-val" type="text" inputmode="numeric" class="swal2-custom-input" style="width:100%; box-sizing:border-box; margin-bottom:12px;" value="${curPrice.toLocaleString('id-ID')}" oninput="formatRupiahInput(this)">
 
-        <div style="text-align:left; font-size:0.72rem; font-weight:700; color:var(--muted); margin-bottom:4px; text-transform:uppercase;">Untung / Rugi (%) — contoh: 4.5 atau -8.2</div>
-        <input id="swal-inv-pct" type="number" step="0.01" class="swal2-custom-input" style="width:100%; box-sizing:border-box; margin-bottom:12px;" value="${curPct}" placeholder="Misal: 5.2 atau -3.5">
-
-        <div id="swal-inv-preview" class="inv-preview-box"></div>
-      </div>
-
-      <div id="invPaneMan" style="display:none;">
-        <div style="text-align:left; font-size:0.72rem; font-weight:700; color:var(--muted); margin-bottom:4px; text-transform:uppercase;">${isStock ? `Harga Saat Ini / Lembar (${asset.lot} lot)` : 'Nilai Pasar Saat Ini (Rp)'}</div>
-        <input id="swal-inv-val" type="text" inputmode="numeric" class="swal2-custom-input" style="width:100%; box-sizing:border-box; margin-bottom:12px;" value="${curPrice.toLocaleString('id-ID')}" oninput="formatRupiahInput(this)">
-
-        <div style="text-align:left; font-size:0.72rem; font-weight:700; color:var(--muted); margin-bottom:4px; text-transform:uppercase;">Modal Pokok / Pure Tabungan (Rp)</div>
-        <input id="swal-inv-cost-man" type="text" inputmode="numeric" class="swal2-custom-input" style="width:100%; box-sizing:border-box; margin-bottom:12px;" value="${curCost.toLocaleString('id-ID')}" oninput="formatRupiahInput(this)">
-
-        <div id="swal-inv-preview-man" class="inv-preview-box"></div>
-      </div>
+      <div id="swal-inv-preview" class="inv-preview-box"></div>
     `,
     showCancelButton: true,
     confirmButtonText: 'Simpan Update',
@@ -629,74 +629,74 @@ async function updateStockValue(i) {
     confirmButtonColor: '#0f2942',
     customClass: { popup: 'swal2-custom-popup' },
     didOpen: () => {
-      const tabPct = document.getElementById('invTabPct');
-      const tabMan = document.getElementById('invTabMan');
-      const panePct = document.getElementById('invPanePct');
-      const paneMan = document.getElementById('invPaneMan');
-      const costPctEl = document.getElementById('swal-inv-cost-pct');
+      const costEl = document.getElementById('swal-inv-cost');
+      const plEl = document.getElementById('swal-inv-pl');
       const pctEl = document.getElementById('swal-inv-pct');
       const valEl = document.getElementById('swal-inv-val');
-      const costManEl = document.getElementById('swal-inv-cost-man');
-      const prevPct = document.getElementById('swal-inv-preview');
-      const prevMan = document.getElementById('swal-inv-preview-man');
+      const prevEl = document.getElementById('swal-inv-preview');
 
-      const fmtPrev = (cost, mkt) => {
+      const parseSigned = (s) => {
+        const clean = String(s || '').trim();
+        const neg = clean.startsWith('-');
+        const digits = clean.replace(/\D/g, '');
+        if (!digits) return 0;
+        return neg ? -parseInt(digits, 10) : parseInt(digits, 10);
+      };
+
+      const renderPrev = (cost, mkt) => {
         const diff = mkt - cost;
         const p = cost > 0 ? ((diff / cost) * 100).toFixed(2) : '0.00';
         const cls = diff > 0 ? 'is-up' : (diff < 0 ? 'is-down' : 'is-flat');
         const sign = diff > 0 ? '+' : '';
-        return `
-          <div class="ipv-row"><span>Nilai Pasar Baru</span><strong>${formatRp(Math.round(mkt))}</strong></div>
-          <div class="ipv-row"><span>Untung / Rugi</span><strong class="${cls}">${sign}${formatRp(Math.round(diff))} (${sign}${p}%)</strong></div>
+        prevEl.innerHTML = `
+          <div class="ipv-row"><span>Modal + Untung/Rugi</span><strong class="${cls}">${formatRp(cost)} ${diff < 0 ? '-' : '+'} ${formatRp(Math.abs(diff))} (${sign}${p}%)</strong></div>
+          <div class="ipv-row"><span>Total Nilai Sekarang</span><strong>${formatRp(Math.round(mkt))}</strong></div>
         `;
       };
 
-      const updPct = () => {
-        const c = parseRupiahInput(costPctEl.value);
+      const syncFromCostOrPct = () => {
+        const c = parseRupiahInput(costEl.value);
         const p = parseFloat(String(pctEl.value).replace(',', '.')) || 0;
         const mkt = Math.max(0, Math.round(c * (1 + p / 100)));
-        prevPct.innerHTML = fmtPrev(c, mkt);
-      };
-      const updMan = () => {
-        const c = parseRupiahInput(costManEl.value);
-        const rawV = parseRupiahInput(valEl.value);
-        const mkt = isStock ? (rawV * asset.lot * 100) : rawV;
-        prevMan.innerHTML = fmtPrev(c, mkt);
+        const pl = mkt - c;
+        plEl.value = fmtSignedRp(pl);
+        valEl.value = (isStock ? Math.round(mkt / (asset.lot * 100)) : mkt).toLocaleString('id-ID');
+        renderPrev(c, mkt);
       };
 
-      tabPct.onclick = () => {
-        activeMode = 'pct';
-        tabPct.classList.add('active'); tabMan.classList.remove('active');
-        panePct.style.display = 'block'; paneMan.style.display = 'none';
-        updPct();
+      const syncFromPL = () => {
+        const c = parseRupiahInput(costEl.value);
+        const pl = parseSigned(plEl.value);
+        const mkt = Math.max(0, c + pl);
+        const p = c > 0 ? ((pl / c) * 100).toFixed(2) : '0.00';
+        pctEl.value = p;
+        valEl.value = (isStock ? Math.round(mkt / (asset.lot * 100)) : mkt).toLocaleString('id-ID');
+        renderPrev(c, mkt);
       };
-      tabMan.onclick = () => {
-        activeMode = 'manual';
-        tabMan.classList.add('active'); tabPct.classList.remove('active');
-        paneMan.style.display = 'block'; panePct.style.display = 'none';
-        updMan();
+
+      const syncFromVal = () => {
+        const c = parseRupiahInput(costEl.value);
+        const rawV = parseRupiahInput(valEl.value);
+        const mkt = isStock ? (rawV * asset.lot * 100) : rawV;
+        const pl = mkt - c;
+        const p = c > 0 ? ((pl / c) * 100).toFixed(2) : '0.00';
+        plEl.value = fmtSignedRp(pl);
+        pctEl.value = p;
+        renderPrev(c, mkt);
       };
-      costPctEl.addEventListener('input', updPct);
-      pctEl.addEventListener('input', updPct);
-      valEl.addEventListener('input', updMan);
-      costManEl.addEventListener('input', updMan);
-      updPct();
-      updMan();
+
+      costEl.addEventListener('input', syncFromCostOrPct);
+      pctEl.addEventListener('input', syncFromCostOrPct);
+      plEl.addEventListener('input', syncFromPL);
+      valEl.addEventListener('input', syncFromVal);
+      renderPrev(curCost, curVal);
     },
     preConfirm: () => {
-      if (activeMode === 'pct') {
-        const cost = parseRupiahInput(document.getElementById('swal-inv-cost-pct').value);
-        const pct = parseFloat(String(document.getElementById('swal-inv-pct').value).replace(',', '.'));
-        if (cost < 0 || isNaN(pct)) { Swal.showValidationMessage('Masukkan modal dan persentase valid!'); return false; }
-        const market = Math.max(0, Math.round(cost * (1 + pct / 100)));
-        return { cost, market };
-      } else {
-        const cost = parseRupiahInput(document.getElementById('swal-inv-cost-man').value);
-        const rawV = parseRupiahInput(document.getElementById('swal-inv-val').value);
-        const market = isStock ? (rawV * asset.lot * 100) : rawV;
-        if (cost < 0 || market < 0) { Swal.showValidationMessage('Nominal tidak valid!'); return false; }
-        return { cost, market };
-      }
+      const cost = parseRupiahInput(document.getElementById('swal-inv-cost').value);
+      const rawV = parseRupiahInput(document.getElementById('swal-inv-val').value);
+      const market = isStock ? (rawV * asset.lot * 100) : rawV;
+      if (cost < 0 || market < 0) { Swal.showValidationMessage('Nominal tidak valid!'); return false; }
+      return { cost, market };
     }
   });
 

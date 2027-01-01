@@ -347,8 +347,9 @@ function update(){
           const gp = ((catPL / catCost) * 100).toFixed(2);
           const up = catPL > 0;
           const gSign = up ? '+' : '';
+          const gModal = isBalanceHidden ? 'Rp ***' : formatRp(catCost);
           const gNominal = isBalanceHidden ? 'Rp ***' : formatRp(catPL);
-          grpPLBadge = `<span class="asset-grp-pl ${up ? 'is-up' : 'is-down'}">${gSign}${gNominal} (${gSign}${gp}%)</span>`;
+          grpPLBadge = `<span class="asset-tag-chip">Modal ${gModal}</span><span class="asset-grp-pl ${up ? 'is-up' : 'is-down'}">${gSign}${gNominal} (${gSign}${gp}%)</span>`;
         }
         let meta = groupMeta[cat] || { title: cat, sub: '', icon: 'fa-box', bg: 'var(--surface-alt)', color: 'var(--primary)' };
         let totalDisplay = isBalanceHidden ? "Rp ***.***" : formatRp(catTotal);
