@@ -1291,47 +1291,439 @@ input:focus, select:focus { border-color: var(--primary-accent); box-shadow: 0 0
 
 /* Features Bento & Footer */
 .lp-features {
-  padding: 88px 6% 64px;
+  padding: 88px 6% 72px;
   background: #ffffff;
   border-top: 1px solid #e2e8f0;
 }
 .lp-features-inner { max-width: 1180px; margin: 0 auto; }
-.lp-features-head { text-align: center; margin-bottom: 52px; }
+.lp-features-head { text-align: center; margin-bottom: 48px; }
 .lp-features-head span {
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  color: #2563eb; font-size: 0.75rem; font-weight: 600;
+  color: #2563eb; font-size: 0.74rem; font-weight: 600;
   letter-spacing: 0.14em; text-transform: uppercase;
 }
 .lp-features-head h2 {
-  font-size: 2.2rem; font-weight: 800; color: #0f172a;
+  font-size: clamp(1.7rem, 3vw, 2.25rem); font-weight: 800; color: #0f172a;
   letter-spacing: -0.035em; margin: 10px 0 0;
 }
-.lp-bento {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
+
+/* ========================================================= */
+/* HERO FINANCE GALAXY / CONSTELLATION BACKGROUND            */
+/* ========================================================= */
+.lp-galaxy {
+  position: absolute;
+  inset: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100vw;
+  max-width: 1680px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
 }
-.lp-feat-card {
+.lp-galaxy-svg {
+  width: 100%; height: 100%;
+  display: block;
+}
+.lp-orbit { transform-origin: 0px 0px; }
+.lp-orbit-slow { animation: lpOrbitSpin 48s linear infinite; }
+.lp-orbit-rev { animation: lpOrbitSpinRev 64s linear infinite; }
+@keyframes lpOrbitSpin { from { transform: translate(720px, 380px) rotate(0deg); } to { transform: translate(720px, 380px) rotate(360deg); } }
+@keyframes lpOrbitSpinRev { from { transform: translate(720px, 380px) rotate(360deg); } to { transform: translate(720px, 380px) rotate(0deg); } }
+
+.lp-conn-line {
+  fill: none;
+  stroke: rgba(15, 41, 66, 0.12);
+  stroke-width: 1.4;
+}
+.lp-conn-flow {
+  stroke: #2563eb;
+  stroke-width: 1.8;
+  stroke-dasharray: 10 26;
+  stroke-linecap: round;
+  opacity: 0.65;
+  animation: lpFlowDash 3.6s linear infinite;
+}
+@keyframes lpFlowDash {
+  from { stroke-dashoffset: 72; }
+  to   { stroke-dashoffset: 0; }
+}
+
+.lp-star {
+  position: absolute;
+  width: 5px; height: 5px; border-radius: 50%;
+  background: rgba(37, 99, 235, 0.35);
+  box-shadow: 0 0 10px rgba(37, 99, 235, 0.25);
+  animation: lpTwinkle 3.8s ease-in-out infinite;
+}
+@keyframes lpTwinkle {
+  0%, 100% { opacity: 0.22; transform: scale(0.8); }
+  50%      { opacity: 0.9;  transform: scale(1.25); }
+}
+
+.lp-gnode {
+  position: absolute;
+  min-width: 62px; padding: 11px 12px 9px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(203, 213, 225, 0.8);
+  box-shadow: 0 10px 26px rgba(15, 41, 66, 0.08);
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  animation: lpNodeFloat 5.5s ease-in-out infinite;
+}
+.lp-gnode i { font-size: 1.15rem; }
+.lp-gnode span {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.58rem; font-weight: 600; letter-spacing: 0.06em;
+  text-transform: uppercase; color: #475569;
+}
+.lp-gnode-hub {
+  width: 60px; height: 60px; min-width: 60px; padding: 0;
+  justify-content: center; border-radius: 18px;
+  border-width: 1.5px;
+  box-shadow: 0 0 0 8px rgba(37, 99, 235, 0.06), 0 14px 30px rgba(15, 41, 66, 0.14);
+}
+.lp-gnode-hub i { font-size: 1.45rem; }
+.lp-gnode.is-gold { border-color: rgba(217, 119, 6, 0.28); }
+.lp-gnode.is-gold i { color: #d97706; }
+.lp-gnode.is-green { border-color: rgba(5, 150, 105, 0.28); }
+.lp-gnode.is-green i { color: #059669; }
+.lp-gnode.is-blue { border-color: rgba(37, 99, 235, 0.28); }
+.lp-gnode.is-blue i { color: #2563eb; }
+.lp-gnode.is-purple { border-color: rgba(124, 58, 237, 0.26); }
+.lp-gnode.is-purple i { color: #7c3aed; }
+.lp-gnode.is-navy { border-color: rgba(15, 41, 66, 0.25); }
+.lp-gnode.is-navy i { color: #0f2942; }
+
+.lp-ndot {
+  position: absolute; top: 6px; right: 6px;
+  width: 6px; height: 6px; border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55);
+  animation: lpDotPulse 2.4s ease-out infinite;
+}
+@keyframes lpDotPulse {
+  0%   { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
+  70%  { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+@keyframes lpNodeFloat {
+  0%, 100% { transform: translateY(0px); }
+  50%      { transform: translateY(-9px); }
+}
+@media (max-width: 1320px) {
+  .lp-gnode { opacity: 0.45; transform: scale(0.88); }
+}
+@media (max-width: 1120px) {
+  .lp-gnode, .lp-conn-line { display: none; }
+}
+
+/* ========================================================= */
+/* ASYMMETRIC LIVE-ANIMATED BENTO FEATURE CARDS              */
+/* ========================================================= */
+.lp-bento-live {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+}
+.lp-live-card {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 22px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease, background 0.28s ease;
+}
+.lp-live-card:hover {
+  transform: translateY(-6px);
+  background: #ffffff;
+  border-color: #93c5fd;
+  box-shadow: 0 20px 38px rgba(15, 41, 66, 0.09);
+}
+.lp-live-card.is-wide {
+  grid-column: span 2;
+  flex-direction: row;
+  align-items: center;
+  gap: 24px;
+}
+.lp-live-card.is-dark {
+  background: linear-gradient(135deg, #0a1c2e 0%, #0f2942 60%, #1e3a8a 100%);
+  border-color: transparent;
+  color: #ffffff;
+}
+.lp-live-card.is-dark:hover {
+  background: linear-gradient(135deg, #0a1c2e 0%, #0f2942 52%, #2563eb 100%);
+  box-shadow: 0 22px 44px rgba(15, 41, 66, 0.28);
+}
+.lp-lc-copy { flex: 1; min-width: 0; }
+.lp-lc-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.66rem; font-weight: 600; letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #2563eb; background: #eff6ff; border: 1px solid #bfdbfe;
+  padding: 4px 10px; border-radius: 999px; margin-bottom: 12px;
+}
+.lp-lc-tag.is-pink { color: #db2777; background: #fdf2f8; border-color: #fbcfe8; }
+.lp-lc-tag.is-light { color: #bfdbfe; background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.18); }
+.lp-live-card h3 {
+  margin: 0 0 8px; font-size: 1.08rem; font-weight: 800;
+  color: #0f172a; letter-spacing: -0.02em; line-height: 1.25;
+}
+.lp-live-card p {
+  margin: 0; font-size: 0.87rem; line-height: 1.6; color: #64748b;
+}
+.lp-live-card.is-dark h3 { color: #ffffff; }
+.lp-live-card.is-dark p { color: rgba(255,255,255,0.78); }
+
+.lp-lc-visual {
+  flex-shrink: 0;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  padding: 16px;
+  box-shadow: 0 6px 18px rgba(15, 41, 66, 0.05);
+}
+.lp-live-card.is-wide .lp-lc-visual { width: 235px; }
+
+/* Animated Asset & Budget Bars */
+.lp-vis-bars, .lp-vis-budget { display: flex; flex-direction: column; gap: 11px; }
+.lp-vis-bar-row { display: flex; flex-direction: column; gap: 5px; }
+.lp-vis-bar-row span {
+  display: flex; align-items: center; gap: 7px;
+  font-size: 0.72rem; font-weight: 700; color: #334155;
+}
+.lp-vis-bar-row span i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.lp-bud-item div {
+  display: flex; justify-content: space-between;
+  font-size: 0.72rem; font-weight: 700; color: #334155; margin-bottom: 4px;
+}
+.lp-bud-item div b { font-family: 'IBM Plex Mono', monospace; color: #0f2942; }
+.lp-bar-track {
+  height: 8px; border-radius: 99px; background: #e2e8f0; overflow: hidden;
+}
+.lp-bar-anim {
+  display: block; height: 100%; border-radius: 99px;
+  width: var(--w);
+  transform-origin: left center;
+  animation: lpBarPulse 3.6s ease-in-out infinite;
+}
+@keyframes lpBarPulse {
+  0%, 100% { transform: scaleX(0.72); opacity: 0.85; }
+  50%      { transform: scaleX(1);    opacity: 1; }
+}
+
+/* Animated Sparkline */
+.lp-vis-spark { position: relative; padding: 14px 12px 10px; }
+.lp-spark-badge {
+  position: absolute; top: 10px; left: 12px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.65rem; font-weight: 700;
+  color: #047857; background: #dcfce7;
+  padding: 3px 8px; border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.lp-spark-svg { width: 100%; height: 74px; display: block; }
+.lp-spark-line {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: lpSparkDraw 3.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.lp-spark-dot {
+  animation: lpDotBeat 1.8s ease-in-out infinite;
+  transform-origin: 214px 10px;
+}
+@keyframes lpSparkDraw {
+  0%   { stroke-dashoffset: 100; }
+  55%  { stroke-dashoffset: 0; }
+  85%  { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0.25; }
+}
+@keyframes lpDotBeat {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.45); }
+}
+
+/* Animated Target Mini Ring */
+.lp-vis-ring {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  height: 112px;
+}
+.lp-mini-ring-svg { width: 92px; height: 92px; transform: rotate(-90deg); }
+.lp-mini-ring-arc {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: lpRingSweep 3.8s ease-in-out infinite;
+}
+@keyframes lpRingSweep {
+  0%   { stroke-dashoffset: 80; }
+  55%  { stroke-dashoffset: 22; }
+  85%  { stroke-dashoffset: 22; }
+  100% { stroke-dashoffset: 80; }
+}
+.lp-mini-ring-txt {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.lp-mini-ring-txt strong { font-size: 1.15rem; font-weight: 800; color: #0f2942; line-height: 1; }
+.lp-mini-ring-txt small { font-family: 'IBM Plex Mono', monospace; font-size: 0.56rem; color: #64748b; text-transform: uppercase; margin-top: 2px; }
+
+/* Animated Wedding Check Rows */
+.lp-vis-checks { display: flex; flex-direction: column; gap: 8px; }
+.lp-check-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 10px; border-radius: 10px;
   background: #f8fafc; border: 1px solid #e2e8f0;
-  border-radius: 20px; padding: 26px;
-  transition: all 0.22s ease;
+  font-size: 0.74rem; font-weight: 600; color: #0f172a;
+  animation: lpCheckShift 4.2s ease-in-out infinite;
 }
-.lp-feat-card:hover {
-  background: #ffffff; border-color: #cbd5e1;
-  transform: translateY(-4px);
-  box-shadow: 0 14px 30px rgba(15, 41, 66, 0.07);
+.lp-check-row:nth-child(2) { animation-delay: 0.4s; }
+.lp-check-row:nth-child(3) { animation-delay: 0.8s; }
+.lp-check-row i { color: #10b981; font-size: 0.82rem; }
+.lp-check-row.is-mid i { color: #f59e0b; }
+.lp-check-row.is-soft i { color: #ec4899; }
+.lp-check-row span { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lp-check-row em {
+  font-style: normal; font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.62rem; font-weight: 700; color: #475569;
+  background: #ffffff; border: 1px solid #e2e8f0;
+  padding: 2px 6px; border-radius: 6px;
 }
-.lp-feat-ico {
-  width: 48px; height: 48px; border-radius: 14px;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 1.25rem; margin-bottom: 18px;
+@keyframes lpCheckShift {
+  0%, 100% { transform: translateX(0); }
+  50%      { transform: translateX(4px); border-color: #cbd5e1; }
 }
-.lp-feat-card h3 { margin: 0 0 8px; font-size: 1.08rem; font-weight: 800; color: #0f172a; }
-.lp-feat-card p { margin: 0; font-size: 0.9rem; line-height: 1.6; color: #64748b; }
+
+/* Dark Health Score Orb & Swaying Bars */
+.lp-vis-score {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  display: flex; align-items: center; gap: 16px;
+}
+.lp-score-orb {
+  width: 74px; height: 74px; border-radius: 50%; flex-shrink: 0;
+  background: rgba(16, 185, 129, 0.18);
+  border: 3px solid #34d399;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  box-shadow: 0 0 22px rgba(52, 211, 153, 0.35);
+  animation: lpOrbGlow 2.8s ease-in-out infinite;
+}
+.lp-score-orb strong { font-size: 1.55rem; font-weight: 800; color: #ffffff; line-height: 1; }
+.lp-score-orb span { font-family: 'IBM Plex Mono', monospace; font-size: 0.5rem; font-weight: 700; color: #a7f3d0; letter-spacing: 0.08em; margin-top: 2px; }
+@keyframes lpOrbGlow {
+  0%, 100% { box-shadow: 0 0 14px rgba(52, 211, 153, 0.25); }
+  50%      { box-shadow: 0 0 28px rgba(52, 211, 153, 0.55); }
+}
+.lp-score-bars {
+  flex: 1; display: flex; align-items: flex-end; gap: 6px; height: 64px;
+}
+.lp-score-bars i {
+  flex: 1; display: block; border-radius: 5px 5px 2px 2px;
+  height: var(--h);
+  background: rgba(255, 255, 255, 0.32);
+  transform-origin: bottom center;
+  animation: lpMiniBarWave 2.6s ease-in-out infinite;
+}
+.lp-score-bars i.hi { background: #60a5fa; }
+@keyframes lpMiniBarWave {
+  0%, 100% { transform: scaleY(0.68); }
+  50%      { transform: scaleY(1); }
+}
+
+@media (max-width: 1024px) {
+  .lp-bento-live { grid-template-columns: repeat(2, 1fr); }
+  .lp-live-card.is-wide { grid-column: span 2; }
+}
+@media (max-width: 680px) {
+  .lp-bento-live { grid-template-columns: 1fr; }
+  .lp-live-card.is-wide { grid-column: span 1; flex-direction: column; align-items: stretch; }
+  .lp-live-card.is-wide .lp-lc-visual { width: auto; }
+}
+
+/* ========================================================= */
+/* HORIZONTAL MOVING ArTama LOGO WATERMARK FOOTER            */
+/* ========================================================= */
 .lp-footer {
-  padding: 28px 6%; text-align: center;
-  background: #f8fafc; border-top: 1px solid #e2e8f0;
-  color: #64748b; font-size: 0.82rem;
+  padding: 28px 0 24px;
+  background: #f8fafc;
+  border-top: 1px solid #e2e8f0;
+  color: #64748b;
+  overflow: hidden;
+  text-align: center;
 }
-.lp-footer strong { color: #0f2942; }
+.lp-marquee {
+  display: flex;
+  overflow: hidden;
+  user-select: none;
+  margin-bottom: 18px;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+}
+.lp-marquee-track {
+  display: flex;
+  align-items: center;
+  gap: 54px;
+  padding-right: 54px;
+  flex-shrink: 0;
+  animation: lpMarqueeScroll 32s linear infinite;
+}
+.lp-marquee:hover .lp-marquee-track { animation-play-state: paused; }
+@keyframes lpMarqueeScroll {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-100%); }
+}
+.lp-wm-item {
+  display: inline-flex; align-items: center; gap: 11px;
+  opacity: 0.45;
+  transition: opacity 0.2s ease;
+  white-space: nowrap;
+}
+.lp-marquee:hover .lp-wm-item { opacity: 0.78; }
+.lp-wm-logo {
+  width: 30px; height: 30px; border-radius: 8px;
+  object-fit: contain;
+}
+.lp-wm-item strong {
+  font-size: 1.25rem; font-weight: 800; color: #0f2942; letter-spacing: -0.04em;
+}
+.lp-wm-item strong em { font-style: normal; color: #2563eb; font-weight: 700; }
+.lp-wm-item small {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.62rem; font-weight: 600; letter-spacing: 0.12em;
+  color: #64748b; padding-left: 8px; border-left: 1px solid #cbd5e1;
+}
+.lp-footer-meta { font-size: 0.8rem; color: #64748b; }
+.lp-footer-meta strong { color: #0f2942; }
+
+/* Mobile Landing Galaxy Ambient Icons */
+.mobile-galaxy-bg {
+  position: absolute; inset: 0; pointer-events: none; z-index: 1; overflow: hidden;
+}
+.mg-ring {
+  position: absolute; left: 50%; top: 38%; border-radius: 50%;
+  border: 1px dashed rgba(255, 255, 255, 0.14);
+  transform: translate(-50%, -50%);
+}
+.mg-ring.r1 { width: 220px; height: 220px; animation: mgSpin 28s linear infinite; }
+.mg-ring.r2 { width: 340px; height: 340px; animation: mgSpinRev 40s linear infinite; }
+@keyframes mgSpin { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+@keyframes mgSpinRev { from { transform: translate(-50%, -50%) rotate(360deg); } to { transform: translate(-50%, -50%) rotate(0deg); } }
+.mg-ico {
+  position: absolute;
+  width: 36px; height: 36px; border-radius: 11px;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(4px);
+  font-size: 0.95rem;
+  animation: lpNodeFloat 4.8s ease-in-out infinite;
+}
 
 /* PIN Screen — Sapphire Minimalist */
 .pin-screen {

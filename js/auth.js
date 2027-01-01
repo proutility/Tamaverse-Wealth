@@ -82,9 +82,67 @@ function renderLandingPage() {
               </nav>
 
               <section class="lp-hero">
-                  <div class="lp-hero-bg"></div>
+                  <!-- Finance Constellation / Galaxy Background (Pure SVG + CSS) -->
+                  <div class="lp-galaxy" aria-hidden="true">
+                      <svg class="lp-galaxy-svg" viewBox="0 0 1440 760" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+                          <!-- Concentric dashed orbital rings -->
+                          <g class="lp-orbit lp-orbit-slow" transform="translate(720, 380)">
+                              <circle r="215" fill="none" stroke="rgba(15,41,66,0.08)" stroke-width="1" stroke-dasharray="5 9"/>
+                              <circle cx="215" cy="0" r="4" fill="#2563eb" opacity="0.55"/>
+                              <circle cx="-152" cy="152" r="3" fill="#d97706" opacity="0.5"/>
+                          </g>
+                          <g class="lp-orbit lp-orbit-rev" transform="translate(720, 380)">
+                              <circle r="325" fill="none" stroke="rgba(37,99,235,0.08)" stroke-width="1" stroke-dasharray="3 11"/>
+                              <circle cx="0" cy="-325" r="3.5" fill="#059669" opacity="0.55"/>
+                              <circle cx="275" cy="172" r="3" fill="#0f2942" opacity="0.4"/>
+                          </g>
+                          <circle cx="720" cy="380" r="440" fill="none" stroke="rgba(15,41,66,0.04)" stroke-width="1"/>
+
+                          <!-- Left Constellation Connector Lines (Hub -> Emas, Uang, Bank, Target, Wallet) -->
+                          <path class="lp-conn-line" d="M165 360 C 260 360, 290 340, 375 340"/>
+                          <path class="lp-conn-line lp-conn-flow" d="M165 360 C 260 360, 290 340, 375 340"/>
+                          <path class="lp-conn-line" d="M165 360 L 82 175"/>
+                          <path class="lp-conn-line" d="M165 360 L 245 148"/>
+                          <path class="lp-conn-line" d="M165 360 L 74 525"/>
+                          <path class="lp-conn-line" d="M165 360 L 235 568"/>
+                          <path class="lp-conn-line lp-conn-flow" d="M82 175 L 245 148" style="opacity:0.45;"/>
+
+                          <!-- Right Circuit Connector Lines (Hub -> Saham, Grafik, Pie, Laporan) -->
+                          <path class="lp-conn-line" d="M1070 355 L 1135 355 L 1135 165 L 1225 165"/>
+                          <path class="lp-conn-line lp-conn-flow" d="M1070 355 L 1135 355 L 1135 165 L 1225 165"/>
+                          <path class="lp-conn-line" d="M1225 165 L 1355 165"/>
+                          <path class="lp-conn-line" d="M1070 390 L 1135 390 L 1135 565 L 1225 565"/>
+                          <path class="lp-conn-line lp-conn-flow" d="M1070 390 L 1135 390 L 1135 565 L 1225 565"/>
+                          <path class="lp-conn-line" d="M1225 565 L 1355 565"/>
+                      </svg>
+
+                      <!-- Ambient twinkling finance dots -->
+                      <span class="lp-star" style="left:11%; top:14%; animation-delay:0s;"></span>
+                      <span class="lp-star" style="left:28%; top:24%; animation-delay:1.2s;"></span>
+                      <span class="lp-star" style="left:44%; top:12%; animation-delay:2.1s;"></span>
+                      <span class="lp-star" style="left:60%; top:16%; animation-delay:0.8s;"></span>
+                      <span class="lp-star" style="left:82%; top:10%; animation-delay:1.7s;"></span>
+                      <span class="lp-star" style="left:93%; top:34%; animation-delay:2.6s;"></span>
+                      <span class="lp-star" style="left:76%; top:84%; animation-delay:1.1s;"></span>
+                      <span class="lp-star" style="left:36%; top:82%; animation-delay:0.4s;"></span>
+                      <span class="lp-star" style="left:19%; top:78%; animation-delay:2.4s;"></span>
+
+                      <!-- Left Floating Finance Nodes -->
+                      <div class="lp-gnode is-gold" style="left:3.5%; top:20%; animation-delay:0s;"><i class="fas fa-coins"></i><span>Emas</span><em class="lp-ndot"></em></div>
+                      <div class="lp-gnode is-green" style="left:14.5%; top:15.5%; animation-delay:0.9s;"><i class="fas fa-money-bill-wave"></i><span>Uang</span><em class="lp-ndot"></em></div>
+                      <div class="lp-gnode is-navy lp-gnode-hub" style="left:9.2%; top:43.5%; animation-delay:0.4s;"><i class="fas fa-wallet"></i><em class="lp-ndot"></em></div>
+                      <div class="lp-gnode is-blue" style="left:2.8%; top:65.5%; animation-delay:1.5s;"><i class="fas fa-landmark"></i><span>Bank</span><em class="lp-ndot"></em></div>
+                      <div class="lp-gnode is-purple" style="left:13.8%; top:71%; animation-delay:2.1s;"><i class="fas fa-bullseye"></i><span>Target</span><em class="lp-ndot"></em></div>
+
+                      <!-- Right Floating Finance Nodes -->
+                      <div class="lp-gnode is-green" style="right:11.5%; top:18.5%; animation-delay:0.6s;"><i class="fas fa-arrow-trend-up"></i><span>Saham</span><em class="lp-ndot"></em></div>
+                      <div class="lp-gnode is-blue" style="right:2.5%; top:18.5%; animation-delay:1.4s;"><i class="fas fa-chart-column"></i><span>Grafik</span><em class="lp-ndot"></em></div>
+                      <div class="lp-gnode is-gold" style="right:11.5%; top:70.5%; animation-delay:1.8s;"><i class="fas fa-chart-pie"></i><span>Budget</span><em class="lp-ndot"></em></div>
+                      <div class="lp-gnode is-navy" style="right:2.5%; top:70.5%; animation-delay:0.2s;"><i class="fas fa-shield-halved"></i><span>Aman</span><em class="lp-ndot"></em></div>
+                  </div>
+
                   <div class="lp-hero-left">
-                      <div class="lp-pill"><i class="fas fa-sparkles"></i> Aset · Mutasi · Anggaran</div>
+                      <div class="lp-pill"><i class="fas fa-circle-nodes"></i> Aset · Mutasi · Anggaran</div>
                       <h1 class="lp-title">Kendalikan Seluruh<br><span>Aset &amp; Arus Kas</span><br>Dalam Satu Layar.</h1>
                       <p class="lp-subtitle">Kelola rekening, RDN saham, emas, budgeting bulanan, dan target masa depan dalam satu tempat yang rapi dan aman.</p>
                       <div class="lp-cta-row">
@@ -151,27 +209,155 @@ function renderLandingPage() {
               <section id="advantagesSection" class="lp-features">
                   <div class="lp-features-inner">
                       <div class="lp-features-head">
-                          <span>Fitur Lengkap</span>
-                          <h2>Semua alat finansial harian, tanpa ribet.</h2>
+                          <span>Ekosistem ArTama</span>
+                          <h2>Semua alat finansial harian, hidup dalam satu tempat.</h2>
                       </div>
-                      <div class="lp-bento">
-                          <div class="lp-feat-card"><div class="lp-feat-ico" style="background:#e0f2fe; color:#0284c7;"><i class="fas fa-coins"></i></div><h3>Aset &amp; Portofolio</h3><p>Pantau rekening bank, RDN, saham per lot &amp; avg, emas, hingga aset fisik per bulan.</p></div>
-                          <div class="lp-feat-card"><div class="lp-feat-ico" style="background:#dcfce7; color:#16a34a;"><i class="fas fa-chart-pie"></i></div><h3>Budgeting Pintar</h3><p>Atur batas anggaran utama &amp; sub-kategori dengan progress real-time anti-jebol.</p></div>
-                          <div class="lp-feat-card"><div class="lp-feat-ico" style="background:#f3e8ff; color:#9333ea;"><i class="fas fa-bullseye"></i></div><h3>Target &amp; Impian</h3><p>Hubungkan setiap target ke satu atau beberapa rekening dengan tracking otomatis.</p></div>
-                          <div class="lp-feat-card"><div class="lp-feat-ico" style="background:#fce7f3; color:#db2777;"><i class="fas fa-ring"></i></div><h3>Wedding Planner</h3><p>Kelola rincian biaya, perbandingan vendor + export Excel, dan daftar tamu undangan.</p></div>
-                          <div class="lp-feat-card"><div class="lp-feat-ico" style="background:#e0e7ff; color:#4f46e5;"><i class="fas fa-calculator"></i></div><h3>Kalkulator Saham</h3><p>Hitung simulasi Average Down dan estimasi Profit/Loss (TP &amp; SL) sebelum eksekusi.</p></div>
-                          <div class="lp-feat-card"><div class="lp-feat-ico" style="background:#fef3c7; color:#d97706;"><i class="fas fa-heart-pulse"></i></div><h3>Skor Kesehatan &amp; Laporan</h3><p>Evaluasi rasio hutang &amp; saving rate (A–D) lengkap dengan grafik &amp; export CSV aman.</p></div>
+
+                      <div class="lp-bento-live">
+                          <!-- Card 1: Aset & Portofolio (Wide 2 col) -->
+                          <div class="lp-live-card is-wide">
+                              <div class="lp-lc-copy">
+                                  <span class="lp-lc-tag"><i class="fas fa-wallet"></i> Portofolio</span>
+                                  <h3>Aset &amp; Portofolio Real-Time</h3>
+                                  <p>Pantau saldo bank, RDN saham per lot &amp; avg, emas batangan, hingga aset fisik tersusun rapi per bulan.</p>
+                              </div>
+                              <div class="lp-lc-visual lp-vis-bars">
+                                  <div class="lp-vis-bar-row"><span><i style="background:#2563eb;"></i>Rekening</span><div class="lp-bar-track"><b class="lp-bar-anim" style="--w:78%; background:#2563eb;"></b></div></div>
+                                  <div class="lp-vis-bar-row"><span><i style="background:#0f2942;"></i>Saham</span><div class="lp-bar-track"><b class="lp-bar-anim" style="--w:62%; background:#0f2942; animation-delay:.2s;"></b></div></div>
+                                  <div class="lp-vis-bar-row"><span><i style="background:#d97706;"></i>Emas</span><div class="lp-bar-track"><b class="lp-bar-anim" style="--w:46%; background:#d97706; animation-delay:.4s;"></b></div></div>
+                              </div>
+                          </div>
+
+                          <!-- Card 2: Kalkulator Saham (Sparkline live) -->
+                          <div class="lp-live-card">
+                              <div class="lp-lc-visual lp-vis-spark">
+                                  <div class="lp-spark-badge"><i class="fas fa-arrow-trend-up"></i> TP +12,4%</div>
+                                  <svg viewBox="0 0 220 74" class="lp-spark-svg" aria-hidden="true">
+                                      <defs>
+                                          <linearGradient id="sparkFill" x1="0" y1="0" x2="0" y2="1">
+                                              <stop offset="0%" stop-color="#2563eb" stop-opacity="0.22"/>
+                                              <stop offset="100%" stop-color="#2563eb" stop-opacity="0"/>
+                                          </linearGradient>
+                                      </defs>
+                                      <path d="M4 62 L38 52 L72 57 L108 36 L142 41 L180 18 L214 10 L214 70 L4 70 Z" fill="url(#sparkFill)"/>
+                                      <path class="lp-spark-line" d="M4 62 L38 52 L72 57 L108 36 L142 41 L180 18 L214 10" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" pathLength="100"/>
+                                      <circle class="lp-spark-dot" cx="214" cy="10" r="5" fill="#10b981"/>
+                                  </svg>
+                              </div>
+                              <div class="lp-lc-copy">
+                                  <span class="lp-lc-tag"><i class="fas fa-arrow-trend-up"></i> Saham</span>
+                                  <h3>Kalkulator Average Down &amp; TP/SL</h3>
+                                  <p>Simulasikan avg baru dan estimasi untung-rugi sebelum eksekusi order.</p>
+                              </div>
+                          </div>
+
+                          <!-- Card 3: Budgeting Pintar -->
+                          <div class="lp-live-card">
+                              <div class="lp-lc-visual lp-vis-budget">
+                                  <div class="lp-bud-item"><div><span>Makan</span><b>64%</b></div><div class="lp-bar-track"><b class="lp-bar-anim" style="--w:64%; background:#10b981;"></b></div></div>
+                                  <div class="lp-bud-item"><div><span>Transport</span><b>42%</b></div><div class="lp-bar-track"><b class="lp-bar-anim" style="--w:42%; background:#2563eb; animation-delay:.25s;"></b></div></div>
+                                  <div class="lp-bud-item"><div><span>Hiburan</span><b>84%</b></div><div class="lp-bar-track"><b class="lp-bar-anim" style="--w:84%; background:#f59e0b; animation-delay:.45s;"></b></div></div>
+                              </div>
+                              <div class="lp-lc-copy">
+                                  <span class="lp-lc-tag"><i class="fas fa-chart-pie"></i> Budgeting</span>
+                                  <h3>Anggaran Anti-Jebol</h3>
+                                  <p>Pantau batas pengeluaran utama &amp; sub-kategori dengan indikator real-time.</p>
+                              </div>
+                          </div>
+
+                          <!-- Card 4: Target & Impian -->
+                          <div class="lp-live-card">
+                              <div class="lp-lc-visual lp-vis-ring">
+                                  <svg viewBox="0 0 92 92" class="lp-mini-ring-svg">
+                                      <circle cx="46" cy="46" r="36" fill="none" stroke="#e2e8f0" stroke-width="9"/>
+                                      <circle class="lp-mini-ring-arc" cx="46" cy="46" r="36" fill="none" stroke="#0f2942" stroke-width="9" stroke-linecap="round" pathLength="100"/>
+                                  </svg>
+                                  <div class="lp-mini-ring-txt"><strong>78%</strong><small>Target</small></div>
+                              </div>
+                              <div class="lp-lc-copy">
+                                  <span class="lp-lc-tag"><i class="fas fa-bullseye"></i> Target</span>
+                                  <h3>Target &amp; Impian Terhubung</h3>
+                                  <p>Hubungkan setiap mimpi langsung ke satu atau beberapa rekening sekaligus.</p>
+                              </div>
+                          </div>
+
+                          <!-- Card 5: Wedding Planner -->
+                          <div class="lp-live-card">
+                              <div class="lp-lc-visual lp-vis-checks">
+                                  <div class="lp-check-row"><i class="fas fa-circle-check"></i><span>Venue Gedung</span><em>Lunas</em></div>
+                                  <div class="lp-check-row is-mid"><i class="fas fa-clock"></i><span>Catering 200 pax</span><em>DP</em></div>
+                                  <div class="lp-check-row is-soft"><i class="fas fa-heart"></i><span>Daftar Tamu</span><em>180</em></div>
+                              </div>
+                              <div class="lp-lc-copy">
+                                  <span class="lp-lc-tag is-pink"><i class="fas fa-heart"></i> Wedding</span>
+                                  <h3>Wedding Planner Terintegrasi</h3>
+                                  <p>Rincian budget, perbandingan vendor + export Excel, dan list tamu rapi.</p>
+                              </div>
+                          </div>
+
+                          <!-- Card 6: Skor Kesehatan & Laporan (Wide 2 col) -->
+                          <div class="lp-live-card is-wide is-dark">
+                              <div class="lp-lc-copy">
+                                  <span class="lp-lc-tag is-light"><i class="fas fa-chart-column"></i> Analitik</span>
+                                  <h3>Skor Kesehatan Keuangan &amp; Laporan</h3>
+                                  <p>Evaluasi rasio hutang dan saving rate otomatis (Grade A–D) lengkap dengan arus kas bulanan &amp; export CSV aman.</p>
+                              </div>
+                              <div class="lp-lc-visual lp-vis-score">
+                                  <div class="lp-score-orb">
+                                      <strong>95</strong>
+                                      <span>GRADE A</span>
+                                  </div>
+                                  <div class="lp-score-bars">
+                                      <i style="--h:42%; animation-delay:0s;"></i>
+                                      <i style="--h:68%; animation-delay:.15s;"></i>
+                                      <i style="--h:54%; animation-delay:.3s;"></i>
+                                      <i style="--h:86%; animation-delay:.45s;"></i>
+                                      <i class="hi" style="--h:100%; animation-delay:.6s;"></i>
+                                  </div>
+                              </div>
+                          </div>
                       </div>
                   </div>
               </section>
 
               <footer class="lp-footer">
-                  <strong>ArTama</strong> &nbsp;·&nbsp; <span style="font-family:'IBM Plex Mono',monospace; font-size:0.75rem;">ASET · MUTASI · ANGGARAN</span>
+                  <!-- Infinite Sideways Moving ArTama Logo Watermark -->
+                  <div class="lp-marquee" aria-hidden="true">
+                      <div class="lp-marquee-track">
+                          ${Array.from({length: 6}).map(() => `
+                              <span class="lp-wm-item">
+                                  <img src="logo.png" alt="" class="lp-wm-logo">
+                                  <strong>Ar<em>Tama</em></strong>
+                                  <small>ASET · MUTASI · ANGGARAN</small>
+                              </span>
+                          `).join('')}
+                      </div>
+                      <div class="lp-marquee-track" aria-hidden="true">
+                          ${Array.from({length: 6}).map(() => `
+                              <span class="lp-wm-item">
+                                  <img src="logo.png" alt="" class="lp-wm-logo">
+                                  <strong>Ar<em>Tama</em></strong>
+                                  <small>ASET · MUTASI · ANGGARAN</small>
+                              </span>
+                          `).join('')}
+                      </div>
+                  </div>
+                  <div class="lp-footer-meta">
+                      <strong>ArTama</strong> &nbsp;·&nbsp; <span style="font-family:'IBM Plex Mono',monospace; font-size:0.74rem;">ASET · MUTASI · ANGGARAN</span>
+                  </div>
               </footer>
           </div>
 
           <!-- TAMPILAN MOBILE NATIVE APP -->
           <div class="mobile-view">
+              <div class="mobile-galaxy-bg" aria-hidden="true">
+                  <span class="mg-ring r1"></span>
+                  <span class="mg-ring r2"></span>
+                  <i class="fas fa-coins mg-ico" style="left:8%; top:24%; color:#fcd34d; animation-delay:0s;"></i>
+                  <i class="fas fa-chart-line mg-ico" style="right:9%; top:22%; color:#93c5fd; animation-delay:.8s;"></i>
+                  <i class="fas fa-wallet mg-ico" style="left:12%; top:46%; color:#6ee7b7; animation-delay:1.5s;"></i>
+                  <i class="fas fa-bullseye mg-ico" style="right:11%; top:44%; color:#f9a8d4; animation-delay:2.1s;"></i>
+              </div>
               <div style="flex: 1; padding: 20px; display: flex; flex-direction: column; align-items: center; position: relative; z-index: 2; width: 100%; box-sizing: border-box;">
                   <div class="mobile-header-container">
                       <button type="button" onclick="
