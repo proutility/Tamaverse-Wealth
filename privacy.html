@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kebijakan Privasi — ArTama</title>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      line-height: 1.7;
+    }
+    .wrap {
+      max-width: 760px;
+      margin: 40px auto;
+      padding: 0 20px 60px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+      margin-bottom: 24px;
+    }
+    .brand img { width: 42px; height: 42px; border-radius: 12px; }
+    .brand strong { display: block; font-size: 1.25rem; font-weight: 800; letter-spacing: -0.03em; color: #0f2942; }
+    .brand span { display: block; font-family: 'IBM Plex Mono', monospace; font-size: 0.62rem; letter-spacing: 0.12em; color: #64748b; }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 36px 32px;
+      box-shadow: 0 4px 18px rgba(15, 41, 66, 0.05);
+    }
+    h1 { margin: 0 0 6px; font-size: 1.75rem; font-weight: 800; color: #0f2942; letter-spacing: -0.03em; }
+    .updated { font-family: 'IBM Plex Mono', monospace; font-size: 0.74rem; color: #64748b; margin-bottom: 26px; }
+    h2 { margin: 26px 0 8px; font-size: 1.05rem; font-weight: 700; color: #0f2942; }
+    p, li { color: #334155; font-size: 0.94rem; }
+    ul { padding-left: 20px; margin: 8px 0; }
+    a { color: #2563eb; }
+    .back {
+      display: inline-block;
+      margin-top: 28px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      background: #0f2942;
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+    .back:hover { background: #1e3a8a; }
+    @media (max-width: 600px) {
+      .card { padding: 24px 20px; }
+      h1 { font-size: 1.4rem; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <a href="/" class="brand">
+      <img src="logo.png" alt="ArTama">
+      <div>
+        <strong>ArTama</strong>
+        <span>ASET · MUTASI · ANGGARAN</span>
+      </div>
+    </a>
+
+    <article class="card">
+      <h1>Kebijakan Privasi</h1>
+      <div class="updated">Terakhir diperbarui: 1 Januari 2027</div>
+
+      <p><strong>ArTama</strong> menghormati dan melindungi privasi Anda. Dokumen ini menjelaskan secara ringkas data apa yang dikumpulkan, bagaimana data digunakan, serta bagaimana keamanan akun Anda dijaga saat menggunakan layanan ArTama di <a href="https://artama.vercel.app/">artama.vercel.app</a>.</p>
+
+      <h2>1. Data yang Kami Simpan</h2>
+      <ul>
+        <li><strong>Identitas Akun Google:</strong> Nama tampilan, alamat email, UID akun, dan URL foto profil Google yang diberikan saat Anda masuk melalui Google Sign-In.</li>
+        <li><strong>Profil &amp; Preferensi:</strong> Data profil opsional yang Anda isi sendiri (nama lengkap, nomor HP, kota, instansi kerja, dan foto profil kustom yang dikompres).</li>
+        <li><strong>Data Keuangan Pribadi:</strong> Catatan transaksi, rekening/aset, anggaran bulanan, target keuangan, hutang/cicilan, serta rencana acara yang Anda input secara sukarela.</li>
+      </ul>
+
+      <h2>2. Penggunaan &amp; Keamanan Data</h2>
+      <ul>
+        <li>Data hanya digunakan untuk menampilkan, mengelola, dan menyinkronkan catatan keuangan pribadi Anda di berbagai perangkat.</li>
+        <li>Setiap akun terisolasi penuh menggunakan aturan keamanan Cloud Firestore (hanya pemilik akun Google terautentikasi yang dapat membaca atau menulis datanya sendiri).</li>
+        <li>PIN aplikasi disimpan dalam bentuk hash kriptografis (PBKDF2-SHA256) dan autentikasi biometrik perangkat (WebAuthn) berjalan secara lokal di perangkat Anda.</li>
+        <li>ArTama <strong>tidak pernah menjual, menyewakan, atau membagikan</strong> data pribadi maupun keuangan Anda kepada pihak ketiga untuk tujuan iklan atau pelacakan.</li>
+      </ul>
+
+      <h2>3. Penghapusan Data &amp; Kontak</h2>
+      <p>Anda dapat menghapus data transaksi, aset, foto profil, atau berhenti menggunakan akun kapan saja. Untuk permintaan penghapusan akun/data permanen atau pertanyaan seputar privasi, hubungi pengelola melalui email: <a href="mailto:ilhamnp22@gmail.com">ilhamnp22@gmail.com</a>.</p>
+
+      <a href="/" class="back">&larr; Kembali ke ArTama</a>
+    </article>
+  </main>
+</body>
+</html>

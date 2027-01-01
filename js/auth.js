@@ -343,7 +343,7 @@ function renderLandingPage() {
                       </div>
                   </div>
                   <div class="lp-footer-meta">
-                      &copy; ${new Date().getFullYear()} <strong>ArTama</strong>. All rights reserved.
+                      &copy; ${new Date().getFullYear()} <strong>ArTama</strong>. All rights reserved. &nbsp;·&nbsp; <a href="privacy.html" style="color:inherit; text-decoration:none; border-bottom:1px dotted #94a3b8;">Kebijakan Privasi</a>
                   </div>
               </footer>
           </div>
