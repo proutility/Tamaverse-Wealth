@@ -262,7 +262,7 @@ function renderPinScreen(mode) {
                 <p style="color: var(--muted); font-size: 0.88rem; line-height: 1.5; margin: 0;">${subtitle}</p>
             </div>
 
-            <div style="display: flex; gap: 16px; margin-bottom: 32px; height: 20px; align-items: center;">
+            <div id="pinDotsContainer" style="display: flex; gap: 16px; margin-bottom: 32px; height: 20px; align-items: center;">
                 ${dots}
             </div>
 
@@ -281,6 +281,15 @@ function renderPinScreen(mode) {
     `;
 }
 
+function updatePinDots() {
+    const dotEls = document.querySelectorAll('#pinDotsContainer .pin-dot');
+    if (dotEls.length === 0) return false;
+    dotEls.forEach((dot, idx) => {
+        dot.classList.toggle('active', idx < currentPinInput.length);
+    });
+    return true;
+}
+
 function handlePinPress(num, mode) {
     if (mode === 'verify' && Date.now() < pinLockedUntil) {
         const waitSec = Math.ceil((pinLockedUntil - Date.now()) / 1000);
@@ -289,7 +298,7 @@ function handlePinPress(num, mode) {
     }
     if (currentPinInput.length < 6) {
         currentPinInput += num;
-        renderPinScreen(mode);
+        if (!updatePinDots()) renderPinScreen(mode);
         if (currentPinInput.length === 6) {
             setTimeout(() => processPin(mode), 150); // Kasih delay dikit biar buletan terakhir nyala dulu
         }
@@ -299,7 +308,7 @@ function handlePinPress(num, mode) {
 function handlePinDelete(mode) {
     if (currentPinInput.length > 0) {
         currentPinInput = currentPinInput.slice(0, -1);
-        renderPinScreen(mode);
+        if (!updatePinDots()) renderPinScreen(mode);
     }
 }
 
