@@ -79,6 +79,7 @@ function update(){
   assets = curAssets; 
 
   let balance = 0; let totalAssetValue = 0;
+  let totalInvestMarket = 0; let totalInvestCost = 0;
   let kategori = { 'Rekening Bank': 0, 'Reksa Dana': 0, 'Saham': 0, 'Kripto': 0, 'Emas': 0, 'Aset Bergerak': 0, 'Aset Tetap': 0 };
   const assetTypeMap = { 'rekening': 'Rekening Bank', 'reksadana': 'Reksa Dana', 'saham': 'Saham', 'kripto': 'Kripto', 'emas': 'Emas', 'bergerak': 'Aset Bergerak', 'nonbergerak': 'Aset Tetap' };
   const monthNames = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
@@ -90,11 +91,38 @@ function update(){
     const mappedCat = assetTypeMap[a.type] || 'Rekening Bank';
     if(a.type === 'rekening') balance += a.value;
     else totalAssetValue += a.value;
+    if (isInvestAssetType(a.type)) {
+      totalInvestMarket += (Number(a.value) || 0);
+      totalInvestCost += getAssetCostBasis(a);
+    }
     kategori[mappedCat] = (kategori[mappedCat] || 0) + a.value;
   });
 
   let totalDebt = 0; debts.forEach(d => totalDebt += d.remaining);
   let wealth = balance + totalAssetValue - totalDebt;
+  let floatingPL = totalInvestMarket - totalInvestCost;
+  let breakEvenWealth = wealth - floatingPL;
+
+  const flChip = document.getElementById("dashFloatingChip");
+  const flTxt = document.getElementById("dashFloatingText");
+  const beChip = document.getElementById("dashBreakEvenChip");
+  const beVal = document.getElementById("dashBreakEvenVal");
+  if (flChip && flTxt && beChip && beVal) {
+    if (totalInvestCost > 0 && Math.abs(floatingPL) >= 1) {
+      const pct = ((floatingPL / totalInvestCost) * 100).toFixed(2);
+      const isUp = floatingPL > 0;
+      const sign = isUp ? '+' : '';
+      flChip.style.display = 'inline-flex';
+      flChip.classList.toggle('is-up', isUp);
+      flChip.classList.toggle('is-down', !isUp);
+      flTxt.innerText = isBalanceHidden ? `Investasi: ***` : `${sign}${formatRp(floatingPL)} (${sign}${pct}%)`;
+      beChip.style.display = 'inline-flex';
+      beVal.innerText = isBalanceHidden ? 'Rp ***' : formatRp(breakEvenWealth);
+    } else {
+      flChip.style.display = 'none';
+      beChip.style.display = 'none';
+    }
+  }
 
   if (lastBalance !== null && lastBalance !== balance) triggerAnim("balanceAnim", balance - lastBalance);
   if (lastWealth !== null && lastWealth !== wealth) triggerAnim("wealthAnim", wealth - lastWealth);
@@ -312,6 +340,14 @@ function update(){
       for (let cat of orderedCats) {
         let items = groupedAssets[cat];
         let catTotal = items.reduce((sum, item) => sum + item.value, 0);
+        let catCost = items.reduce((sum, item) => sum + (isInvestAssetType(item.type) ? getAssetCostBasis(item) : 0), 0);
+        let catPL = catCost > 0 ? (catTotal - catCost) : 0;
+        let grpPLBadge = '';
+        if (catCost > 0 && Math.abs(catPL) >= 1) {
+          const gp = ((catPL / catCost) * 100).toFixed(1);
+          const up = catPL > 0;
+          grpPLBadge = `<span class="asset-grp-pl ${up ? 'is-up' : 'is-down'}">${up ? '+' : ''}${gp}%</span>`;
+        }
         let meta = groupMeta[cat] || { title: cat, sub: '', icon: 'fa-box', bg: 'var(--surface-alt)', color: 'var(--primary)' };
         let totalDisplay = isBalanceHidden ? "Rp ***.***" : formatRp(catTotal);
         
@@ -323,7 +359,7 @@ function update(){
                     <i class="fas ${meta.icon}"></i>
                  </div>
                  <div class="asset-group-titles">
-                    <strong>${meta.title} <span class="asset-group-count">${items.length}</span></strong>
+                    <strong>${meta.title} <span class="asset-group-count">${items.length}</span> ${grpPLBadge}</strong>
                     <small>${meta.sub}</small>
                  </div>
               </div>
@@ -345,7 +381,8 @@ function update(){
             : '';
           
           if (a.type === 'saham' && a.lot && a.avg) {
-             let modal = a.lot * 100 * a.avg; let profitLoss = a.value - modal;
+             let modal = getAssetCostBasis(a);
+             let profitLoss = a.value - modal;
              let pct = modal > 0 ? ((profitLoss / modal) * 100).toFixed(2) : '0.00';
              let isUp = profitLoss >= 0;
              let sign = isUp ? '+' : '';
@@ -359,6 +396,25 @@ function update(){
                   <span class="asp-chip ${isUp ? 'is-up' : 'is-down'}">${sign}${plDisplay} (${sign}${pct}%)</span>
                </div>
              `;
+          } else if (isInvestAssetType(a.type)) {
+             let modal = getAssetCostBasis(a);
+             if (modal > 0) {
+               let pl = a.value - modal;
+               let pct = ((pl / modal) * 100).toFixed(2);
+               let isUp = pl > 0;
+               let isZero = Math.abs(pl) < 1;
+               let sign = isUp ? '+' : '';
+               let modalDisp = isBalanceHidden ? "Rp ***.***" : formatRp(modal);
+               let plDisp = isBalanceHidden ? "Rp ***.***" : formatRp(pl);
+               const plCls = isZero ? '' : (isUp ? 'is-up' : 'is-down');
+               const plText = isZero ? 'Impas (0%)' : `${sign}${plDisp} (${sign}${pct}%)`;
+               stockInfo = `
+                 <div class="asset-stock-pills">
+                    <span class="asp-chip" onclick="updateStockValue(${a.originalIndex})" title="Klik untuk edit modal / %">Modal ${modalDisp}</span>
+                    <span class="asp-chip ${plCls}" onclick="updateStockValue(${a.originalIndex})" title="Klik untuk update % untung/rugi">${plText}</span>
+                 </div>
+               `;
+             }
           }
 
           groupHTML += `

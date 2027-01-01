@@ -295,15 +295,25 @@ async function addTransaction(){
     let assetIdx = parseInt(assetIdxRaw, 10);
     if(trxAssets[walletIdx].value < amountVal) return alert("Saldo kas ga cukup!");
     trxAssets[walletIdx].value -= amountVal;
-    trxAssets[assetIdx].value += amountVal;
-    targetWalletName = trxAssets[assetIdx].name;
+    const tgtAsset = trxAssets[assetIdx];
+    if (isInvestAssetType(tgtAsset.type)) {
+      tgtAsset.costBasis = getAssetCostBasis(tgtAsset) + amountVal;
+    }
+    tgtAsset.value += amountVal;
+    targetWalletName = tgtAsset.name;
   } else if(type === "jual_aset") {
     if(assetIdxRaw === "") return alert("Pilih aset yg dijual!");
     let assetIdx = parseInt(assetIdxRaw, 10);
-    if(trxAssets[assetIdx].value < amountVal) return alert("Nominal penjualan melebihi nilai aset!");
-    trxAssets[assetIdx].value -= amountVal;
+    const tgtAsset = trxAssets[assetIdx];
+    if(tgtAsset.value < amountVal) return alert("Nominal penjualan melebihi nilai aset!");
+    if (isInvestAssetType(tgtAsset.type) && tgtAsset.value > 0) {
+      const curCost = getAssetCostBasis(tgtAsset);
+      const ratio = amountVal / tgtAsset.value;
+      tgtAsset.costBasis = Math.max(0, Math.round(curCost * (1 - ratio)));
+    }
+    tgtAsset.value -= amountVal;
     trxAssets[walletIdx].value += amountVal;
-    targetWalletName = trxAssets[assetIdx].name;
+    targetWalletName = tgtAsset.name;
   } else if(type === "transfer") {
     if(assetIdxRaw === "") return alert("Pilih rekening tujuan bro!");
     let assetIdx = parseInt(assetIdxRaw, 10);
@@ -350,10 +360,16 @@ async function deleteTransaction(index) {
     else if (trx.type === 'expense' && src) src.value += trx.amount;
     else if (trx.type === 'beli_aset') {
       if (src) src.value += trx.amount;
-      if (tgt) tgt.value = Math.max(0, tgt.value - trx.amount);
+      if (tgt) {
+        if (isInvestAssetType(tgt.type)) tgt.costBasis = Math.max(0, getAssetCostBasis(tgt) - trx.amount);
+        tgt.value = Math.max(0, tgt.value - trx.amount);
+      }
     } else if (trx.type === 'jual_aset') {
       if (src) src.value = Math.max(0, src.value - trx.amount);
-      if (tgt) tgt.value += trx.amount;
+      if (tgt) {
+        if (isInvestAssetType(tgt.type)) tgt.costBasis = getAssetCostBasis(tgt) + trx.amount;
+        tgt.value += trx.amount;
+      }
     } else if (trx.type === 'transfer') {
       if (src) src.value += trx.amount;
       if (tgt) tgt.value = Math.max(0, tgt.value - trx.amount);
@@ -514,7 +530,11 @@ function addAsset(){
     let lot = parseInt(document.getElementById("assetLot").value);
     let avg = parseFloat(document.getElementById("assetAvg").value);
     if(isNaN(lot) || isNaN(avg)) return alert("Isi Jumlah Lot dan Average Harga Beli untuk saham bro!");
-    newData.lot = lot; newData.avg = avg; newData.value = value * lot * 100;
+    newData.lot = lot; newData.avg = avg;
+    newData.costBasis = lot * 100 * avg;
+    newData.value = value * lot * 100;
+  } else if (isInvestAssetType(type)) {
+    newData.costBasis = value;
   }
   
   let assetYM = document.getElementById("assetMonthFilter") ? document.getElementById("assetMonthFilter").value : defaultYM;
@@ -539,34 +559,153 @@ async function updateStockValue(i) {
   let asset = curAssets[i];
   if (!asset) return;
 
+  const isInvest = isInvestAssetType(asset.type);
   const isStock = asset.type === 'saham' && asset.lot;
-  const currentNum = isStock ? Math.round(asset.value / (asset.lot * 100)) : Math.round(asset.value);
-  const label = isStock
-    ? `Harga saham per lembar (${asset.lot} lot · Avg ${formatRp(asset.avg || 0)})`
-    : `Nominal / saldo terbaru (Rp)`;
 
-  const { value } = await Swal.fire({
+  // Non-investasi (Bank / E-Wallet / Properti / Kendaraan) -> edit nominal langsung
+  if (!isInvest) {
+    const { value } = await Swal.fire({
+      titleText: `Update ${asset.name}`,
+      html: `
+        <div style="text-align:left; font-size:0.75rem; font-weight:700; color:var(--muted); margin-bottom:6px; text-transform:uppercase;">Nominal / Saldo Terbaru (Rp)</div>
+        <input id="swal-asset-val" type="text" inputmode="numeric" class="swal2-custom-input" style="width:100%; box-sizing:border-box;" value="${Math.round(asset.value || 0).toLocaleString('id-ID')}" oninput="formatRupiahInput(this)">
+      `,
+      showCancelButton: true,
+      confirmButtonText: 'Simpan',
+      cancelButtonText: 'Batal',
+      confirmButtonColor: '#0f2942',
+      customClass: { popup: 'swal2-custom-popup' },
+      preConfirm: () => {
+        const parsed = parseRupiahInput(document.getElementById('swal-asset-val').value);
+        if (isNaN(parsed) || parsed < 0) { Swal.showValidationMessage('Nominal tidak valid!'); return false; }
+        return parsed;
+      }
+    });
+    if (value === undefined) return;
+    asset.value = value;
+    save(); update();
+    if (typeof showSaveToast === 'function') showSaveToast('success', `${asset.name} diperbarui!`);
+    return;
+  }
+
+  // Aset Investasi (Reksa Dana, Saham, Kripto, Emas) -> 2 Tab: Update % / Update Manual
+  const curCost = Math.round(getAssetCostBasis(asset));
+  const curVal = Math.round(asset.value || 0);
+  const curPct = curCost > 0 ? (((curVal - curCost) / curCost) * 100).toFixed(2) : '0.00';
+  const curPrice = isStock ? Math.round(curVal / (asset.lot * 100)) : curVal;
+  let activeMode = 'pct';
+
+  const res = await Swal.fire({
     titleText: `Update ${asset.name}`,
     html: `
-      <div style="text-align:left; font-size:0.78rem; font-weight:700; color:var(--muted); margin-bottom:6px; text-transform:uppercase;">${escapeHtml(label)}</div>
-      <input id="swal-asset-val" type="text" inputmode="numeric" class="swal2-custom-input" style="width:100%; box-sizing:border-box;" value="${currentNum.toLocaleString('id-ID')}" oninput="formatRupiahInput(this)">
+      <div class="inv-mode-tabs">
+        <button type="button" id="invTabPct" class="inv-tab active">Update Persen (%)</button>
+        <button type="button" id="invTabMan" class="inv-tab">Edit Manual (Rp)</button>
+      </div>
+
+      <div id="invPanePct">
+        <div style="text-align:left; font-size:0.72rem; font-weight:700; color:var(--muted); margin-bottom:4px; text-transform:uppercase;">Modal Pokok / Pure Tabungan (Rp)</div>
+        <input id="swal-inv-cost-pct" type="text" inputmode="numeric" class="swal2-custom-input" style="width:100%; box-sizing:border-box; margin-bottom:12px;" value="${curCost.toLocaleString('id-ID')}" oninput="formatRupiahInput(this)">
+
+        <div style="text-align:left; font-size:0.72rem; font-weight:700; color:var(--muted); margin-bottom:4px; text-transform:uppercase;">Untung / Rugi (%) — contoh: 4.5 atau -8.2</div>
+        <input id="swal-inv-pct" type="number" step="0.01" class="swal2-custom-input" style="width:100%; box-sizing:border-box; margin-bottom:12px;" value="${curPct}" placeholder="Misal: 5.2 atau -3.5">
+
+        <div id="swal-inv-preview" class="inv-preview-box"></div>
+      </div>
+
+      <div id="invPaneMan" style="display:none;">
+        <div style="text-align:left; font-size:0.72rem; font-weight:700; color:var(--muted); margin-bottom:4px; text-transform:uppercase;">${isStock ? `Harga Saat Ini / Lembar (${asset.lot} lot)` : 'Nilai Pasar Saat Ini (Rp)'}</div>
+        <input id="swal-inv-val" type="text" inputmode="numeric" class="swal2-custom-input" style="width:100%; box-sizing:border-box; margin-bottom:12px;" value="${curPrice.toLocaleString('id-ID')}" oninput="formatRupiahInput(this)">
+
+        <div style="text-align:left; font-size:0.72rem; font-weight:700; color:var(--muted); margin-bottom:4px; text-transform:uppercase;">Modal Pokok / Pure Tabungan (Rp)</div>
+        <input id="swal-inv-cost-man" type="text" inputmode="numeric" class="swal2-custom-input" style="width:100%; box-sizing:border-box; margin-bottom:12px;" value="${curCost.toLocaleString('id-ID')}" oninput="formatRupiahInput(this)">
+
+        <div id="swal-inv-preview-man" class="inv-preview-box"></div>
+      </div>
     `,
     showCancelButton: true,
-    confirmButtonText: 'Simpan',
+    confirmButtonText: 'Simpan Update',
     cancelButtonText: 'Batal',
     confirmButtonColor: '#0f2942',
     customClass: { popup: 'swal2-custom-popup' },
+    didOpen: () => {
+      const tabPct = document.getElementById('invTabPct');
+      const tabMan = document.getElementById('invTabMan');
+      const panePct = document.getElementById('invPanePct');
+      const paneMan = document.getElementById('invPaneMan');
+      const costPctEl = document.getElementById('swal-inv-cost-pct');
+      const pctEl = document.getElementById('swal-inv-pct');
+      const valEl = document.getElementById('swal-inv-val');
+      const costManEl = document.getElementById('swal-inv-cost-man');
+      const prevPct = document.getElementById('swal-inv-preview');
+      const prevMan = document.getElementById('swal-inv-preview-man');
+
+      const fmtPrev = (cost, mkt) => {
+        const diff = mkt - cost;
+        const p = cost > 0 ? ((diff / cost) * 100).toFixed(2) : '0.00';
+        const cls = diff > 0 ? 'is-up' : (diff < 0 ? 'is-down' : 'is-flat');
+        const sign = diff > 0 ? '+' : '';
+        return `
+          <div class="ipv-row"><span>Nilai Pasar Baru</span><strong>${formatRp(Math.round(mkt))}</strong></div>
+          <div class="ipv-row"><span>Untung / Rugi</span><strong class="${cls}">${sign}${formatRp(Math.round(diff))} (${sign}${p}%)</strong></div>
+        `;
+      };
+
+      const updPct = () => {
+        const c = parseRupiahInput(costPctEl.value);
+        const p = parseFloat(String(pctEl.value).replace(',', '.')) || 0;
+        const mkt = Math.max(0, Math.round(c * (1 + p / 100)));
+        prevPct.innerHTML = fmtPrev(c, mkt);
+      };
+      const updMan = () => {
+        const c = parseRupiahInput(costManEl.value);
+        const rawV = parseRupiahInput(valEl.value);
+        const mkt = isStock ? (rawV * asset.lot * 100) : rawV;
+        prevMan.innerHTML = fmtPrev(c, mkt);
+      };
+
+      tabPct.onclick = () => {
+        activeMode = 'pct';
+        tabPct.classList.add('active'); tabMan.classList.remove('active');
+        panePct.style.display = 'block'; paneMan.style.display = 'none';
+        updPct();
+      };
+      tabMan.onclick = () => {
+        activeMode = 'manual';
+        tabMan.classList.add('active'); tabPct.classList.remove('active');
+        paneMan.style.display = 'block'; panePct.style.display = 'none';
+        updMan();
+      };
+      costPctEl.addEventListener('input', updPct);
+      pctEl.addEventListener('input', updPct);
+      valEl.addEventListener('input', updMan);
+      costManEl.addEventListener('input', updMan);
+      updPct();
+      updMan();
+    },
     preConfirm: () => {
-      const parsed = parseRupiahInput(document.getElementById('swal-asset-val').value);
-      if (isNaN(parsed) || parsed < 0) {
-        Swal.showValidationMessage('Nominal tidak valid!');
-        return false;
+      if (activeMode === 'pct') {
+        const cost = parseRupiahInput(document.getElementById('swal-inv-cost-pct').value);
+        const pct = parseFloat(String(document.getElementById('swal-inv-pct').value).replace(',', '.'));
+        if (cost < 0 || isNaN(pct)) { Swal.showValidationMessage('Masukkan modal dan persentase valid!'); return false; }
+        const market = Math.max(0, Math.round(cost * (1 + pct / 100)));
+        return { cost, market };
+      } else {
+        const cost = parseRupiahInput(document.getElementById('swal-inv-cost-man').value);
+        const rawV = parseRupiahInput(document.getElementById('swal-inv-val').value);
+        const market = isStock ? (rawV * asset.lot * 100) : rawV;
+        if (cost < 0 || market < 0) { Swal.showValidationMessage('Nominal tidak valid!'); return false; }
+        return { cost, market };
       }
-      return parsed;
     }
   });
-  if (value === undefined) return;
-  asset.value = isStock ? (value * asset.lot * 100) : value;
+
+  if (!res.isConfirmed) return;
+  asset.costBasis = res.value.cost;
+  asset.value = res.value.market;
+  if (isStock && asset.lot > 0) {
+    asset.avg = Math.round(res.value.cost / (asset.lot * 100));
+  }
   save(); update();
   if (typeof showSaveToast === 'function') showSaveToast('success', `${asset.name} diperbarui!`);
 }

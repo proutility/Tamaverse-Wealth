@@ -103,6 +103,8 @@ return `
       <div class="bento-hero-flows">
         <span class="flow-chip in"><i class="fas fa-arrow-down"></i> Masuk: <span id="dashMonthIn">Rp 0</span></span>
         <span class="flow-chip out"><i class="fas fa-arrow-up"></i> Keluar: <span id="dashMonthOut">Rp 0</span></span>
+        <span id="dashFloatingChip" class="flow-chip pl" style="display:none;"><i class="fas fa-chart-line"></i> <span id="dashFloatingText">0%</span></span>
+        <span id="dashBreakEvenChip" class="flow-chip be" style="display:none;" title="Total kekayaan bersih jika nilai investasi di modal pokok (impas)"><i class="fas fa-scale-balanced"></i> Modal/Impas: <span id="dashBreakEvenVal">Rp 0</span></span>
       </div>
     </div>
 

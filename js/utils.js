@@ -255,8 +255,13 @@ async function submitQuickAdd() {
         if (walletIdx === targetIdx) return alert('Sumber dan tujuan tidak boleh sama!');
         if (curAssets[walletIdx].value < amountVal) return alert('Saldo rekening tidak cukup!');
         curAssets[walletIdx].value -= amountVal;
-        curAssets[targetIdx].value += amountVal;
-        targetWalletName = curAssets[targetIdx].name;
+        const tgtAsset = curAssets[targetIdx];
+        if (quickAddCurrentType === 'beli_aset' && isInvestAssetType(tgtAsset.type)) {
+            const baseCost = getAssetCostBasis(tgtAsset);
+            tgtAsset.costBasis = baseCost + amountVal;
+        }
+        tgtAsset.value += amountVal;
+        targetWalletName = tgtAsset.name;
     }
 
     const todayStr = new Date().toISOString().split('T')[0];
@@ -521,6 +526,21 @@ function detectAssetSubTags(asset) {
         else if (/\bsbn\b|\bori\b|\bsr\d|\bsbr\d/.test(nameLower)) tags.push('SBN');
     }
     return tags;
+}
+
+function isInvestAssetType(type) {
+    return type === 'saham' || type === 'reksadana' || type === 'kripto' || type === 'emas';
+}
+
+function getAssetCostBasis(asset) {
+    if (!asset) return 0;
+    if (typeof asset.costBasis === 'number' && !isNaN(asset.costBasis) && asset.costBasis >= 0) {
+        return asset.costBasis;
+    }
+    if (asset.type === 'saham' && asset.lot && asset.avg) {
+        return asset.lot * 100 * asset.avg;
+    }
+    return Number(asset.value) || 0;
 }
 
 function getGoalIconMeta(name) {
