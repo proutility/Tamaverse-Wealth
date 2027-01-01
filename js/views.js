@@ -454,26 +454,49 @@ return `
 <div id="budgeting" class="page" style="display:none;">
   <div class="header-with-picker">
     <h2 class="header-title">Anggaran Bulanan</h2>
-    <div class="month-picker-capsule" onclick="try{document.getElementById('budgetMonthFilter').showPicker()}catch(e){}">
-      <i class="fas fa-calendar-alt"></i> <span id="budgetMonthLabel">Pilih Bulan</span>
-      <input type="month" id="budgetMonthFilter" onchange="update()" oninput="update()">
+    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+      <div class="month-picker-capsule" onclick="try{document.getElementById('budgetMonthFilter').showPicker()}catch(e){}">
+        <i class="fas fa-calendar-alt"></i> <span id="budgetMonthLabel">Pilih Bulan</span>
+        <input type="month" id="budgetMonthFilter" onchange="update()" oninput="update()">
+      </div>
+      <button type="button" class="month-all-btn" onclick="copyPreviousMonthBudgets()" title="Salin budget dari bulan sebelumnya"><i class="fas fa-copy"></i> Salin</button>
     </div>
   </div>
-  <div id="budgetStatusCard" class="card" style="background: #f0f9ff; border: 1px solid #bae6fd; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
-    <div style="flex: 1; min-width: 250px;">
-      <h3 id="budgetCardTitle" style="color: var(--primary-dark); margin-bottom: 5px;">Budgeting</h3>
-      <p style="margin: 0; font-size: 0.9rem; color: #64748b;">Target yang belum dibayar vs Saldo Kas saat ini.</p>
+  <div id="budgetStatusCard" class="bud-hero-card">
+    <div class="bud-hero-ring">
+      <svg viewBox="0 0 88 88"><circle cx="44" cy="44" r="36" class="bhr-track"/><circle id="budgetHeroRingArc" cx="44" cy="44" r="36" class="bhr-fill" stroke-dasharray="226.2" stroke-dashoffset="226.2"/></svg>
+      <span id="budgetHeroPct">0%</span>
     </div>
-    <div style="text-align: right; background: white; padding: 10px 20px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
-      <h2 id="budgetVsLiquid" style="margin: 0; color: var(--text); font-size: 1.8rem;">Rp 0 / Rp 0</h2>
+    <div class="bud-hero-info">
+      <div class="bud-hero-head">
+        <span id="budgetCardTitle" class="bud-hero-label">Ringkasan Anggaran</span>
+        <span id="budgetDaysLeft" class="bud-days-pill"><i class="far fa-clock"></i> -</span>
+      </div>
+      <div id="budgetVsLiquid" class="bud-hero-main">Rp 0 <small>/ Rp 0</small></div>
+      <div id="budgetHeroMeta" class="bud-hero-meta"></div>
     </div>
   </div>
-  <div class="card">
-    <div class="form-group">
-      <select id="budgetCategory" style="flex: 1;" onchange="handleBudgetCategoryChange()"></select>
-      <input type="text" id="customBudgetCategory" placeholder="Ketik kategori baru..." style="flex: 1; display: none;">
-      <input type="text" inputmode="numeric" id="budgetAmount" placeholder="Batas Maksimal (Rp)" oninput="formatRupiahInput(this)" style="flex: 1;">
-      <button class="action" onclick="addBudget()" style="flex: 1; min-width: 150px; border-radius: 10px; font-weight: 700; background: #3b82f6; color: white; border: none; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3); cursor: pointer;"><i class="fas fa-plus-circle"></i> Set Anggaran</button>
+  <div class="card bud-form-card">
+    <div class="bud-form-grid">
+      <div class="trx-field">
+        <label>Kategori Anggaran</label>
+        <select id="budgetCategory" onchange="handleBudgetCategoryChange()"></select>
+      </div>
+      <div class="trx-field" id="budCustomWrap" style="display:none;">
+        <label>Nama Kategori Baru</label>
+        <input type="text" id="customBudgetCategory" placeholder="Ketik kategori baru..." style="display:none;">
+      </div>
+      <div class="trx-field">
+        <label>Batas Maksimal (Rp)</label>
+        <input type="text" inputmode="numeric" id="budgetAmount" placeholder="Contoh: 1.500.000" oninput="formatRupiahInput(this)">
+      </div>
+      <div class="trx-field trx-submit-wrap">
+        <button class="action trx-submit-btn" onclick="addBudget()"><i class="fas fa-plus"></i> Set Anggaran</button>
+      </div>
+    </div>
+    <div class="asset-preset-wrap">
+      <span class="asset-preset-label">Pilih cepat kategori:</span>
+      <div id="budgetQuickChips" class="asset-preset-chips"></div>
     </div>
   </div>
   <div class="grid-2" id="budgetList"></div>

@@ -564,16 +564,27 @@ function getDebtIconMeta(name) {
     return { icon: 'fa-file-invoice-dollar', bg: 'rgba(239,68,68,0.12)', color: '#dc2626' };
 }
 
+function getBudgetCatMeta(catName) {
+    const c = String(catName || '').toLowerCase();
+    if (/pokok|belanja|sembako|grocer/.test(c)) return { icon: 'fa-basket-shopping', bg: 'rgba(37,99,235,0.12)', color: '#2563eb' };
+    if (/makan|minum|kopi|kuliner|jajan|lezzato|ayam/.test(c)) return { icon: 'fa-utensils', bg: 'rgba(234,88,12,0.12)', color: '#ea580c' };
+    if (/transport|bensin|ojol|parkir|tol|servis|motor|mobil/.test(c)) return { icon: 'fa-gas-pump', bg: 'rgba(217,119,6,0.14)', color: '#d97706' };
+    if (/cicil|tagih|hutang|listrik|air|kpr|sewa|pajak/.test(c)) return { icon: 'fa-file-invoice-dollar', bg: 'rgba(239,68,68,0.12)', color: '#dc2626' };
+    if (/pendidik|kuliah|s2|sekolah|buku|kursus/.test(c)) return { icon: 'fa-graduation-cap', bg: 'rgba(124,58,237,0.14)', color: '#7c3aed' };
+    if (/invest|tabung|bibit|saham|emas|reksa/.test(c)) return { icon: 'fa-seedling', bg: 'rgba(0,171,107,0.12)', color: '#00ab6b' };
+    if (/orang\s*tua|mama|ibu|ayah|keluarga|kasih/.test(c)) return { icon: 'fa-people-roof', bg: 'rgba(236,72,153,0.12)', color: '#db2777' };
+    if (/sedekah|zakat|infaq|donasi|amal/.test(c)) return { icon: 'fa-hand-holding-heart', bg: 'rgba(16,185,129,0.14)', color: '#059669' };
+    if (/hibur|date|nonton|game|libur|travel/.test(c)) return { icon: 'fa-ticket', bg: 'rgba(139,92,246,0.14)', color: '#7c3aed' };
+    if (/sehat|obat|dokter|rs|bpjs|gym/.test(c)) return { icon: 'fa-heart-pulse', bg: 'rgba(244,63,94,0.12)', color: '#e11d48' };
+    if (/kuota|pulsa|internet|wifi|langgan|netflix|spotify/.test(c)) return { icon: 'fa-wifi', bg: 'rgba(6,182,212,0.14)', color: '#0891b2' };
+    if (/nikah|wedding/.test(c)) return { icon: 'fa-heart', bg: 'rgba(236,72,153,0.14)', color: '#db2777' };
+    if (/gaji|bonus|dividen|kupon/.test(c)) return { icon: 'fa-coins', bg: 'rgba(16,185,129,0.14)', color: '#059669' };
+    return { icon: 'fa-tag', bg: 'var(--surface-alt)', color: 'var(--muted)' };
+}
+
 function getCatIcon(catName) {
-    let c = catName ? catName.toLowerCase() : "";
-    if (c.includes('pokok') || c.includes('makan') || c.includes('belanja')) return '<i class="fas fa-shopping-basket" style="color: #3b82f6;"></i>';
-    if (c.includes('transport') || c.includes('bensin')) return '<i class="fas fa-gas-pump" style="color: #f59e0b;"></i>';
-    if (c.includes('cicilan') || c.includes('tagihan') || c.includes('hutang')) return '<i class="fas fa-file-invoice-dollar" style="color: #ef4444;"></i>';
-    if (c.includes('hiburan') || c.includes('date') || c.includes('nonton')) return '<i class="fas fa-ticket-alt" style="color: #8b5cf6;"></i>';
-    if (c.includes('gaji') || c.includes('bonus') || c.includes('dividen')) return '<i class="fas fa-hand-holding-usd" style="color: #10b981;"></i>';
-    if (c.includes('kuota') || c.includes('pulsa') || c.includes('internet')) return '<i class="fas fa-wifi" style="color: #06b6d4;"></i>';
-    if (c.includes('nikah') || c.includes('wedding')) return '<i class="fas fa-ring" style="color: #ec4899;"></i>';
-    return '<i class="fas fa-tag" style="color: #94a3b8;"></i>'; // Icon Default
+    const m = getBudgetCatMeta(catName);
+    return `<i class="fas ${m.icon}" style="color: ${m.color};"></i>`;
 }
 // ================= FUNGSI NAVIGASI & MENU (UPDATE) =================
 

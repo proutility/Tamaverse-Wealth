@@ -3034,3 +3034,115 @@ button, .nav-item, .menu-btn, .rem-row, .asset-preset-chip, .asset-group-head {
 .ipv-row strong.is-down { color: #dc2626; }
 [data-theme="dark"] .ipv-row strong.is-up { color: #34d399; }
 [data-theme="dark"] .ipv-row strong.is-down { color: #f87171; }
+
+/* ========================================================= */
+/* MODERN BUDGETING HERO, QUICK CHIPS & ANIMATED TILES       */
+/* ========================================================= */
+.bud-hero-card {
+  background: linear-gradient(135deg, #0a1c2e 0%, #0f2942 62%, #1e3a8a 100%);
+  color: #ffffff; border-radius: 22px; padding: 22px 24px;
+  margin-bottom: 18px;
+  display: flex; align-items: center; gap: 22px; flex-wrap: wrap;
+  box-shadow: 0 16px 32px rgba(15, 41, 66, 0.22);
+}
+.bud-hero-ring { position: relative; width: 88px; height: 88px; flex-shrink: 0; }
+.bud-hero-ring svg { width: 88px; height: 88px; transform: rotate(-90deg); }
+.bhr-track { fill: none; stroke: rgba(255,255,255,0.16); stroke-width: 8; }
+.bhr-fill { fill: none; stroke: #34d399; stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset 0.85s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s; }
+.bud-hero-ring span {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-size: 1.15rem; font-weight: 800; color: #ffffff; font-variant-numeric: tabular-nums;
+}
+.bud-hero-info { flex: 1; min-width: 210px; }
+.bud-hero-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+.bud-hero-label {
+  font-family: 'IBM Plex Mono', monospace; font-size: 0.68rem; font-weight: 600;
+  letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.72);
+}
+.bud-days-pill {
+  font-size: 0.72rem; font-weight: 700; color: #bfdbfe;
+  background: rgba(255,255,255,0.12); padding: 4px 10px; border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 5px;
+}
+.bud-hero-main {
+  font-size: clamp(1.45rem, 2.8vw, 1.95rem); font-weight: 800; color: #ffffff;
+  font-variant-numeric: tabular-nums; letter-spacing: -0.02em; margin-bottom: 10px;
+}
+.bud-hero-main small { font-size: 0.98rem; font-weight: 600; color: rgba(255,255,255,0.68); }
+.bud-hero-meta { display: flex; flex-wrap: wrap; gap: 8px; }
+.bh-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 0.74rem; font-weight: 700; color: #f8fafc;
+  background: rgba(255,255,255,0.12); padding: 5px 11px; border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+.bh-chip.is-bad { background: rgba(244,63,94,0.28); color: #fecdd3; }
+.bh-chip.is-accent { background: rgba(52,211,153,0.22); color: #a7f3d0; }
+
+.bud-form-card { border-radius: 18px; padding: 20px; border: 1px solid var(--border); box-shadow: var(--shadow-sm); }
+.bud-form-grid { display: grid; grid-template-columns: 1.3fr 1fr 0.8fr; gap: 12px; align-items: end; }
+
+#budgetList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.bud-tile {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 20px; padding: 18px 20px;
+  box-shadow: var(--shadow-sm);
+  display: flex; flex-direction: column; gap: 12px;
+  animation: tileRise 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+}
+.bud-tile:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: #93c5fd; }
+.bud-tile.is-over { border-color: rgba(239,68,68,0.45); }
+.bud-tile-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.bud-tile-left { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; cursor: pointer; }
+.bud-tile-ico {
+  width: 42px; height: 42px; border-radius: 13px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 1.05rem;
+}
+.bud-tile-title { display: block; font-size: 0.98rem; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bud-tile-sub { font-size: 0.72rem; color: var(--muted); }
+.bud-tile-pct {
+  font-family: 'IBM Plex Mono', monospace; font-size: 0.86rem; font-weight: 800;
+  padding: 4px 10px; border-radius: 999px;
+  background: var(--primary-soft); color: var(--primary);
+}
+.bud-tile-pct.is-warn { background: rgba(245,158,11,0.16); color: #b45309; }
+.bud-tile-pct.is-over { background: rgba(239,68,68,0.14); color: #dc2626; }
+[data-theme="dark"] .bud-tile-pct.is-warn { color: #fbbf24; }
+[data-theme="dark"] .bud-tile-pct.is-over { color: #f87171; }
+.bud-tile-nums { display: flex; align-items: baseline; gap: 6px; font-variant-numeric: tabular-nums; }
+.bud-tile-nums strong { font-size: 1.15rem; font-weight: 800; color: var(--text); }
+.bud-tile-nums span { font-size: 0.84rem; font-weight: 600; color: var(--muted); }
+.modern-bar-fill.is-warn { background: #f59e0b; }
+.modern-bar-fill.is-over { background: #ef4444; }
+.bud-tile-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.bud-sisa-lbl { font-size: 0.78rem; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bud-sub-btn {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 0 10px; height: 32px; border-radius: 9px;
+  border: 1px solid var(--border); background: var(--primary-soft);
+  color: var(--primary); font-size: 0.74rem; font-weight: 700; cursor: pointer;
+}
+.bud-sub-btn:hover { border-color: var(--primary-accent); }
+.bud-sub-list {
+  display: flex; flex-direction: column; gap: 6px;
+  padding-top: 10px; border-top: 1px dashed var(--border);
+}
+.bud-sub-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 8px 10px; border-radius: 11px; background: var(--surface-alt);
+}
+.bud-sub-left { min-width: 0; }
+.bud-sub-left strong { display: block; font-size: 0.84rem; font-weight: 700; color: var(--text); }
+.bud-sub-left small { font-size: 0.72rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bud-sub-right { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+.bud-sub-pct { font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; font-weight: 700; color: var(--primary); margin-right: 4px; }
+.bud-sub-pct.is-over { color: var(--danger); }
+
+@media (max-width: 768px) {
+  .bud-form-grid { grid-template-columns: 1fr; }
+  #budgetList { grid-template-columns: 1fr; }
+  .bud-hero-card { padding: 18px 16px; gap: 14px; }
+  .bud-hero-ring { width: 72px; height: 72px; }
+  .bud-hero-ring svg { width: 72px; height: 72px; }
+}

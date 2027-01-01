@@ -65,9 +65,50 @@ function handleTrxCategoryChange() {
   }
 }
 
+const CURATED_BUDGET_CATS = [
+  "Kebutuhan Pokok",
+  "Makan & Minum",
+  "Transportasi",
+  "Cicilan / Tagihan",
+  "Pendidikan / S2",
+  "Investasi & Tabungan",
+  "Orang Tua / Keluarga",
+  "Sedekah / Zakat",
+  "Hiburan / Ngedate",
+  "Kesehatan",
+  "Belanja & Gaya Hidup",
+  "Kuota & Langganan"
+];
+
+function renderBudgetQuickChips() {
+  const wrap = document.getElementById('budgetQuickChips');
+  if (!wrap) return;
+  wrap.innerHTML = CURATED_BUDGET_CATS.map(c => {
+    const m = getBudgetCatMeta(c);
+    return `<button type="button" class="asset-preset-chip" onclick="selectBudgetQuickCat('${c.replace(/'/g, "\\'")}')">
+      <span class="asset-brand-badge is-xs" style="background:${m.bg}; color:${m.color};"><i class="fas ${m.icon}"></i></span>
+      <span>${escapeHtml(c)}</span>
+    </button>`;
+  }).join('');
+}
+
+function selectBudgetQuickCat(cat) {
+  const sel = document.getElementById('budgetCategory');
+  if (sel) {
+    sel.value = cat;
+    handleBudgetCategoryChange();
+  }
+  const amt = document.getElementById('budgetAmount');
+  if (amt) amt.focus();
+}
+
 function handleBudgetCategoryChange() {
   let val = document.getElementById("budgetCategory").value;
-  document.getElementById("customBudgetCategory").style.display = (val === 'Lainnya') ? 'block' : 'none';
+  const isCustom = val === 'Lainnya';
+  const wrap = document.getElementById("budCustomWrap");
+  const inp = document.getElementById("customBudgetCategory");
+  if (wrap) wrap.style.display = isCustom ? 'flex' : 'none';
+  if (inp) inp.style.display = isCustom ? 'block' : 'none';
 }
 
 function renderAssetProviderChips(type) {
@@ -175,12 +216,27 @@ function updateDropdowns() {
   let bdgCatSel = document.getElementById("budgetCategory");
   if(bdgCatSel) {
     let currentBdgCat = bdgCatSel.value;
-    const bdgOpts = [];
-    defaultExpenseCats.concat(extraExpenseCats).forEach(c => bdgOpts.push(`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`));
-    bdgOpts.push('<option value="Lainnya">Lainnya (Ketik Sendiri)</option>');
-    bdgCatSel.innerHTML = bdgOpts.join('');
+    const savedCustom = [];
+    Object.values(budgetsData).forEach(monthlyBdg => {
+      (monthlyBdg || []).forEach(b => {
+        if (b.category && !CURATED_BUDGET_CATS.includes(b.category) && !savedCustom.includes(b.category) && b.category !== 'Lainnya') {
+          savedCustom.push(b.category);
+        }
+      });
+    });
+    const parts = [`<optgroup label="Kategori Utama">`];
+    CURATED_BUDGET_CATS.forEach(c => parts.push(`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`));
+    parts.push(`</optgroup>`);
+    if (savedCustom.length > 0) {
+      parts.push(`<optgroup label="Kategori Kamu Sebelumnya">`);
+      savedCustom.forEach(c => parts.push(`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`));
+      parts.push(`</optgroup>`);
+    }
+    parts.push(`<option value="Lainnya">+ Kategori Baru (Ketik Sendiri)</option>`);
+    bdgCatSel.innerHTML = parts.join('');
     let opts = Array.from(bdgCatSel.options).map(o => o.value);
     if(opts.includes(currentBdgCat)) bdgCatSel.value = currentBdgCat;
+    renderBudgetQuickChips();
   }
   handleTrxCategoryChange();
 }

@@ -668,138 +668,153 @@ function update(){
 
 function renderBudgetList(list, ym) {
   try {
-    const container = document.getElementById("budgetList"); 
+    const container = document.getElementById("budgetList");
     if(!container) return;
     container.innerHTML = "";
-    
-    // 1. Dapetin info Saldo Kas bulan ini
-    let bMonthAssets = getAssetsFor(ym); 
-    let cash = 0; 
+
+    let bMonthAssets = getAssetsFor(ym);
+    let cash = 0;
     bMonthAssets.forEach(a => { if(a.type === 'rekening') cash += a.value; });
 
-    // 2. Tampilan Aset Kosong (Minimalis)
+    // Hitung sisa hari di bulan yang dipilih
+    const [yrNum, moNum] = ym.split('-').map(Number);
+    const daysInMonth = new Date(yrNum, moNum, 0).getDate();
+    const nowRef = new Date();
+    const isThisMonth = nowRef.getFullYear() === yrNum && (nowRef.getMonth() + 1) === moNum;
+    const daysLeft = isThisMonth ? Math.max(1, daysInMonth - nowRef.getDate() + 1) : daysInMonth;
+
+    const updateHero = (spentAll, targetAll) => {
+      const pctAll = targetAll > 0 ? Math.round((spentAll / targetAll) * 100) : 0;
+      const pctClamp = Math.min(100, Math.max(0, pctAll));
+      const isOverAll = spentAll > targetAll && targetAll > 0;
+      const sisaAll = Math.max(0, targetAll - spentAll);
+      const dailySafe = isThisMonth && sisaAll > 0 ? Math.round(sisaAll / daysLeft) : 0;
+
+      const arc = document.getElementById('budgetHeroRingArc');
+      const pctEl = document.getElementById('budgetHeroPct');
+      const daysEl = document.getElementById('budgetDaysLeft');
+      const mainEl = document.getElementById('budgetVsLiquid');
+      const metaEl = document.getElementById('budgetHeroMeta');
+      const cardEl = document.getElementById('budgetStatusCard');
+      const circ = 2 * Math.PI * 36;
+      if (arc) {
+        arc.style.strokeDashoffset = (circ * (1 - pctClamp / 100)).toFixed(1);
+        arc.style.stroke = isOverAll ? '#fb7185' : (pctAll >= 80 ? '#fbbf24' : '#34d399');
+      }
+      if (pctEl) pctEl.innerText = `${pctAll}%`;
+      if (daysEl) daysEl.innerHTML = `<i class="far fa-clock"></i> ${isThisMonth ? `${daysLeft} hr tersisa` : `${daysInMonth} hari`}`;
+      if (mainEl) mainEl.innerHTML = isBalanceHidden
+        ? `Rp *** <small>/ Rp ***</small>`
+        : `${formatRp(spentAll)} <small>/ ${formatRp(targetAll)}</small>`;
+      if (metaEl) {
+        const chips = [`<span class="bh-chip"><i class="fas fa-wallet"></i> Kas: ${isBalanceHidden ? 'Rp ***' : formatRp(cash)}</span>`];
+        if (targetAll > 0) {
+          chips.push(`<span class="bh-chip ${isOverAll ? 'is-bad' : ''}"><i class="fas ${isOverAll ? 'fa-triangle-exclamation' : 'fa-shield-halved'}"></i> ${isOverAll ? 'Overbudget ' + (isBalanceHidden ? '***' : formatRp(spentAll - targetAll)) : 'Sisa ' + (isBalanceHidden ? '***' : formatRp(sisaAll))}</span>`);
+        }
+        if (dailySafe > 0) {
+          chips.push(`<span class="bh-chip is-accent"><i class="fas fa-calendar-day"></i> Aman ${isBalanceHidden ? '***' : formatRp(dailySafe)}/hr</span>`);
+        }
+        metaEl.innerHTML = chips.join('');
+      }
+      if (cardEl) {
+        cardEl.classList.remove('is-ok', 'is-warn');
+        cardEl.style.background = '';
+        cardEl.style.borderColor = '';
+      }
+    };
+
     if (!list || list.length === 0) {
         const monthNames = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
-        let mName = monthNames[parseInt(ym.split('-')[1]) - 1];
-        
-        container.innerHTML = `<div style="grid-column: span 2; text-align:center; padding: 50px 20px; background: white; border-radius: 16px; border: 1px dashed #cbd5e1;"><div style="width: 60px; height: 60px; background: #f1f5f9; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px;"><i class="fas fa-clipboard-list" style="font-size: 1.5rem; color: #94a3b8;"></i></div><h3 style="margin: 0 0 5px; color:#334155;">Anggaran Kosong</h3><p style="color:#64748b; font-size: 0.95rem; margin-bottom:20px;">Belum ada rencana pengeluaran untuk bulan <b>${mName}</b>.</p><button class="action" style="margin: 0 auto; background: var(--success); box-shadow: 0 4px 6px rgba(34, 197, 94, 0.2);" onclick="copyPreviousMonthBudgets()"><i class="fas fa-copy"></i> Salin Data Bulan Sebelumnya</button></div>`;
-        
-        // Update Ringkasan Klien
-        const statusCard = document.getElementById("budgetStatusCard"); 
-        const budgetVsLiquid = document.getElementById("budgetVsLiquid");
-        if(statusCard && budgetVsLiquid){
-          budgetVsLiquid.innerHTML = `<span style="color:var(--success)">Rp 0</span> <small style="color:#94a3b8">/ Rp 0</small>`;
-          statusCard.style.backgroundColor = '#f0fdf4'; 
-          statusCard.style.borderColor = '#bbf7d0';
-          document.getElementById("budgetCardTitle").innerText = "Ringkasan Anggaran";
-          let descEl = document.querySelector("#budgetStatusCard p");
-          if(descEl) descEl.innerHTML = `Terpakai vs Rencana Anggaran<br><span style="color: #3b82f6; font-weight: 600; font-size: 0.85rem;"><i class="fas fa-wallet"></i> Saldo Kas Saat Ini: ${formatRp(cash)}</span>`;
-        }
+        let mName = monthNames[moNum - 1] || ym;
+        container.innerHTML = `
+          <div class="empty-modern-box" style="grid-column:1/-1;">
+            <div class="empty-orb"><i class="fas fa-chart-pie"></i></div>
+            <strong>Anggaran ${mName} Masih Kosong</strong>
+            <small>Pilih kategori cepat di atas atau salin langsung rencana bulan sebelumnya.</small>
+            <button type="button" class="dt-pay-btn" style="margin-top:8px; background:var(--primary);" onclick="copyPreviousMonthBudgets()"><i class="fas fa-copy"></i> Salin Bulan Sebelumnya</button>
+          </div>
+        `;
+        updateHero(0, 0);
         return;
     }
-    
-    // 3. Itung spent
+
     let spentThisMonth = {};
-    transactions.filter(t => t.date.startsWith(ym) && t.type === 'expense').forEach(t => { 
-        spentThisMonth[t.category] = (spentThisMonth[t.category] || 0) + t.amount; 
+    transactions.filter(t => t.date.startsWith(ym) && t.type === 'expense').forEach(t => {
+        spentThisMonth[t.category] = (spentThisMonth[t.category] || 0) + t.amount;
     });
 
     let totalTargetBulanIni = 0;
     let totalRealisasiBulanIni = 0;
-
-    // 4. Generate Kartu Anggaran (Design Baru)
     const budgetCards = [];
+
     list.forEach((b, i) => {
         let spent = spentThisMonth[b.category] || 0;
         let target = b.amount || 0;
         totalTargetBulanIni += target;
         totalRealisasiBulanIni += spent;
-        
+
         let pct = target > 0 ? Math.round((spent / target) * 100) : 0;
         let isOver = pct > 100;
-        let barColor = isOver ? '#ef4444' : (pct >= 80 ? '#f59e0b' : '#3b82f6');
-        
+        let barCls = isOver ? 'is-over' : (pct >= 80 ? 'is-warn' : 'is-primary');
         let sisaUtama = Math.max(0, target - spent);
-        let sisaUtamaDisplay = isBalanceHidden ? "Rp ***.***" : formatRp(sisaUtama);
+        let catMeta = getBudgetCatMeta(b.category);
 
-        // Header Item (Cari Icon)
-        let catIcon = getCatIcon(b.category);
-
-        // HTML KARTU INDUK (Desain Card Modern)
-        let cardHTML = `
-            <div style="background: white; border: 1px solid #e2e8f0; border-radius: 16px; margin-bottom: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.02);">
-                <div style="padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0;">
-                    <div style="display: flex; align-items: center; gap: 12px; cursor:pointer;" onclick="showBudgetTransactions('${ym}', ${i})" title="Lihat transaksi kategori ini">
-                        <div style="width: 38px; height: 38px; background: var(--primary-soft); color: var(--primary-accent); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.05rem;">
-                            ${catIcon}
-                        </div>
-                        <strong style="color: var(--text); font-size: 1.05rem; display:flex; align-items:center;">${escapeHtml(b.category)} ${isOver ? '<span style="color:var(--danger); font-size:0.74rem; margin-left:8px;">(Over!)</span>' : ''}</strong>
-                    </div>
-                    <div style="display:flex; gap:8px;">
-                        <button style="padding: 6px 10px; background: #e0f2fe; color: #0ea5e9; border: none; border-radius: 8px; font-size: 0.75rem; font-weight: 600; cursor: pointer; display:flex; align-items:center; gap:4px;" onclick="addSubBudget('${ym}', ${i})"><i class="fas fa-plus"></i> Sub</button>
-                        <button class="btn-danger" style="background: transparent; color: #cbd5e1; transition: 0.2s;" onmouseover="this.style.color='#ef4444'" onmouseout="this.style.color='#cbd5e1'" onclick="deleteBudget('${ym}', ${i})"><i class="fas fa-trash"></i></button>
-                    </div>
-                </div>
-                <div style="padding: 20px; display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center;">
-                    <div style="font-size: 1rem; color: #475569;">Terpakai: <strong style="color: #1e293b; font-size: 1.1rem;">${formatRp(spent)}</strong> <small ondblclick="inlineEditBudget('${ym}', ${i})" title="Klik 2x Edit Rencana" style="color:#94a3b8; cursor:pointer; border-bottom:1px dashed #cbd5e1;">/ ${formatRp(target)}</small></div>
-                    <div style="font-weight: 800; font-size: 1.6rem; color: ${barColor}">${pct}%</div>
-                    <div class="progress" style="grid-column: span 2; height: 12px; background: ${isOver ? '#fee2e2' : '#f1f5f9'};">
-                        <div class="progress-bar" style="width:${Math.min(pct, 100)}%; background: ${barColor}"></div>
-                    </div>
-                    <div style="font-size: 0.9rem; color: #64748b; font-weight: 600;">Sisa Kategori: <span style="color:${sisaUtama > 0 ? '#1e293b' : '#16a34a'};">${sisaUtamaDisplay}</span></div>
-                </div>
-                <div style="padding: 0 10px 20px 10px; display: flex; flex-direction: column; gap: 8px;">
-        `;
-
-        // Generate Sub-Anggaran (Desain Row Card Minimalis)
-        if(b.subBudgets && b.subBudgets.length > 0) {
-            b.subBudgets.forEach((sub, subIdx) => {
+        let subRows = '';
+        if (b.subBudgets && b.subBudgets.length > 0) {
+            subRows = `<div class="bud-sub-list">` + b.subBudgets.map((sub, subIdx) => {
                 let sSpent = transactions.filter(t => t.date.startsWith(ym) && t.type === 'expense' && t.category === b.category && t.subCategory === sub.name).reduce((acc, t) => acc + t.amount, 0);
                 let sPct = sub.amount > 0 ? Math.round((sSpent / sub.amount) * 100) : 0;
                 let sIsOver = sSpent > sub.amount;
-                let sBarColor = sIsOver ? '#ef4444' : '#0ea5e9';
-
-                let sisaSub = Math.max(0, sub.amount - sSpent);
-                let sisaSubDisplay = isBalanceHidden ? "Rp ***.***" : formatRp(sisaSub);
-                
-                cardHTML += `
-                    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 16px; display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center;">
-                        <i class="fas fa-chevron-right" style="color: #cbd5e1; font-size: 0.8rem;"></i>
-                        <div>
-                            <strong style="color: #1e293b; font-size: 0.95rem;">${escapeHtml(sub.name)}</strong>
-                            <div style="font-size: 0.8rem; color: #64748b; display:flex; align-items:center;">
-                                <strong style="color:${sIsOver ? '#ef4444' : '#475569'}">${formatRp(sSpent)}</strong> <span ondblclick="inlineEditBudget('${ym}', ${i}, ${subIdx})" title="Klik 2x Edit Rencana Sub" style="margin-left:4px; border-bottom:1px dashed #cbd5e1; cursor:pointer;">/ ${formatRp(sub.amount)}</span>
-                                <span style="margin-left:8px; font-weight:600; color:#cbd5e1; font-size:0.75rem;">| Sisa: <span style="color:#64748b">${sisaSubDisplay}</span></span>
-                            </div>
-                        </div>
-                        <div style="display:flex; align-items:center; gap:10px;">
-                            <div style="text-align:right; font-size:0.8rem; font-weight:700; color:${sBarColor}">${sPct}%</div>
-                            <button style="background:transparent; border:none; color:#cbd5e1; cursor:pointer; transition:0.2s;" onmouseover="this.style.color='#ef4444'" onmouseout="this.style.color='#cbd5e1'" onclick="deleteSubBudget('${ym}', ${i}, ${subIdx})"><i class="fas fa-trash"></i></button>
-                        </div>
+                return `
+                  <div class="bud-sub-row">
+                    <div class="bud-sub-left">
+                      <strong>${escapeHtml(sub.name)}</strong>
+                      <small><span style="color:${sIsOver ? 'var(--danger)' : 'var(--text)'}; font-weight:700;">${isBalanceHidden ? '***' : formatRp(sSpent)}</span> / ${isBalanceHidden ? '***' : formatRp(sub.amount)}</small>
                     </div>
+                    <div class="bud-sub-right">
+                      <span class="bud-sub-pct ${sIsOver ? 'is-over' : ''}">${sPct}%</span>
+                      <button class="asset-act-btn is-edit" style="width:28px; height:28px;" onclick="inlineEditBudget('${ym}', ${i}, ${subIdx})" title="Edit Sub"><i class="fas fa-pen" style="font-size:0.68rem;"></i></button>
+                      <button class="asset-act-btn is-del" style="width:28px; height:28px;" onclick="deleteSubBudget('${ym}', ${i}, ${subIdx})" title="Hapus Sub"><i class="fas fa-trash-can" style="font-size:0.68rem;"></i></button>
+                    </div>
+                  </div>
                 `;
-            });
+            }).join('') + `</div>`;
         }
-        
-        cardHTML += `</div></div>`; // Tutup kartu induk
-        budgetCards.push(cardHTML);
-    });
-    container.innerHTML = budgetCards.join('');
 
-    // 5. Update Kartu Ringkasan (Budget vs Liquid)
-    const sCard = document.getElementById("budgetStatusCard");
-    const bVsL = document.getElementById("budgetVsLiquid");
-    if(sCard && bVsL) {
-        let isWarning = totalRealisasiBulanIni > totalTargetBulanIni;
-        bVsL.innerHTML = `<span style="color:${isWarning ? 'var(--danger)' : 'var(--success)'}">${formatRp(totalRealisasiBulanIni)}</span> <small style="color:var(--muted)">/ ${formatRp(totalTargetBulanIni)}</small>`;
-        sCard.style.background = '';
-        sCard.style.borderColor = '';
-        sCard.classList.toggle('is-warn', isWarning);
-        sCard.classList.toggle('is-ok', !isWarning);
-        document.getElementById("budgetCardTitle").innerText = "Ringkasan Anggaran";
-        let descEl = document.querySelector("#budgetStatusCard p");
-        if(descEl) descEl.innerHTML = `Terpakai vs Rencana Anggaran<br><span style="color: var(--primary-accent); font-weight: 600; font-size: 0.85rem;"><i class="fas fa-wallet"></i> Saldo Kas Saat Ini: ${formatRp(cash)}</span>`;
-    }
+        budgetCards.push(`
+          <div class="bud-tile ${isOver ? 'is-over' : ''}" style="animation-delay:${i * 0.05}s;">
+            <div class="bud-tile-head">
+              <div class="bud-tile-left" onclick="showBudgetTransactions('${ym}', ${i})" title="Klik untuk lihat riwayat mutasi">
+                <div class="bud-tile-ico" style="background:${catMeta.bg}; color:${catMeta.color};"><i class="fas ${catMeta.icon}"></i></div>
+                <div style="min-width:0;">
+                  <strong class="bud-tile-title">${escapeHtml(b.category)}</strong>
+                  <small class="bud-tile-sub">${isOver ? '<span style="color:var(--danger); font-weight:700;">Overbudget!</span>' : 'Klik untuk lihat mutasi'}</small>
+                </div>
+              </div>
+              <span class="bud-tile-pct ${isOver ? 'is-over' : (pct >= 80 ? 'is-warn' : '')}">${pct}%</span>
+            </div>
+            <div class="bud-tile-nums">
+              <strong>${isBalanceHidden ? 'Rp ***' : formatRp(spent)}</strong>
+              <span>/ ${isBalanceHidden ? 'Rp ***' : formatRp(target)}</span>
+            </div>
+            <div class="modern-bar-track">
+              <div class="modern-bar-fill ${barCls}" style="width:${Math.min(pct, 100)}%;"></div>
+            </div>
+            <div class="bud-tile-foot">
+              <span class="bud-sisa-lbl">${isOver ? 'Lewat: ' + (isBalanceHidden ? '***' : formatRp(spent - target)) : 'Sisa: ' + (isBalanceHidden ? '***' : formatRp(sisaUtama))}</span>
+              <div class="debt-tile-actions">
+                <button class="bud-sub-btn" onclick="addSubBudget('${ym}', ${i})"><i class="fas fa-plus"></i> Sub</button>
+                <button class="asset-act-btn is-edit" onclick="inlineEditBudget('${ym}', ${i})" title="Edit Batas Anggaran"><i class="fas fa-pen"></i></button>
+                <button class="asset-act-btn is-del" onclick="deleteBudget('${ym}', ${i})" title="Hapus Anggaran"><i class="fas fa-trash-can"></i></button>
+              </div>
+            </div>
+            ${subRows}
+          </div>
+        `);
+    });
+
+    container.innerHTML = budgetCards.join('');
+    updateHero(totalRealisasiBulanIni, totalTargetBulanIni);
   } catch(e) { console.error("Render Error:", e); }
 }
 
