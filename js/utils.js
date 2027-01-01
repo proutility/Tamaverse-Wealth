@@ -197,21 +197,27 @@ function populateQuickAddDropdowns() {
         targetSel.innerHTML = opts.join('');
     }
     if (catSel) {
-        const defaults = quickAddCurrentType === 'income'
-            ? ["Gaji Pokok", "Tunjangan / Bonus", "Dividen Saham", "Pendapatan Lain"]
-            : ["Kebutuhan Pokok", "Transportasi", "Cicilan / Tagihan", "Hiburan / Ngedate"];
-        const extras = [];
-        transactions.forEach(t => {
-            if (t.type === quickAddCurrentType && t.category && !defaults.includes(t.category) && !extras.includes(t.category) && t.category !== 'Tanpa Kategori' && t.category !== 'Lainnya') {
-                extras.push(t.category);
+        if (quickAddCurrentType === 'income') {
+            const cleanIn = ["Gaji Pokok", "Tunjangan / Bonus", "Dividen / Kupon", "Freelance / Usaha", "Pendapatan Lain"];
+            catSel.innerHTML = cleanIn.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+        } else {
+            const mBudgets = getBudgetsFor(defaultYM) || [];
+            const budNames = mBudgets.map(b => b.category);
+            const curated = (typeof CURATED_BUDGET_CATS !== 'undefined' ? CURATED_BUDGET_CATS : ["Kebutuhan Pokok", "Transportasi", "Cicilan / Tagihan", "Hiburan / Ngedate"]);
+            const parts = [];
+            if (mBudgets.length > 0) {
+                parts.push(`<optgroup label="Sesuai Budget ${defaultYM}">`);
+                mBudgets.forEach(b => parts.push(`<option value="${escapeHtml(b.category)}">${escapeHtml(b.category)}</option>`));
+                parts.push(`</optgroup>`);
             }
-        });
-        getBudgetsFor(defaultYM).forEach(b => {
-            if (quickAddCurrentType === 'expense' && b.category && !defaults.includes(b.category) && !extras.includes(b.category)) {
-                extras.push(b.category);
+            const rest = curated.filter(c => !budNames.includes(c));
+            if (rest.length > 0) {
+                parts.push(`<optgroup label="Kategori Umum">`);
+                rest.forEach(c => parts.push(`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`));
+                parts.push(`</optgroup>`);
             }
-        });
-        catSel.innerHTML = defaults.concat(extras).map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+            catSel.innerHTML = parts.join('');
+        }
         updateQuickAddSubCats();
     }
 }

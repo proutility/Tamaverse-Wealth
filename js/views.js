@@ -386,28 +386,34 @@ return `
   </div>
   
   <div class="card trx-form-card">
+    <div class="trx-type-pills" role="tablist" aria-label="Jenis Transaksi">
+      <button type="button" class="trx-tpill active" data-trxtype="expense" onclick="setMutasiType('expense')"><i class="fas fa-arrow-up"></i> Keluar</button>
+      <button type="button" class="trx-tpill" data-trxtype="income" onclick="setMutasiType('income')"><i class="fas fa-arrow-down"></i> Masuk</button>
+      <button type="button" class="trx-tpill" data-trxtype="beli_aset" onclick="setMutasiType('beli_aset')"><i class="fas fa-seedling"></i> Beli Aset</button>
+      <button type="button" class="trx-tpill" data-trxtype="jual_aset" onclick="setMutasiType('jual_aset')"><i class="fas fa-coins"></i> Cairkan</button>
+      <button type="button" class="trx-tpill" data-trxtype="transfer" onclick="setMutasiType('transfer')"><i class="fas fa-right-left"></i> Transfer</button>
+    </div>
+    <select id="type" style="display:none;" onchange="handleTypeChange()">
+      <option value="expense" selected>Pengeluaran</option>
+      <option value="income">Pemasukan</option>
+      <option value="beli_aset">Beli Aset / Investasi</option>
+      <option value="jual_aset">Jual Aset / Cairkan</option>
+      <option value="transfer">Transfer Antar Rekening</option>
+    </select>
+
     <div class="trx-form-grid">
-      <div class="trx-field">
-        <label>Jenis Transaksi</label>
-        <select id="type" onchange="handleTypeChange()">
-          <option value="expense">Pengeluaran</option>
-          <option value="income">Pemasukan</option>
-          <option value="beli_aset">Beli Aset / Investasi</option>
-          <option value="jual_aset">Jual Aset / Cairkan</option>
-          <option value="transfer">Transfer Antar Rekening</option>
-        </select>
-      </div>
       <div class="trx-field">
         <label>Rekening Sumber</label>
         <select id="walletSelect"><option value="">-- Pilih Rekening --</option></select>
       </div>
       <div class="trx-field" id="assetTargetWrap" style="display:none;">
-        <label>Tujuan</label>
+        <label id="assetTargetLabel">Tujuan</label>
         <select id="assetTargetSelect" style="display:none;"><option value="">-- Pilih Tujuan --</option></select>
       </div>
       <div class="trx-field" id="trxCatWrap">
         <label>Kategori</label>
         <select id="trxCategory" onchange="handleTrxCategoryChange()"></select>
+        <div id="trxBudgetHint" class="trx-bud-hint" style="display:none;"></div>
       </div>
       <div class="trx-field" id="trxSubCatWrap" style="display:none;">
         <label>Sub Kategori</label>
@@ -423,17 +429,23 @@ return `
       </div>
       <div class="trx-field is-span2">
         <label>Keterangan</label>
-        <input type="text" id="desc" placeholder="Keterangan transaksi...">
+        <input type="text" id="desc" placeholder="Contoh: Makan siang, bayar kuota, gajian...">
       </div>
       <div class="trx-field">
         <label>Tanggal</label>
         <input type="date" id="date" onchange="updateDropdowns()">
       </div>
-      <div class="trx-field trx-submit-wrap">
+      <div class="trx-field trx-submit-row">
         <button class="action trx-submit-btn" onclick="addTransaction()"><i class="fas fa-plus"></i> Simpan Transaksi</button>
       </div>
     </div>
+    <div id="trxSubChipsWrap" class="trx-sub-chips-wrap" style="display:none;">
+      <span class="asset-preset-label" style="margin-bottom:6px;">Pilih cepat sub-budget:</span>
+      <div id="trxSubChips" class="asset-preset-chips"></div>
+    </div>
   </div>
+
+  <div id="trxMonthMiniSummary" class="trx-mini-sum"></div>
 
   <div class="trx-list-toolbar">
       <h3 id="trxListHeading" style="margin:0; color:var(--text); font-size: 1.05rem; font-weight: 800;">Riwayat Bulan Ini</h3>

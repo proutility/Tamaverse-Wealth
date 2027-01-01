@@ -2477,8 +2477,9 @@ input:focus, select:focus { border-color: var(--primary-accent); box-shadow: 0 0
   background: var(--card); color: var(--text);
 }
 .trx-submit-wrap { justify-content: flex-end; }
+.trx-submit-row { grid-column: 1 / -1; }
 .trx-submit-btn {
-  width: 100%; padding: 12px 16px; border-radius: 11px;
+  width: 100%; padding: 13px 18px; border-radius: 12px;
   background: var(--primary); color: #ffffff; font-weight: 700;
   white-space: nowrap;
 }
@@ -3145,4 +3146,70 @@ button, .nav-item, .menu-btn, .rem-row, .asset-preset-chip, .asset-group-head {
   .bud-hero-card { padding: 18px 16px; gap: 14px; }
   .bud-hero-ring { width: 72px; height: 72px; }
   .bud-hero-ring svg { width: 72px; height: 72px; }
+}
+
+/* Modern Mutasi Type Pills, Budget Hint, Sub Chips & Mini Summary */
+.trx-type-pills {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px;
+  background: var(--surface-alt); padding: 5px; border-radius: 13px;
+  border: 1px solid var(--border); margin-bottom: 16px;
+}
+.trx-tpill {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  border: none; background: transparent; color: var(--muted);
+  font-family: 'Inter', sans-serif; font-size: 0.8rem; font-weight: 700;
+  padding: 9px 8px; border-radius: 9px; cursor: pointer;
+  white-space: nowrap; transition: all 0.16s ease;
+}
+.trx-tpill i { font-size: 0.76rem; }
+.trx-tpill:hover { color: var(--text); }
+.trx-tpill.active {
+  background: var(--primary); color: #ffffff;
+  box-shadow: 0 4px 10px rgba(15, 41, 66, 0.2);
+}
+[data-theme="dark"] .trx-tpill.active { background: var(--primary-accent); }
+
+.trx-bud-hint {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 0.7rem; font-weight: 700;
+  margin-top: 3px; padding: 3px 8px; border-radius: 999px;
+  align-self: flex-start;
+}
+.trx-bud-hint.is-ok { background: rgba(16, 185, 129, 0.12); color: #059669; }
+.trx-bud-hint.is-over { background: rgba(239, 68, 68, 0.12); color: #dc2626; }
+[data-theme="dark"] .trx-bud-hint.is-ok { color: #34d399; }
+[data-theme="dark"] .trx-bud-hint.is-over { color: #f87171; }
+
+.trx-sub-chips-wrap {
+  margin-top: 14px; padding-top: 12px;
+  border-top: 1px dashed var(--border);
+}
+
+.trx-mini-sum {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;
+  margin-bottom: 14px;
+}
+.tms-item {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 14px; padding: 11px 14px;
+  display: flex; flex-direction: column; gap: 2px;
+  box-shadow: var(--shadow-sm);
+}
+.tms-item small {
+  font-family: 'IBM Plex Mono', monospace; font-size: 0.6rem; font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+}
+.tms-item strong { font-size: 0.96rem; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+.tms-item strong.is-in { color: var(--success); }
+.tms-item strong.is-out { color: var(--danger); }
+.tms-item strong.is-inv { color: #00ab6b; }
+
+@media (max-width: 768px) {
+  .trx-type-pills {
+    display: flex; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .trx-type-pills::-webkit-scrollbar { display: none; }
+  .trx-tpill { flex: 0 0 auto; padding: 8px 12px; font-size: 0.78rem; }
+  .trx-mini-sum { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .tms-item { padding: 10px 12px; }
 }

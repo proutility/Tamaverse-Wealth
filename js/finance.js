@@ -1,7 +1,33 @@
 // Tamaverse Wealth - Transactions, Budgets, Assets, Goals & Debts
 
+function setMutasiType(val) {
+  const sel = document.getElementById("type");
+  if (sel) sel.value = val;
+  document.querySelectorAll('.trx-tpill').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.trxtype === val);
+  });
+  const tgtLbl = document.getElementById('assetTargetLabel');
+  if (tgtLbl) {
+    if (val === 'transfer') tgtLbl.innerText = 'Rekening Tujuan';
+    else if (val === 'beli_aset') tgtLbl.innerText = 'Investasi / Aset Tujuan';
+    else if (val === 'jual_aset') tgtLbl.innerText = 'Aset yang Dicairkan';
+  }
+  handleTypeChange();
+}
+
+function selectTrxSubChip(name) {
+  const subSel = document.getElementById('trxSubCategory');
+  if (subSel) subSel.value = name;
+  document.querySelectorAll('#trxSubChips .asset-preset-chip').forEach(b => {
+    b.classList.toggle('active', b.dataset.subname === name);
+  });
+}
+
 function handleTypeChange() {
   let type = document.getElementById("type").value;
+  document.querySelectorAll('.trx-tpill').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.trxtype === type);
+  });
   let assetTarget = document.getElementById("assetTargetSelect");
   let assetTargetWrap = document.getElementById("assetTargetWrap");
   let trxCat = document.getElementById("trxCategory");
@@ -9,6 +35,8 @@ function handleTypeChange() {
   let customTrxCat = document.getElementById("customTrxCategory");
   let customCatWrap = document.getElementById("trxCustomCatWrap");
   let subCatWrap = document.getElementById("trxSubCatWrap");
+  let subChipsWrap = document.getElementById("trxSubChipsWrap");
+  let budHint = document.getElementById("trxBudgetHint");
   const showTarget = (type === 'beli_aset' || type === 'jual_aset' || type === 'transfer');
   const showCat = (type === 'income' || type === 'expense');
   
@@ -21,6 +49,8 @@ function handleTypeChange() {
     if (customTrxCat) customTrxCat.style.display = "none";
     if (customCatWrap) customCatWrap.style.display = "none";
     if (subCatWrap) subCatWrap.style.display = "none";
+    if (subChipsWrap) subChipsWrap.style.display = "none";
+    if (budHint) budHint.style.display = "none";
   } else {
     handleTrxCategoryChange();
   }
@@ -33,12 +63,17 @@ function handleTrxCategoryChange() {
   let customCatWrap = document.getElementById("trxCustomCatWrap");
   let subCatSel = document.getElementById("trxSubCategory");
   let subCatWrap = document.getElementById("trxSubCatWrap");
+  let subChipsWrap = document.getElementById("trxSubChipsWrap");
+  let subChips = document.getElementById("trxSubChips");
+  let budHint = document.getElementById("trxBudgetHint");
   
   if (val === 'Lainnya') {
     if (customCat) customCat.style.display = 'block';
     if (customCatWrap) customCatWrap.style.display = 'flex';
-    if (subCatSel) subCatSel.style.display = 'none';
+    if (subCatSel) { subCatSel.style.display = 'none'; subCatSel.value = ''; }
     if (subCatWrap) subCatWrap.style.display = 'none';
+    if (subChipsWrap) subChipsWrap.style.display = 'none';
+    if (budHint) budHint.style.display = 'none';
   } else {
     if (customCat) customCat.style.display = 'none';
     if (customCatWrap) customCatWrap.style.display = 'none';
@@ -47,20 +82,48 @@ function handleTrxCategoryChange() {
         let trxDate = document.getElementById("date").value || defaultYM;
         let ym = trxDate.substring(0, 7);
         let budget = getBudgetsFor(ym).find(b => b.category === val);
+
+        // Info sisa budget langsung di bawah dropdown kategori
+        if (budHint) {
+          if (budget) {
+            const spent = transactions.filter(t => t.date.startsWith(ym) && t.type === 'expense' && t.category === val).reduce((s, t) => s + t.amount, 0);
+            const rem = budget.amount - spent;
+            const isOver = rem < 0;
+            budHint.style.display = 'inline-flex';
+            budHint.className = `trx-bud-hint ${isOver ? 'is-over' : 'is-ok'}`;
+            budHint.innerHTML = `<i class="fas ${isOver ? 'fa-triangle-exclamation' : 'fa-circle-check'}"></i> ${isOver ? 'Overbudget ' + formatRp(Math.abs(rem)) : 'Sisa budget ' + formatRp(rem)}`;
+          } else {
+            budHint.style.display = 'none';
+          }
+        }
         
         if (budget && budget.subBudgets && budget.subBudgets.length > 0) {
+            const curSub = subCatSel.value;
             const subOpts = ['<option value="">-- Tanpa Sub Kategori --</option>'];
-            budget.subBudgets.forEach(sub => { subOpts.push(`<option value="${escapeHtml(sub.name)}">${escapeHtml(sub.name)}</option>`); });
+            const chipHtml = [];
+            budget.subBudgets.forEach(sub => {
+              const sSpent = transactions.filter(t => t.date.startsWith(ym) && t.type === 'expense' && t.category === val && t.subCategory === sub.name).reduce((s, t) => s + t.amount, 0);
+              const sRem = sub.amount - sSpent;
+              const sLbl = sRem < 0 ? `Over ${formatRp(Math.abs(sRem))}` : `Sisa ${formatRp(sRem)}`;
+              subOpts.push(`<option value="${escapeHtml(sub.name)}">${escapeHtml(sub.name)} (${sLbl})</option>`);
+              chipHtml.push(`<button type="button" class="asset-preset-chip ${curSub === sub.name ? 'active' : ''}" data-subname="${escapeHtml(sub.name)}" onclick="selectTrxSubChip('${sub.name.replace(/'/g, "\\'")}')"><span>${escapeHtml(sub.name)}</span><small style="opacity:0.7; font-size:0.66rem;">${sLbl}</small></button>`);
+            });
             subCatSel.innerHTML = subOpts.join('');
+            if (curSub && budget.subBudgets.some(s => s.name === curSub)) subCatSel.value = curSub;
             subCatSel.style.display = 'block';
             if (subCatWrap) subCatWrap.style.display = 'flex';
+            if (subChips) subChips.innerHTML = chipHtml.join('');
+            if (subChipsWrap) subChipsWrap.style.display = 'block';
         } else {
             subCatSel.style.display = 'none'; subCatSel.value = '';
             if (subCatWrap) subCatWrap.style.display = 'none';
+            if (subChipsWrap) subChipsWrap.style.display = 'none';
         }
     } else {
         subCatSel.style.display = 'none'; subCatSel.value = '';
         if (subCatWrap) subCatWrap.style.display = 'none';
+        if (subChipsWrap) subChipsWrap.style.display = 'none';
+        if (budHint) budHint.style.display = 'none';
     }
   }
 }
@@ -203,11 +266,32 @@ function updateDropdowns() {
   if(trxCatSel && type) {
     let currentTrxCat = trxCatSel.value;
     const catOpts = ['<option value="Tanpa Kategori">-- Pilih Kategori --</option>'];
-    const catList = type.value === 'income'
-      ? defaultIncomeCats.concat(extraIncomeCats)
-      : defaultExpenseCats.concat(extraExpenseCats);
-    catList.forEach(c => catOpts.push(`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`));
-    catOpts.push('<option value="Lainnya">Lainnya (Ketik Sendiri)</option>');
+
+    if (type.value === 'income') {
+      const cleanIncome = ["Gaji Pokok", "Tunjangan / Bonus", "Dividen / Kupon", "Hasil Jual Aset", "Freelance / Usaha", "Pendapatan Lain"];
+      catOpts.push('<optgroup label="Kategori Pemasukan">');
+      cleanIncome.forEach(c => catOpts.push(`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`));
+      catOpts.push('</optgroup>');
+    } else {
+      const monthBudgets = getBudgetsFor(trxYM) || [];
+      const budNames = monthBudgets.map(b => b.category);
+      if (monthBudgets.length > 0) {
+        catOpts.push(`<optgroup label="Sesuai Budget ${trxYM}">`);
+        monthBudgets.forEach(b => {
+          const subCount = (b.subBudgets || []).length;
+          const lbl = subCount > 0 ? `${b.category} (${subCount} sub)` : b.category;
+          catOpts.push(`<option value="${escapeHtml(b.category)}">${escapeHtml(lbl)}</option>`);
+        });
+        catOpts.push('</optgroup>');
+      }
+      const otherCurated = CURATED_BUDGET_CATS.filter(c => !budNames.includes(c));
+      if (otherCurated.length > 0) {
+        catOpts.push('<optgroup label="Kategori Umum">');
+        otherCurated.forEach(c => catOpts.push(`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`));
+        catOpts.push('</optgroup>');
+      }
+    }
+    catOpts.push('<option value="Lainnya">+ Kategori Lainnya (Ketik Sendiri)</option>');
     trxCatSel.innerHTML = catOpts.join('');
     let opts = Array.from(trxCatSel.options).map(o => o.value);
     if(opts.includes(currentTrxCat)) trxCatSel.value = currentTrxCat;

@@ -248,6 +248,23 @@ function update(){
           })
           .sort((a,b) => new Date(b.date) - new Date(a.date));
 
+        const miniSumEl = document.getElementById('trxMonthMiniSummary');
+        if (miniSumEl) {
+            let mIn = 0, mOut = 0, mInv = 0;
+            filteredTrx.forEach(t => {
+                if (t.type === 'income') mIn += t.amount;
+                else if (t.type === 'expense') mOut += t.amount;
+                else if (t.type === 'beli_aset') mInv += t.amount;
+            });
+            const mNet = mIn - mOut;
+            miniSumEl.innerHTML = `
+              <div class="tms-item"><small>Inflow</small><strong class="is-in">${isBalanceHidden ? '***' : formatRp(mIn)}</strong></div>
+              <div class="tms-item"><small>Outflow</small><strong class="is-out">${isBalanceHidden ? '***' : formatRp(mOut)}</strong></div>
+              <div class="tms-item"><small>Invest</small><strong class="is-inv">${isBalanceHidden ? '***' : formatRp(mInv)}</strong></div>
+              <div class="tms-item"><small>Net</small><strong>${isBalanceHidden ? '***' : ((mNet >= 0 ? '+' : '') + formatRp(mNet))}</strong></div>
+            `;
+        }
+
         if (filteredTrx.length === 0) {
             const emptyMsg = window.trxShowAllMonths
                 ? "Belum ada riwayat transaksi tercatat."
