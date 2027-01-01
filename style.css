@@ -1137,17 +1137,27 @@ input:focus, select:focus { border-color: var(--primary-accent); box-shadow: 0 0
 /* PHASE 1 REDESIGN: LANDING PAGE & PIN SCREEN (ARTAMA)      */
 /* ========================================================= */
 #landing-wrapper .desktop-view {
-  background: #f8fafc;
+  background:
+    radial-gradient(circle at 82% 24%, rgba(37, 99, 235, 0.1) 0%, transparent 44%),
+    radial-gradient(circle at 12% 62%, rgba(15, 41, 66, 0.06) 0%, transparent 40%),
+    #f8fafc;
 }
 .lp-nav {
-  position: sticky; top: 0; left: 0; width: 100%;
-  padding: 16px 6%;
-  display: flex; justify-content: space-between; align-items: center;
+  position: relative; width: 100%;
+  padding: 22px 6% 12px;
   box-sizing: border-box; z-index: 30;
-  background: rgba(248, 250, 252, 0.82);
-  backdrop-filter: blur(14px);
-  border-bottom: 1px solid rgba(226, 232, 240, 0.7);
+  background: transparent;
 }
+.lp-nav-inner {
+  max-width: 1240px; margin: 0 auto;
+  display: flex; justify-content: space-between; align-items: center;
+}
+/* Larger, more balanced ArTama logo in landing header */
+.lp-nav .artama-svg-badge { width: 58px; height: 58px; }
+.lp-nav .artama-svg-wrap { border-radius: 16px; }
+.lp-nav .artama-word-line { font-size: 2.05rem; padding-left: 14px; }
+.lp-nav .artama-accent-bar { margin-left: 15px; }
+.lp-nav .artama-tagline { margin-left: 15px; padding-left: 0; font-size: 0.64rem; }
 .lp-nav-btn {
   display: inline-flex; align-items: center; gap: 10px;
   padding: 10px 20px; border-radius: 999px;
@@ -1163,22 +1173,17 @@ input:focus, select:focus { border-color: var(--primary-accent); box-shadow: 0 0
 }
 .lp-hero {
   position: relative;
-  min-height: calc(100vh - 82px);
+  min-height: calc(100vh - 96px);
   display: grid;
   grid-template-columns: 1.08fr 0.92fr;
   align-items: center;
   gap: 48px;
-  padding: 40px 6% 72px;
-  max-width: 1320px;
+  padding: 28px 6% 72px;
+  max-width: 1240px;
   margin: 0 auto;
   box-sizing: border-box;
 }
-.lp-hero-bg {
-  position: absolute; inset: 0; pointer-events: none; z-index: 0;
-  background:
-    radial-gradient(circle at 82% 28%, rgba(37, 99, 235, 0.1) 0%, transparent 45%),
-    radial-gradient(circle at 12% 72%, rgba(15, 41, 66, 0.07) 0%, transparent 42%);
-}
+.lp-hero-bg { display: none; }
 .lp-hero-left { position: relative; z-index: 1; }
 .lp-pill {
   display: inline-flex; align-items: center; gap: 8px;
@@ -1616,4 +1621,91 @@ input:focus, select:focus { border-color: var(--primary-accent); box-shadow: 0 0
 }
 .qa-field input, .qa-field select {
   width: 100%; box-sizing: border-box; min-width: 0;
+}
+
+/* Segmented chart range controls */
+.chart-controls-seg {
+  display: inline-flex; gap: 2px;
+  background: var(--surface-alt); padding: 3px;
+  border-radius: 10px; border: 1px solid var(--border);
+  margin-bottom: 14px;
+}
+.chart-controls-seg button {
+  padding: 6px 14px; border: none; background: transparent;
+  border-radius: 8px; cursor: pointer;
+  font-size: 0.78rem; font-weight: 700; color: var(--muted);
+  transition: all 0.18s ease;
+}
+.chart-controls-seg button.active {
+  background: var(--card); color: var(--primary);
+  box-shadow: 0 2px 6px rgba(15, 41, 66, 0.08);
+}
+
+/* Modern Donut Breakdown Layout */
+.asset-donut-layout {
+  display: grid; grid-template-columns: 185px 1fr; gap: 20px;
+  align-items: center; margin-top: 12px;
+}
+.asset-donut-box { position: relative; width: 185px; height: 185px; margin: 0 auto; }
+.asset-donut-center {
+  position: absolute; inset: 0; pointer-events: none;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 0 24px;
+}
+.asset-donut-center small {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.62rem; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 3px;
+}
+.asset-donut-center strong {
+  font-size: 1rem; font-weight: 800; color: var(--text);
+  font-variant-numeric: tabular-nums; line-height: 1.15;
+}
+.asset-breakdown-list { display: flex; flex-direction: column; gap: 10px; }
+.asset-bd-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 9px 12px; border-radius: 12px;
+  background: var(--surface-alt); border: 1px solid var(--border);
+}
+.asset-bd-left { display: flex; align-items: center; gap: 9px; font-size: 0.84rem; font-weight: 600; color: var(--text); }
+.asset-bd-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.asset-bd-right { text-align: right; font-variant-numeric: tabular-nums; }
+.asset-bd-right strong { display: block; font-size: 0.84rem; color: var(--text); }
+.asset-bd-right small { font-size: 0.72rem; font-weight: 700; color: var(--muted); }
+@media (max-width: 560px) {
+  .asset-donut-layout { grid-template-columns: 1fr; }
+}
+
+/* Modern Financial Health Ring Card */
+.health-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 20px; padding: 24px 26px;
+  box-shadow: var(--shadow-sm);
+  display: flex; align-items: center; gap: 26px; flex-wrap: wrap;
+}
+.health-ring-wrap {
+  position: relative; width: 108px; height: 108px; flex-shrink: 0;
+}
+.health-ring-svg { width: 108px; height: 108px; transform: rotate(-90deg); }
+.health-ring-track { fill: none; stroke: var(--surface-alt); stroke-width: 10; }
+.health-ring-fill { fill: none; stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
+.health-ring-center {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.health-ring-score { font-size: 1.75rem; font-weight: 800; line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
+.health-ring-max { font-size: 0.65rem; font-weight: 700; color: var(--muted); margin-top: 2px; font-family: 'IBM Plex Mono', monospace; }
+.health-info { flex: 1; min-width: 220px; }
+.health-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.health-head h3 { margin: 0; font-size: 1.05rem; font-weight: 800; color: var(--text); text-transform: none; letter-spacing: -0.02em; }
+.health-grade-pill {
+  padding: 4px 12px; border-radius: 999px;
+  font-size: 0.72rem; font-weight: 800; letter-spacing: 0.04em;
+}
+.health-notes { display: flex; flex-wrap: wrap; gap: 8px; }
+.health-note-chip {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 8px 12px; border-radius: 10px;
+  background: var(--surface-alt); border: 1px solid var(--border);
+  font-size: 0.82rem; font-weight: 500; color: var(--text);
 }

@@ -71,11 +71,13 @@ function renderLandingPage() {
           <!-- TAMPILAN DESKTOP -->
           <div class="desktop-view">
               <nav class="lp-nav">
-                  ${artamaAnimatedLogoHtml('landing')}
-                  <button class="lp-nav-btn" onclick="login()">
-                      <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" style="width: 18px;" alt="Google">
-                      Masuk
-                  </button>
+                  <div class="lp-nav-inner">
+                      ${artamaAnimatedLogoHtml('landing')}
+                      <button class="lp-nav-btn" onclick="login()">
+                          <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" style="width: 18px;" alt="Google">
+                          Masuk
+                      </button>
+                  </div>
               </nav>
 
               <section class="lp-hero">
@@ -83,7 +85,7 @@ function renderLandingPage() {
                   <div class="lp-hero-left">
                       <div class="lp-pill"><i class="fas fa-sparkles"></i> Aset · Mutasi · Anggaran</div>
                       <h1 class="lp-title">Kendalikan Seluruh<br><span>Aset &amp; Arus Kas</span><br>Dalam Satu Layar.</h1>
-                      <p class="lp-subtitle">Dari saldo rekening, RDN saham, emas, budgeting bulanan, hingga target masa depan — rapi, cepat, dan aman di satu tempat.</p>
+                      <p class="lp-subtitle">Kelola rekening, RDN saham, emas, budgeting bulanan, dan target masa depan dalam satu tempat yang rapi dan aman.</p>
                       <div class="lp-cta-row">
                           <button class="lp-btn-primary" onclick="window.targetPageAfterLogin='dashboard'; login()">
                               <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" style="width: 18px; background: white; border-radius: 50%; padding: 2px;" alt="">
@@ -92,11 +94,6 @@ function renderLandingPage() {
                           <button class="lp-btn-ghost" onclick="document.getElementById('advantagesSection').scrollIntoView({behavior: 'smooth'});">
                               Lihat Fitur <i class="fas fa-arrow-down" style="font-size:0.85rem;"></i>
                           </button>
-                      </div>
-                      <div class="lp-trust">
-                          <span><i class="fas fa-shield-halved"></i> PIN PBKDF2 &amp; Biometrik</span>
-                          <span><i class="fas fa-cloud"></i> Sync Firestore v2</span>
-                          <span><i class="fas fa-mobile-screen"></i> Siap Install PWA</span>
                       </div>
                   </div>
 

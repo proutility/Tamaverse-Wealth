@@ -195,33 +195,57 @@ function renderMonthlyChart(range){
   const tickColor = isDark ? '#94a3b8' : '#64748b';
   const gridColor = isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(15, 41, 66, 0.06)';
 
+  const barCanvas = document.getElementById("barChart");
+  if (!barCanvas) return;
   if(barChart) barChart.destroy();
-  barChart = new Chart(document.getElementById("barChart"),{
+  barChart = new Chart(barCanvas,{
     type: 'bar',
     data: {
       labels: labels,
       datasets: [
-        { label: 'Pemasukan', data: labels.map(l => dataObj[l].income), backgroundColor: '#10b981', borderRadius: 8, borderSkipped: false, maxBarThickness: 28 },
-        { label: 'Pengeluaran', data: labels.map(l => dataObj[l].expense), backgroundColor: '#ef4444', borderRadius: 8, borderSkipped: false, maxBarThickness: 28 }
+        { label: 'Pemasukan', data: labels.map(l => dataObj[l].income), backgroundColor: '#10b981', borderRadius: 10, borderSkipped: false, maxBarThickness: 32, categoryPercentage: 0.62, barPercentage: 0.85 },
+        { label: 'Pengeluaran', data: labels.map(l => dataObj[l].expense), backgroundColor: '#f43f5e', borderRadius: 10, borderSkipped: false, maxBarThickness: 32, categoryPercentage: 0.62, barPercentage: 0.85 }
       ]
     },
     options: {
       maintainAspectRatio: false,
       interaction: { mode: 'index', intersect: false },
       scales: {
-        x: { grid: { display: false }, ticks: { color: tickColor, font: { size: 11, weight: '600' } } },
-        y: {
+        x: {
+          grid: { display: false },
           border: { display: false },
-          grid: { color: gridColor, borderDash: [4, 4] },
+          ticks: {
+            color: tickColor,
+            font: { size: 11, weight: '600' },
+            maxRotation: 0,
+            autoSkip: true,
+            callback: function(val) {
+              const raw = this.getLabelForValue(val);
+              return raw.replace(/\s20(\d{2})$/, " '$1");
+            }
+          }
+        },
+        y: {
+          beginAtZero: true,
+          border: { display: false },
+          grid: { color: gridColor, tickLength: 0 },
           ticks: {
             color: tickColor,
             font: { size: 11 },
-            callback: v => isBalanceHidden ? '***' : (v >= 1000000 ? (v / 1000000).toFixed(1) + 'jt' : (v >= 1000 ? (v / 1000) + 'rb' : v))
+            padding: 8,
+            maxTicksLimit: 5,
+            callback: v => {
+              if (isBalanceHidden) return '***';
+              if (v === 0) return '0';
+              if (v >= 1000000) return (v % 1000000 === 0 ? (v / 1000000) : (v / 1000000).toFixed(1)) + 'jt';
+              if (v >= 1000) return Math.round(v / 1000) + 'rb';
+              return v;
+            }
           }
         }
       },
       plugins: {
-        legend: { position: 'bottom', labels: { color: tickColor, usePointStyle: true, boxWidth: 8, padding: 16 } },
+        legend: { position: 'bottom', labels: { color: tickColor, usePointStyle: true, pointStyle: 'circle', boxWidth: 8, padding: 14, font: { size: 12, weight: '600' } } },
         tooltip: {
           backgroundColor: isDark ? '#1e293b' : '#0f2942',
           padding: 12,

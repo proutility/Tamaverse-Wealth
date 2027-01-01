@@ -130,28 +130,37 @@ function update(){
 
       score = Math.max(0, Math.min(100, score));
 
-      // Tentukan Grade & Tema Warna
-      let grade = "A"; let iconHealth = "fa-heartbeat";
-      let colorGradient = "linear-gradient(135deg, #10b981, #047857)"; // Hijau
-      
-      if (score < 50) { grade = "D"; colorGradient = "linear-gradient(135deg, #ef4444, #b91c1c)"; iconHealth = "fa-skull-crossbones"; } // Merah
-      else if (score < 70) { grade = "C"; colorGradient = "linear-gradient(135deg, #f59e0b, #b45309)"; iconHealth = "fa-exclamation-triangle"; } // Oren
-      else if (score < 85) { grade = "B"; colorGradient = "linear-gradient(135deg, #3b82f6, #1d4ed8)"; iconHealth = "fa-stethoscope"; } // Biru
+      // Tentukan Grade, Label & Warna Ring Modern
+      const isDarkHealth = document.documentElement.getAttribute('data-theme') === 'dark';
+      let grade = "A"; let statusLabel = "Sangat Sehat"; let ringColor = "#10b981"; let pillBg = "rgba(16,185,129,0.14)"; let pillColor = isDarkHealth ? "#34d399" : "#047857";
+      if (score < 50) { grade = "D"; statusLabel = "Perlu Perhatian"; ringColor = "#ef4444"; pillBg = "rgba(239,68,68,0.14)"; pillColor = isDarkHealth ? "#f87171" : "#b91c1c"; }
+      else if (score < 70) { grade = "C"; statusLabel = "Cukup Waspada"; ringColor = "#f59e0b"; pillBg = "rgba(245,158,11,0.16)"; pillColor = isDarkHealth ? "#fbbf24" : "#b45309"; }
+      else if (score < 85) { grade = "B"; statusLabel = "Sehat"; ringColor = "#2563eb"; pillBg = "rgba(37,99,235,0.14)"; pillColor = isDarkHealth ? "#60a5fa" : "#1d4ed8"; }
+
+      const radius = 44;
+      const circumference = 2 * Math.PI * radius;
+      const dashOffset = circumference * (1 - score / 100);
 
       healthContainer.innerHTML = `
-          <div class="card" style="background: ${colorGradient}; color: white; border-radius: 16px; padding: 25px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); display: flex; flex-wrap: wrap; align-items: center; gap: 20px; transition: all 0.3s ease;">
-              <div style="width: 85px; height: 85px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 3rem; font-weight: 900; box-shadow: inset 0 4px 6px rgba(255,255,255,0.4); text-shadow: 0 2px 4px rgba(0,0,0,0.2); border: 2px solid rgba(255,255,255,0.5); flex-shrink: 0;">${grade}</div>
-              <div style="flex: 1; min-width: 200px;">
-                  <h3 style="margin: 0 0 8px 0; color: white; font-size: 1.25rem; display: flex; align-items: center; gap: 8px;"><i class="fas ${iconHealth}"></i> Skor Kesehatan Keuangan</h3>
-                  <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 10px;">
-                      <div style="flex: 1; height: 10px; background: rgba(255,255,255,0.3); border-radius: 5px; overflow: hidden; box-shadow: inset 0 1px 3px rgba(0,0,0,0.2);">
-                          <div style="width: ${score}%; height: 100%; background: #ffffff; border-radius: 5px; transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);"></div>
-                      </div>
-                      <strong style="font-size: 1.2rem; text-shadow: 0 1px 2px rgba(0,0,0,0.2);">${score} / 100</strong>
+          <div class="health-card">
+              <div class="health-ring-wrap">
+                  <svg class="health-ring-svg" viewBox="0 0 108 108">
+                      <circle class="health-ring-track" cx="54" cy="54" r="${radius}"/>
+                      <circle class="health-ring-fill" cx="54" cy="54" r="${radius}" stroke="${ringColor}" stroke-dasharray="${circumference.toFixed(1)}" stroke-dashoffset="${dashOffset.toFixed(1)}"/>
+                  </svg>
+                  <div class="health-ring-center">
+                      <span class="health-ring-score">${score}</span>
+                      <span class="health-ring-max">/100</span>
                   </div>
-                  <ul style="margin: 0; padding-left: 20px; font-size: 0.9rem; color: rgba(255,255,255,0.95); line-height: 1.6;">
-                      ${notes.map(n => `<li>${n}</li>`).join('')}
-                  </ul>
+              </div>
+              <div class="health-info">
+                  <div class="health-head">
+                      <h3>Skor Kesehatan Keuangan</h3>
+                      <span class="health-grade-pill" style="background:${pillBg}; color:${pillColor};">Grade ${grade} · ${statusLabel}</span>
+                  </div>
+                  <div class="health-notes">
+                      ${notes.map(n => `<span class="health-note-chip"><i class="fas fa-circle-info" style="color:${ringColor};"></i> ${escapeHtml(n)}</span>`).join('')}
+                  </div>
               </div>
           </div>
       `;
@@ -469,6 +478,36 @@ function update(){
 
     const isEmptyAssets = filteredLabels.length === 1 && filteredLabels[0] === "Belum ada aset";
     const isDarkTheme = document.documentElement.getAttribute('data-theme') === 'dark';
+    const donutPalette = ['#2563eb', '#0f2942', '#10b981', '#f59e0b', '#7c3aed'];
+    const totalGrossAssets = isEmptyAssets ? 0 : filteredData.reduce((a, b) => a + b, 0);
+
+    const centerEl = document.getElementById("donutTotalCenter");
+    if (centerEl) {
+      if (isBalanceHidden) centerEl.innerText = "Rp ***";
+      else if (totalGrossAssets >= 1000000000) centerEl.innerText = "Rp " + (totalGrossAssets / 1000000000).toFixed(1) + "M";
+      else if (totalGrossAssets >= 1000000) centerEl.innerText = "Rp " + (totalGrossAssets / 1000000).toFixed(1) + "jt";
+      else centerEl.innerText = formatRp(totalGrossAssets);
+    }
+
+    const bdEl = document.getElementById("assetBreakdownList");
+    if (bdEl) {
+      if (isEmptyAssets) {
+        bdEl.innerHTML = `<div style="color:var(--muted); font-size:0.86rem; text-align:center; padding:12px;">Belum ada aset tercatat bulan ini.</div>`;
+      } else {
+        bdEl.innerHTML = filteredLabels.map((lbl, idx) => {
+          const val = filteredData[idx];
+          const pct = totalGrossAssets > 0 ? ((val / totalGrossAssets) * 100).toFixed(1) : '0.0';
+          const color = donutPalette[idx % donutPalette.length];
+          return `
+            <div class="asset-bd-row">
+              <span class="asset-bd-left"><span class="asset-bd-dot" style="background:${color};"></span>${escapeHtml(lbl)}</span>
+              <span class="asset-bd-right"><strong>${isBalanceHidden ? 'Rp ***.***' : formatRp(val)}</strong><small>${pct}%</small></span>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
     donutChart = new Chart(document.getElementById("donutChart"),{
       type: 'doughnut',
       data: {
@@ -477,16 +516,17 @@ function update(){
           data: filteredData,
           backgroundColor: isEmptyAssets
             ? [isDarkTheme ? '#334155' : '#e2e8f0']
-            : ['#2563eb', '#0f2942', '#10b981', '#f59e0b', '#8b5cf6'],
-          borderWidth: 2,
-          borderColor: isDarkTheme ? '#111827' : '#ffffff'
+            : donutPalette,
+          borderWidth: 3,
+          borderColor: isDarkTheme ? '#111827' : '#ffffff',
+          hoverOffset: 4
         }]
       },
       options: {
         maintainAspectRatio: false,
-        cutout: '72%',
+        cutout: '76%',
         plugins: {
-          legend: { position: 'bottom', labels: { color: isDarkTheme ? '#94a3b8' : '#475569', usePointStyle: true, boxWidth: 8, padding: 14 } },
+          legend: { display: false },
           tooltip: {
             backgroundColor: isDarkTheme ? '#1e293b' : '#0f2942',
             padding: 12,
@@ -498,7 +538,7 @@ function update(){
         }
       }
     });
-    renderMonthlyChart(12);
+    renderMonthlyChart(6);
   }
 }
 

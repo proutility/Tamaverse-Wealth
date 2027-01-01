@@ -127,17 +127,28 @@ return `
   </div>
   <div class="grid-2">
     <div class="card">
-      <h3>Arus Kas Bulanan (Pemasukan vs Pengeluaran)</h3>
-      <div class="chart-controls">
-        <button onclick="renderMonthlyChart(3)">3 Bulan</button>
-        <button onclick="renderMonthlyChart(6)">6 Bulan</button>
-        <button onclick="renderMonthlyChart(12)" class="active">1 Tahun</button>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:6px;">
+        <h3 style="margin:0;">Arus Kas Bulanan</h3>
+        <div class="chart-controls chart-controls-seg" style="margin-bottom:0;">
+          <button onclick="renderMonthlyChart(3)">3B</button>
+          <button onclick="renderMonthlyChart(6)" class="active">6B</button>
+          <button onclick="renderMonthlyChart(12)">1T</button>
+        </div>
       </div>
-      <div class="chart-container"><canvas id="barChart"></canvas></div>
+      <div class="chart-container" style="height:255px;"><canvas id="barChart"></canvas></div>
     </div>
     <div class="card">
-      <h3>Alokasi Semua Aset</h3>
-      <div class="chart-container" style="display: flex; justify-content: center;"><canvas id="donutChart"></canvas></div>
+      <h3 style="margin-bottom:6px;">Alokasi Semua Aset</h3>
+      <div class="asset-donut-layout">
+        <div class="asset-donut-box">
+          <canvas id="donutChart"></canvas>
+          <div class="asset-donut-center">
+            <small>Total Aset</small>
+            <strong id="donutTotalCenter">Rp 0</strong>
+          </div>
+        </div>
+        <div id="assetBreakdownList" class="asset-breakdown-list"></div>
+      </div>
     </div>
   </div>
   
