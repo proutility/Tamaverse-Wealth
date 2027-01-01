@@ -749,7 +749,7 @@ window.exportVendorToExcel = function() {
     worksheet.getRow(1).fill = {
         type: 'pattern',
         pattern: 'solid',
-        fgColor: { argb: 'FF064E3B' } // Warna emerald ArTama
+        fgColor: { argb: 'FF0F2942' } // Warna sapphire navy ArTama
     };
     worksheet.getRow(1).alignment = { vertical: 'middle', horizontal: 'center' };
 

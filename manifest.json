@@ -1,11 +1,11 @@
 {
   "name": "ArTama",
   "short_name": "ArTama",
-  "description": "Tata Aset, Mutasi & Anggaran — manajemen keuangan & portofolio terintegrasi.",
+  "description": "ASET · MUTASI · ANGGARAN — manajemen keuangan & portofolio terintegrasi.",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#084d3a",
-  "theme_color": "#064e3b",
+  "background_color": "#0f2942",
+  "theme_color": "#0f2942",
   "icons": [
     {
       "src": "icon-192.jpg",

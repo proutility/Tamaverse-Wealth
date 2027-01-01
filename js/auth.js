@@ -59,16 +59,7 @@ function renderLandingPage() {
               <div class="login-hero">
                   <div class="landing-nav">
                       <div class="nav-left">
-                          <div class="artama-brand-anim">
-                              <img src="logo.png" alt="ArTama" class="artama-badge">
-                              <div class="artama-word-wrap">
-                                  <div class="artama-word-line">
-                                      <span class="artama-letter artama-ch-A" style="color:#0f172a;">A</span><span class="artama-expand artama-slot-r"><span class="artama-letter artama-ch-r" style="color:#0f172a;">r</span></span><span class="artama-letter is-accent artama-ch-T">T</span><span class="artama-expand artama-slot-ama"><span class="artama-letter is-accent artama-ch-a1">a</span><span class="artama-letter is-accent artama-ch-m">m</span><span class="artama-letter is-accent artama-ch-a2">a</span></span>
-                                  </div>
-                                  <div class="artama-accent-bar"></div>
-                                  <div class="artama-tagline" style="color:#64748b;">Tata Aset, Mutasi &amp; Anggaran</div>
-                              </div>
-                          </div>
+                          ${artamaAnimatedLogoHtml('landing')}
                       </div>
                       <div></div>
                       <button class="nav-right-btn" onclick="login()">
@@ -129,13 +120,9 @@ function renderLandingPage() {
                           <span id="langFlag" style="font-size: 1.1rem;">🇮🇩</span> <span id="langText">ID</span>
                       </div>
                       
-                      <!-- Teks Logo ArTama (Tengah layar dengan animasi AT -> ArTama) -->
+                      <!-- Teks Logo ArTama (Tengah layar dengan animasi 3 babak Draw -> AT -> ArTama) -->
                       <div class="mobile-logo-text">
-                          <div class="artama-brand-anim is-light-on-dark">
-                              <div class="artama-word-line">
-                                  <span class="artama-letter artama-ch-A">A</span><span class="artama-expand artama-slot-r"><span class="artama-letter artama-ch-r">r</span></span><span class="artama-letter is-accent artama-ch-T">T</span><span class="artama-expand artama-slot-ama"><span class="artama-letter is-accent artama-ch-a1">a</span><span class="artama-letter is-accent artama-ch-m">m</span><span class="artama-letter is-accent artama-ch-a2">a</span></span>
-                              </div>
-                          </div>
+                          ${artamaAnimatedLogoHtml('mobile')}
                       </div>
                       
                       <div style="background: rgba(255,255,255,0.15); padding: 6px 12px; border-radius: 20px; color: white; font-size: 0.85rem; font-weight: 700; display: flex; align-items: center; gap: 6px; z-index: 2; position: relative;">
@@ -160,13 +147,13 @@ function renderLandingPage() {
                       <div class="fast-menu-item" onclick="window.targetPageAfterLogin='kalkulator'; login()"><div class="fast-menu-icon" style="background: #e0e7ff; color: #4f46e5;"><i class="fas fa-chart-line"></i></div><span class="fast-menu-text">Saham</span></div>
                   </div>
                   <div style="display: flex; justify-content: center; gap: 6px; margin-bottom: 25px;">
-                      <div style="width: 25px; height: 5px; background: #064e3b; border-radius: 5px;"></div>
+                      <div style="width: 25px; height: 5px; background: #0f2942; border-radius: 5px;"></div>
                       <div style="width: 15px; height: 5px; background: #cbd5e1; border-radius: 5px;"></div>
                   </div>
                   <!-- TOMBOL LOGIN -->
                   <div style="display: flex; gap: 12px; margin-top: auto;">
-                      <button onclick="window.targetPageAfterLogin='dashboard'; login()" style="flex: 1; background: #064e3b; color: white; border: none; border-radius: 16px; font-size: 1.15rem; font-weight: 700; padding: 16px; display: flex; justify-content: center; align-items: center; gap: 10px; box-shadow: 0 8px 15px rgba(6, 78, 59, 0.3);">Login</button>
-                      <button onclick="triggerFingerprint()" style="width: 60px; height: 60px; background: #064e3b; color: white; border: none; border-radius: 16px; font-size: 1.6rem; display: flex; justify-content: center; align-items: center; box-shadow: 0 8px 15px rgba(6, 78, 59, 0.3); cursor: pointer;"><i class="fas fa-fingerprint"></i></button>
+                      <button onclick="window.targetPageAfterLogin='dashboard'; login()" style="flex: 1; background: #0f2942; color: white; border: none; border-radius: 16px; font-size: 1.15rem; font-weight: 700; padding: 16px; display: flex; justify-content: center; align-items: center; gap: 10px; box-shadow: 0 8px 15px rgba(15, 41, 66, 0.28);">Login</button>
+                      <button onclick="triggerFingerprint()" style="width: 60px; height: 60px; background: #0f2942; color: white; border: none; border-radius: 16px; font-size: 1.6rem; display: flex; justify-content: center; align-items: center; box-shadow: 0 8px 15px rgba(15, 41, 66, 0.28); cursor: pointer;"><i class="fas fa-fingerprint"></i></button>
                   </div>
               </div>
           </div>
@@ -198,19 +185,10 @@ function unlockApp() {
     let loaderWrapper = document.createElement('div');
     loaderWrapper.id = 'premium-loader';
     const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-    loaderWrapper.setAttribute('style', `position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; background: ${isDark ? 'rgba(11, 17, 32, 0.98)' : 'rgba(244, 247, 245, 0.98)'}; z-index: 9999999; display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0; padding: 0; left: 0; top: 0; backdrop-filter: blur(8px);`);
+    loaderWrapper.setAttribute('style', `position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; background: ${isDark ? 'rgba(11, 17, 32, 0.98)' : 'rgba(248, 250, 252, 0.98)'}; z-index: 9999999; display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0; padding: 0; left: 0; top: 0; backdrop-filter: blur(8px);`);
     
     loaderWrapper.innerHTML = `
-        <div class="artama-brand-anim is-splash">
-            <img src="logo.png" alt="ArTama" class="artama-badge">
-            <div class="artama-word-wrap">
-                <div class="artama-word-line">
-                    <span class="artama-letter artama-ch-A">A</span><span class="artama-expand artama-slot-r"><span class="artama-letter artama-ch-r">r</span></span><span class="artama-letter is-accent artama-ch-T">T</span><span class="artama-expand artama-slot-ama"><span class="artama-letter is-accent artama-ch-a1">a</span><span class="artama-letter is-accent artama-ch-m">m</span><span class="artama-letter is-accent artama-ch-a2">a</span></span>
-                </div>
-                <div class="artama-accent-bar"></div>
-                <div class="artama-tagline">Tata Aset, Mutasi &amp; Anggaran</div>
-            </div>
-        </div>
+        ${artamaAnimatedLogoHtml('splash')}
         <div class="artama-splash-progress"></div>
         <p style="margin-top: 14px; font-size: 0.85rem; color: var(--muted);">Menyiapkan dashboard keuangan Anda...</p>
     `;
@@ -234,7 +212,7 @@ function unlockApp() {
             loaderWrapper.style.opacity = '0';
             setTimeout(() => loaderWrapper.remove(), 400); 
         }
-    }, 2000); 
+    }, 2800); 
 }
 
 // ==========================================

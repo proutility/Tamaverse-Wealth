@@ -20,8 +20,8 @@ return `
    <div style="display:flex; align-items:center; gap:10px;">
       <img src="logo.png" alt="ArTama" style="width: 42px; height: 42px; object-fit: contain; filter: drop-shadow(0 2px 6px rgba(6,78,59,0.18));">
       <div class="brand-wordmark">
-         <strong style="font-size:1.2rem;">ArTama</strong>
-         <span style="font-size:0.62rem;">Tata Aset, Mutasi &amp; Anggaran</span>
+         <strong style="font-size:1.18rem;">Ar<em>Tama</em></strong>
+         <span style="font-size:0.55rem;">ASET · MUTASI · ANGGARAN</span>
       </div>
    </div>
    <div style="display:flex; align-items:center; gap:8px;">
@@ -35,8 +35,8 @@ return `
          <img src="logo.png" style="width: 52px; height: 52px; object-fit: contain; filter: drop-shadow(0 4px 10px rgba(6,78,59,0.18));" alt="ArTama">
          <div style="width: 1.5px; height: 34px; background: var(--border); border-radius: 2px;"></div>
          <div class="brand-wordmark">
-             <strong>ArTama</strong>
-             <span>Tata Aset, Mutasi &amp; Anggaran</span>
+             <strong>Ar<em>Tama</em></strong>
+             <span>ASET · MUTASI · ANGGARAN</span>
          </div>
      </div>
      

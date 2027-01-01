@@ -11,7 +11,39 @@ function applySavedTheme() {
     }
     updateThemeIcons(saved);
     const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) metaTheme.setAttribute('content', saved === 'dark' ? '#0b1120' : '#064e3b');
+    if (metaTheme) metaTheme.setAttribute('content', saved === 'dark' ? '#0b1120' : '#0f2942');
+}
+
+function artamaAnimatedLogoHtml(variant = 'landing') {
+    const cls = variant === 'splash'
+        ? 'artama-brand-anim is-splash'
+        : variant === 'mobile'
+            ? 'artama-brand-anim is-light-on-dark'
+            : 'artama-brand-anim';
+    const showTagline = variant !== 'mobile';
+    return `
+        <div class="${cls}">
+            <div class="artama-svg-wrap">
+                <svg class="artama-svg-badge" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" aria-label="ArTama logo">
+                    <rect class="artama-badge-fill" x="2" y="2" width="76" height="76" rx="20"/>
+                    <rect class="artama-badge-outline" x="2" y="2" width="76" height="76" rx="20" pathLength="100"/>
+                    <path class="artama-mono-stroke artama-draw-A" d="M14.5 59 L31.5 18 L40 35" pathLength="100"/>
+                    <path class="artama-mono-stroke artama-draw-T-top" d="M36.5 44.5 L68 44.5" pathLength="100"/>
+                    <path class="artama-mono-stroke artama-draw-T-stem" d="M54.3 44.5 L54.3 59" pathLength="100"/>
+                    <g class="artama-mono-fill">
+                        <path d="M10 61 L31.5 15 L42.5 37 H33.5 L31.5 32 L19 61 H10 Z"/>
+                        <path d="M38.5 40.5 H70 V49 H58.8 V61 H49.8 V49 H34.5 L38.5 40.5 Z"/>
+                    </g>
+                </svg>
+            </div>
+            <div class="artama-word-wrap">
+                <div class="artama-word-line">
+                    <span class="artama-letter artama-ch-A">A</span><span class="artama-expand artama-slot-r"><span class="artama-letter artama-ch-r">r</span></span><span class="artama-letter is-accent artama-ch-T">T</span><span class="artama-expand artama-slot-ama"><span class="artama-letter is-accent artama-ch-a1">a</span><span class="artama-letter is-accent artama-ch-m">m</span><span class="artama-letter is-accent artama-ch-a2">a</span></span>
+                </div>
+                ${showTagline ? `<div class="artama-accent-bar"></div><div class="artama-tagline">ASET · MUTASI · ANGGARAN</div>` : ''}
+            </div>
+        </div>
+    `;
 }
 
 function updateThemeIcons(theme) {
