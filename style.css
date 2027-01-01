@@ -2641,10 +2641,91 @@ input:focus, select:focus { border-color: var(--primary-accent); box-shadow: 0 0
 @media (max-width: 600px) {
   .trx-form-grid { grid-template-columns: 1fr; }
   .trx-field.is-span2 { grid-column: span 1; }
-  .grid-4-lap { grid-template-columns: 1fr; }
-  .trx-item-row { flex-wrap: wrap; gap: 8px; }
+  .grid-4-lap { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .lap-stat-card { padding: 13px 12px; gap: 10px; flex-direction: column; align-items: flex-start; border-radius: 15px; }
+  .lap-stat-ico { width: 34px; height: 34px; border-radius: 10px; font-size: 0.9rem; }
+  .lap-stat-val { font-size: 1rem; }
+  .trx-item-row { flex-wrap: wrap; gap: 8px; padding: 13px 12px; }
   .trx-item-right { width: 100%; justify-content: space-between; padding-left: 55px; }
-  .trx-search-wrap { width: 100%; min-width: 0; }
+  .trx-toolbar-actions { width: 100%; }
+  .trx-search-wrap { flex: 1; min-width: 0; }
   .calc-portfolio-bar { width: 100%; box-sizing: border-box; }
   .calc-portfolio-bar select { width: 100%; min-width: 0; }
+}
+
+/* Extra Native-Feel Mobile Minimalist Polish */
+button, .nav-item, .menu-btn, .rem-row, .asset-preset-chip, .asset-group-head {
+  -webkit-tap-highlight-color: transparent;
+}
+@media (max-width: 768px) {
+  /* Single-row Month Picker + Semua / Export capsule */
+  .header-with-picker > div {
+    width: 100%;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 8px !important;
+  }
+  .header-with-picker .month-picker-capsule {
+    flex: 1 1 auto !important;
+    width: auto !important;
+    min-width: 0;
+    padding: 9px 14px;
+    font-size: 0.84rem;
+    white-space: nowrap;
+  }
+  .header-with-picker .month-all-btn,
+  .header-with-picker .btn-export-soft {
+    flex: 0 0 auto;
+    padding: 9px 13px;
+    font-size: 0.78rem;
+    white-space: nowrap;
+  }
+
+  /* Horizontal swipeable platform chips on Asetku (keeps mobile clean) */
+  .asset-preset-chips {
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .asset-preset-chips::-webkit-scrollbar { display: none; }
+  .asset-preset-chip { flex-shrink: 0; }
+
+  /* Compact spacing & prevent iOS auto-zoom on form focus */
+  .page input[type="text"],
+  .page input[type="number"],
+  .page input[type="date"],
+  .page input[type="month"],
+  .page select,
+  .qa-field input,
+  .qa-field select,
+  .swal2-custom-input {
+    font-size: 16px !important;
+  }
+  .qa-sheet {
+    max-height: 90dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .swal2-custom-popup {
+    width: calc(100vw - 24px) !important;
+    padding: 20px 16px !important;
+    border-radius: 20px !important;
+  }
+  .rem-card { padding: 11px 13px; border-radius: 15px; }
+  .rem-row { padding: 7px 6px; }
+  .asset-group-head { padding: 13px 14px !important; }
+  .asset-group-total { font-size: 0.94rem; }
+  .asset-act-btn { width: 34px; height: 34px; }
+  .bento-hero-flows { gap: 7px; }
+  .flow-chip { font-size: 0.72rem; padding: 5px 10px; }
+  .dash-greeting-row { margin-bottom: 14px; }
+  .dash-greeting-row > button { padding: 7px 11px !important; font-size: 0.76rem !important; }
+  .bento-stack { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .bento-stat { flex-direction: column; align-items: flex-start; padding: 13px 12px; gap: 8px; }
+  .bento-stat-ico { width: 34px; height: 34px; border-radius: 10px; font-size: 0.95rem; }
+  .bento-stat-meta small { font-size: 0.62rem; }
+  .bento-stat-val { font-size: 0.98rem; }
 }
