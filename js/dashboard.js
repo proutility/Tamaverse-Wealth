@@ -75,17 +75,18 @@ function update(){
   assets = curAssets; 
 
   let balance = 0; let totalAssetValue = 0;
-  let kategori = { 'Rekening Bank': 0, 'Saham': 0, 'Emas': 0, 'Aset Bergerak': 0, 'Aset Tetap': 0 };
-  const assetTypeMap = { 'rekening': 'Rekening Bank', 'saham': 'Saham', 'emas': 'Emas', 'bergerak': 'Aset Bergerak', 'nonbergerak': 'Aset Tetap' };
+  let kategori = { 'Rekening Bank': 0, 'Reksa Dana': 0, 'Saham': 0, 'Kripto': 0, 'Emas': 0, 'Aset Bergerak': 0, 'Aset Tetap': 0 };
+  const assetTypeMap = { 'rekening': 'Rekening Bank', 'reksadana': 'Reksa Dana', 'saham': 'Saham', 'kripto': 'Kripto', 'emas': 'Emas', 'bergerak': 'Aset Bergerak', 'nonbergerak': 'Aset Tetap' };
   const monthNames = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
   
   if(document.getElementById("budgetMonthLabel")) { let bDt = new Date(budgetYM + "-01"); document.getElementById("budgetMonthLabel").innerText = `${monthNames[bDt.getMonth()]} ${bDt.getFullYear()}`; }
   if(document.getElementById("assetMonthLabel")) { let aDt = new Date(assetYM + "-01"); document.getElementById("assetMonthLabel").innerText = `${monthNames[aDt.getMonth()]} ${aDt.getFullYear()}`; }
 
   curAssets.forEach(a => {
+    const mappedCat = assetTypeMap[a.type] || 'Rekening Bank';
     if(a.type === 'rekening') balance += a.value;
     else totalAssetValue += a.value;
-    kategori[assetTypeMap[a.type]] += a.value;
+    kategori[mappedCat] = (kategori[mappedCat] || 0) + a.value;
   });
 
   let totalDebt = 0; debts.forEach(d => totalDebt += d.remaining);
@@ -269,69 +270,92 @@ function update(){
         </div>
       `;
     } else {
+      const groupOrder = ['Rekening Bank', 'Reksa Dana', 'Saham', 'Kripto', 'Emas', 'Aset Bergerak', 'Aset Tetap'];
+      const groupMeta = {
+        'Rekening Bank': { title: 'Kas & Rekening Bank', sub: 'Tabungan · E-Wallet · Tunai · RDN', icon: 'fa-wallet', bg: 'rgba(37,99,235,0.12)', color: '#2563eb' },
+        'Reksa Dana':    { title: 'Reksa Dana', sub: 'Bibit · Pasar Uang · Obligasi · SBN', icon: 'fa-seedling', bg: 'rgba(0,171,107,0.12)', color: '#00ab6b' },
+        'Saham':         { title: 'Saham', sub: 'Stockbit · Ajaib · Portofolio IDX/US', icon: 'fa-arrow-trend-up', bg: 'rgba(15,41,66,0.12)', color: '#0f2942' },
+        'Kripto':        { title: 'Kripto & Aset Digital', sub: 'Bitcoin · ETH · SOL · Exchange', icon: 'fa-bitcoin-sign', bg: 'rgba(247,147,26,0.14)', color: '#ea580c' },
+        'Emas':          { title: 'Emas & Logam Mulia', sub: 'Antam · Pegadaian · UBS · Digital', icon: 'fa-coins', bg: 'rgba(217,119,6,0.14)', color: '#d97706' },
+        'Aset Bergerak': { title: 'Aset Bergerak', sub: 'Kendaraan · Elektronik', icon: 'fa-car', bg: 'rgba(71,85,105,0.12)', color: '#475569' },
+        'Aset Tetap':    { title: 'Aset Tetap', sub: 'Rumah · Tanah · Properti', icon: 'fa-house', bg: 'rgba(15,118,110,0.12)', color: '#0f766e' }
+      };
       let groupedAssets = {};
-      dispAssets.forEach((a, i) => { let catName = assetTypeMap[a.type]; if(!groupedAssets[catName]) groupedAssets[catName] = []; groupedAssets[catName].push({...a, originalIndex: i}); });
+      dispAssets.forEach((a, i) => {
+        let catName = assetTypeMap[a.type] || 'Rekening Bank';
+        if(!groupedAssets[catName]) groupedAssets[catName] = [];
+        groupedAssets[catName].push({...a, originalIndex: i});
+      });
       const assetGroupsHTML = [];
 
-      for (let cat in groupedAssets) {
-        let catTotal = groupedAssets[cat].reduce((sum, item) => sum + item.value, 0);
-        let catIcon = cat === 'Saham' ? 'fa-chart-line' : cat === 'Emas' ? 'fa-coins' : cat === 'Rekening Bank' ? 'fa-wallet' : 'fa-box';
-        
+      const orderedCats = groupOrder.filter(c => groupedAssets[c]).concat(Object.keys(groupedAssets).filter(c => !groupOrder.includes(c)));
+      for (let cat of orderedCats) {
+        let items = groupedAssets[cat];
+        let catTotal = items.reduce((sum, item) => sum + item.value, 0);
+        let meta = groupMeta[cat] || { title: cat, sub: '', icon: 'fa-box', bg: 'var(--surface-alt)', color: 'var(--primary)' };
         let totalDisplay = isBalanceHidden ? "Rp ***.***" : formatRp(catTotal);
         
-        // Header Accordion bergaya Card Modern
         let groupHTML = `
-          <div style="background: white; border: 1px solid #e2e8f0; border-radius: 16px; margin-bottom: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.02); overflow: hidden;">
-            <div class="accordion-header" onclick="toggleAccordion(this)" style="padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; background: #f8fafc; border-bottom: 1px solid #e2e8f0; margin: 0;">
-              <div style="display: flex; align-items: center; gap: 12px;">
-                 <div style="width: 38px; height: 38px; background: #e0f2fe; color: #0284c7; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; box-shadow: inset 0 2px 4px rgba(255,255,255,0.5);">
-                    <i class="fas ${catIcon}"></i>
+          <div class="asset-group-card">
+            <div class="accordion-header asset-group-head" onclick="toggleAccordion(this)">
+              <div class="asset-group-left">
+                 <div class="asset-group-ico" style="background:${meta.bg}; color:${meta.color};">
+                    <i class="fas ${meta.icon}"></i>
                  </div>
-                 <span style="font-size: 0.95rem; font-weight: 800; color: #1e293b; letter-spacing: 0.5px;">${cat.toUpperCase()}</span>
+                 <div class="asset-group-titles">
+                    <strong>${meta.title} <span class="asset-group-count">${items.length}</span></strong>
+                    <small>${meta.sub}</small>
+                 </div>
               </div>
-              <div style="display: flex; align-items: center; gap: 12px;">
-                 <span style="font-weight: 800; color: #0f172a; font-size: 1.1rem;">${totalDisplay}</span>
-                 <i class="fas fa-chevron-down" style="color:#94a3b8; transition: 0.3s; font-size: 0.9rem;"></i>
+              <div class="asset-group-right">
+                 <span class="asset-group-total">${totalDisplay}</span>
+                 <i class="fas fa-chevron-up asset-group-chev"></i>
               </div>
             </div>
-            <div class="accordion-content" style="padding: 10px;">
-              <div style="display: flex; flex-direction: column; gap: 4px;">
+            <div class="accordion-content active asset-group-body">
+              <div class="asset-item-list">
         `;
 
-        groupedAssets[cat].forEach(a => {
+        items.forEach(a => {
           let stockInfo = "";
           let valDisplay = isBalanceHidden ? "Rp ***.***" : formatRp(a.value);
+          const subTags = detectAssetSubTags(a);
+          const subTagsHtml = subTags.length > 0
+            ? `<div class="asset-sub-tags">${subTags.map(t => `<span class="asset-tag-chip">${escapeHtml(t)}</span>`).join('')}</div>`
+            : '';
           
-          // Desain Badge untuk Saham
           if (a.type === 'saham' && a.lot && a.avg) {
              let modal = a.lot * 100 * a.avg; let profitLoss = a.value - modal;
-             let pct = ((profitLoss / modal) * 100).toFixed(2); let colorClass = profitLoss >= 0 ? '#16a34a' : '#dc2626'; let sign = profitLoss >= 0 ? '+' : '';
-             let bgClass = profitLoss >= 0 ? '#dcfce7' : '#fee2e2';
-             
+             let pct = modal > 0 ? ((profitLoss / modal) * 100).toFixed(2) : '0.00';
+             let isUp = profitLoss >= 0;
+             let sign = isUp ? '+' : '';
              let avgDisplay = isBalanceHidden ? "Rp ***.***" : formatRp(a.avg);
              let plDisplay = isBalanceHidden ? "Rp ***.***" : formatRp(profitLoss);
              
              stockInfo = `
-               <div style="margin-top: 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                  <span style="font-size: 0.75rem; color: #64748b; background: #f1f5f9; border: 1px solid #e2e8f0; padding: 4px 8px; border-radius: 6px; cursor: pointer;" ondblclick="inlineEditStock(${a.originalIndex}, 'lot')" title="Klik 2x Edit Lot"><i class="fas fa-layer-group text-primary"></i> ${a.lot} Lot</span>
-                  <span style="font-size: 0.75rem; color: #64748b; background: #f1f5f9; border: 1px solid #e2e8f0; padding: 4px 8px; border-radius: 6px; cursor: pointer;" ondblclick="inlineEditStock(${a.originalIndex}, 'avg')" title="Klik 2x Edit Avg"><i class="fas fa-bullseye text-primary"></i> Avg: ${avgDisplay}</span>
-                  <span style="font-size: 0.75rem; font-weight: 700; color: ${colorClass}; background: ${bgClass}; padding: 4px 8px; border-radius: 6px;">${sign}${plDisplay} (${sign}${pct}%)</span>
+               <div class="asset-stock-pills">
+                  <span class="asp-chip" ondblclick="inlineEditStock(${a.originalIndex}, 'lot')" title="Klik 2x Edit Lot">${a.lot} Lot</span>
+                  <span class="asp-chip" ondblclick="inlineEditStock(${a.originalIndex}, 'avg')" title="Klik 2x Edit Avg">Avg ${avgDisplay}</span>
+                  <span class="asp-chip ${isUp ? 'is-up' : 'is-down'}">${sign}${plDisplay} (${sign}${pct}%)</span>
                </div>
              `;
           }
 
-          // Desain Item Aset Individual (Bukan Tabel)
           groupHTML += `
-              <div style="display: flex; justify-content: space-between; align-items: center; padding: 15px; border-radius: 12px; transition: all 0.2s ease; border: 1px solid transparent; background: transparent;" onmouseover="this.style.background='#f8fafc'; this.style.borderColor='#e2e8f0';" onmouseout="this.style.background='transparent'; this.style.borderColor='transparent';">
-                  <div style="flex: 1;">
-                      <strong style="color: #1e293b; font-size: 1.05rem; display: block; margin-bottom: 2px;">${escapeHtml(a.name)}</strong>
-                      ${stockInfo}
+              <div class="asset-row">
+                  <div class="asset-row-left">
+                      ${getAssetBrandBadgeHtml(a.name, a.type, a.provider)}
+                      <div class="asset-row-info">
+                          <strong class="asset-row-name">${escapeHtml(a.name)}</strong>
+                          ${subTagsHtml}
+                          ${stockInfo}
+                      </div>
                   </div>
-                  <div style="display: flex; align-items: center; gap: 15px;">
-                      <span style="font-weight: 700; color: #475569; font-size: 1.05rem;">${valDisplay}</span>
-                      <div style="display: flex; gap: 8px;">
-                          <button style="background: #fef9c3; color: #ca8a04; border: none; border-radius: 8px; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.2s;" onmouseover="this.style.background='#fde047'; this.style.transform='scale(1.05)';" onmouseout="this.style.background='#fef9c3'; this.style.transform='scale(1)';" onclick="updateStockValue(${a.originalIndex})" title="Edit Harga/Nominal"><i class="fas fa-edit"></i></button>
-                          <button style="background: #fee2e2; color: #dc2626; border: none; border-radius: 8px; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.2s;" onmouseover="this.style.background='#fca5a5'; this.style.transform='scale(1.05)';" onmouseout="this.style.background='#fee2e2'; this.style.transform='scale(1)';" onclick="deleteAsset(${a.originalIndex})" title="Hapus Aset"><i class="fas fa-trash"></i></button>
+                  <div class="asset-row-right">
+                      <span class="asset-row-val">${valDisplay}</span>
+                      <div class="asset-row-actions">
+                          <button class="asset-act-btn is-edit" onclick="updateStockValue(${a.originalIndex})" title="Edit Harga/Nominal"><i class="fas fa-pen"></i></button>
+                          <button class="asset-act-btn is-del" onclick="deleteAsset(${a.originalIndex})" title="Hapus Aset"><i class="fas fa-trash-can"></i></button>
                       </div>
                   </div>
               </div>
@@ -490,15 +514,15 @@ function update(){
 
   if(document.getElementById("donutChart")){
     if(donutChart) donutChart.destroy();
-    let chartData = [kategori['Rekening Bank'], kategori['Saham'], kategori['Emas'], kategori['Aset Bergerak'], kategori['Aset Tetap']];
-    let chartLabels = ['Rekening Bank', 'Saham', 'Emas', 'Aset Bergerak', 'Aset Tetap'];
+    let chartLabels = ['Rekening Bank', 'Reksa Dana', 'Saham', 'Kripto', 'Emas', 'Aset Bergerak', 'Aset Tetap'];
+    let chartData = chartLabels.map(lbl => kategori[lbl] || 0);
     let filteredData = []; let filteredLabels = [];
     for(let i=0; i<chartData.length; i++){ if(chartData[i] > 0) { filteredData.push(chartData[i]); filteredLabels.push(chartLabels[i]); } }
     if(filteredData.length === 0) { filteredData = [1]; filteredLabels = ["Belum ada aset"]; }
 
     const isEmptyAssets = filteredLabels.length === 1 && filteredLabels[0] === "Belum ada aset";
     const isDarkTheme = document.documentElement.getAttribute('data-theme') === 'dark';
-    const donutPalette = ['#2563eb', '#0f2942', '#10b981', '#f59e0b', '#7c3aed'];
+    const donutPalette = ['#2563eb', '#00ab6b', '#0f2942', '#f7931a', '#d97706', '#64748b', '#7c3aed'];
     const totalGrossAssets = isEmptyAssets ? 0 : filteredData.reduce((a, b) => a + b, 0);
 
     const centerEl = document.getElementById("donutTotalCenter");

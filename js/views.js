@@ -430,24 +430,38 @@ return `
       <input type="month" id="assetMonthFilter" onchange="update()" oninput="update()">
     </div>
   </div>
-  <div class="card">
-    <div class="form-group">
-      <select id="assetType" style="flex: 0.5; min-width: 200px;" onchange="handleAssetTypeChange()">
-        <option value="rekening">Rekening Bank / RDN 💳</option>
-        <option value="saham">Saham (Ticker) 📈</option>
-        <option value="emas">Emas 🏅</option>
-        <option value="bergerak">Aset Bergerak 🚗</option>
-        <option value="nonbergerak">Aset Tetap 🏠</option>
+  <div class="card asset-form-card">
+    <div class="form-group asset-form-grid">
+      <select id="assetType" onchange="handleAssetTypeChange()">
+        <optgroup label="Kas &amp; Tabungan">
+          <option value="rekening">Bank, E-Wallet, Tunai &amp; RDN</option>
+        </optgroup>
+        <optgroup label="Investasi">
+          <option value="reksadana">Reksa Dana (Pasar Uang / Obligasi / SBN)</option>
+          <option value="saham">Saham (Ticker, Lot &amp; Avg)</option>
+          <option value="kripto">Kripto (Bitcoin / ETH / dll)</option>
+          <option value="emas">Emas &amp; Logam Mulia</option>
+        </optgroup>
+        <optgroup label="Aset Fisik">
+          <option value="bergerak">Aset Bergerak (Kendaraan / Gadget)</option>
+          <option value="nonbergerak">Aset Tetap (Properti / Tanah)</option>
+        </optgroup>
       </select>
-      <input id="assetName" placeholder="Nama (Misal: Saham INET, Seabank)">
+      <input id="assetName" placeholder="Nama aset (Misal: BCA, Bibit Pasar Uang, BTC)">
+      <input type="hidden" id="assetProvider">
+      <input type="hidden" id="assetProduct">
       <input type="number" id="assetLot" placeholder="Jml Lot" style="display:none; flex: 0.5;">
       <input type="number" id="assetAvg" placeholder="Avg Beli (Rp)" step="any" style="display:none; flex: 0.5;">
-      <input type="number" id="assetValue" placeholder="Nilai Awal / Saldo (Rp)" step="any">
-      <button class="action" onclick="addAsset()" style="flex: 1; min-width: 150px; border-radius: 10px; font-weight: 700; background: #3b82f6; color: white; border: none; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3); cursor: pointer;"><i class="fas fa-plus-circle"></i> Tambah Aset</button>
+      <input type="number" id="assetValue" placeholder="Nilai / Saldo (Rp)" step="any">
+      <button class="action asset-add-btn" onclick="addAsset()"><i class="fas fa-plus"></i> Tambah Aset</button>
+    </div>
+    <div class="asset-preset-wrap">
+      <span class="asset-preset-label">Pilih cepat platform / produk:</span>
+      <div id="assetProviderChips" class="asset-preset-chips"></div>
     </div>
   </div>
-  <div style="margin-bottom: 15px; padding: 0 10px;">
-    <h3 style="margin: 0; color: #475569; font-size: 1.1rem;">Daftar Aset & Portofolio</h3>
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 12px; padding: 0 4px;">
+    <h3 style="margin: 0; color: var(--text); font-size: 1.02rem; font-weight: 800;">Daftar Aset &amp; Portofolio</h3>
   </div>
   <div id="assetListContainer"></div>
 </div>
@@ -773,6 +787,9 @@ function showPage(p){
   
   if (p === 'wedding') renderWedding();
   if (p === 'laporan') renderLaporan();
+  if (p === 'aset' && typeof renderAssetProviderChips === 'function') {
+      renderAssetProviderChips(document.getElementById('assetType')?.value || 'rekening');
+  }
   if (p === 'profil') {
       updateBiometricProfileButton();
       if (typeof refreshUserAvatars === 'function') refreshUserAvatars();

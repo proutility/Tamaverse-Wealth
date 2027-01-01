@@ -46,17 +46,52 @@ function handleBudgetCategoryChange() {
   document.getElementById("customBudgetCategory").style.display = (val === 'Lainnya') ? 'block' : 'none';
 }
 
+function renderAssetProviderChips(type) {
+  const wrap = document.getElementById("assetProviderChips");
+  if (!wrap || typeof ASSET_PROVIDER_PRESETS === 'undefined') return;
+  const presets = ASSET_PROVIDER_PRESETS[type] || [];
+  wrap.innerHTML = presets.map((p, idx) => `
+    <button type="button" class="asset-preset-chip" onclick="selectAssetPreset('${type}', ${idx})">
+      ${getAssetBrandBadgeHtml(p.label, type, p.provider, 'is-xs')}
+      <span>${escapeHtml(p.label)}</span>
+    </button>
+  `).join('');
+}
+
+function selectAssetPreset(type, idx) {
+  const presets = ASSET_PROVIDER_PRESETS[type] || [];
+  const p = presets[idx];
+  if (!p) return;
+  const nameEl = document.getElementById("assetName");
+  const provEl = document.getElementById("assetProvider");
+  const prodEl = document.getElementById("assetProduct");
+  if (provEl) provEl.value = p.provider || '';
+  if (prodEl) prodEl.value = p.product || '';
+  if (nameEl) {
+    nameEl.value = p.label.replace(/\s*·\s*/g, ' ');
+    nameEl.focus();
+  }
+  document.querySelectorAll('#assetProviderChips .asset-preset-chip').forEach((btn, i) => {
+    btn.classList.toggle('active', i === idx);
+  });
+}
+
 function handleAssetTypeChange() {
   let type = document.getElementById("assetType").value;
   let lotInput = document.getElementById("assetLot");
   let avgInput = document.getElementById("assetAvg");
   let valInput = document.getElementById("assetValue");
+  let provEl = document.getElementById("assetProvider");
+  let prodEl = document.getElementById("assetProduct");
+  if (provEl) provEl.value = '';
+  if (prodEl) prodEl.value = '';
   
   if (type === 'saham') {
     lotInput.style.display = "block"; avgInput.style.display = "block"; valInput.placeholder = "Harga Saat Ini / Lembar (Rp)";
   } else {
-    lotInput.style.display = "none"; avgInput.style.display = "none"; valInput.placeholder = "Nilai Awal / Saldo (Rp)";
+    lotInput.style.display = "none"; avgInput.style.display = "none"; valInput.placeholder = "Nilai / Saldo (Rp)";
   }
+  renderAssetProviderChips(type);
 }
 
 function updateDropdowns() {
@@ -142,11 +177,12 @@ function openSourceModal(mode, index) {
     let isChecked = isAllLiquid ? (a.type === 'rekening') : selected.includes(a.name); 
     if(!isChecked) allChecked = false;
     cbHTML.push(`
-      <label style="display:flex; align-items:center; gap:15px; padding:12px 16px; background:#ffffff; border-radius:10px; border:1px solid #cbd5e1; cursor:pointer; transition: all 0.2s ease;">
-        <input type="checkbox" class="source-cb" value="${escapeHtml(a.name)}" ${isChecked ? 'checked' : ''} style="width:20px; height:20px; margin:0; flex:none; cursor:pointer;" onchange="checkIndividualSource()">
-        <div style="display:flex; justify-content:space-between; flex:1; align-items: center;">
-          <strong style="font-size:1rem; color: #1e293b;">${escapeHtml(a.name)}</strong>
-          <span style="color:#64748b; font-size:0.95rem; font-weight: 500;">${formatRp(a.value)}</span>
+      <label style="display:flex; align-items:center; gap:12px; padding:11px 14px; background:var(--card); border-radius:12px; border:1px solid var(--border); cursor:pointer; transition: all 0.2s ease;">
+        <input type="checkbox" class="source-cb" value="${escapeHtml(a.name)}" ${isChecked ? 'checked' : ''} style="width:18px; height:18px; margin:0; flex:none; cursor:pointer;" onchange="checkIndividualSource()">
+        ${getAssetBrandBadgeHtml(a.name, a.type, a.provider, 'is-sm')}
+        <div style="display:flex; justify-content:space-between; flex:1; align-items: center; gap: 8px; min-width: 0;">
+          <strong style="font-size:0.94rem; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(a.name)}</strong>
+          <span style="color:var(--muted); font-size:0.86rem; font-weight: 600; white-space: nowrap;">${formatRp(a.value)}</span>
         </div>
       </label>
     `);
@@ -358,12 +394,16 @@ function copyPreviousMonthBudgets() {
 }
 
 function addAsset(){
-  let name = document.getElementById("assetName").value;
+  let name = document.getElementById("assetName").value.trim();
   let value = parseFloat(document.getElementById("assetValue").value);
   let type = document.getElementById("assetType").value;
+  let provider = (document.getElementById("assetProvider")?.value || '').trim();
+  let product = (document.getElementById("assetProduct")?.value || '').trim();
   
   if(!name || isNaN(value)) return alert("Isi nama dan nominal!");
   let newData = {name, value, type};
+  if (provider) newData.provider = provider;
+  if (product) newData.product = product;
   
   if (type === 'saham') {
     let lot = parseInt(document.getElementById("assetLot").value);
@@ -379,8 +419,11 @@ function addAsset(){
   assetsData[assetYM].push(newData);
   document.getElementById("assetName").value = "";
   document.getElementById("assetValue").value = "";
+  if(document.getElementById("assetProvider")) document.getElementById("assetProvider").value = "";
+  if(document.getElementById("assetProduct")) document.getElementById("assetProduct").value = "";
   if(document.getElementById("assetLot")) document.getElementById("assetLot").value = "";
   if(document.getElementById("assetAvg")) document.getElementById("assetAvg").value = "";
+  document.querySelectorAll('#assetProviderChips .asset-preset-chip').forEach(b => b.classList.remove('active'));
   save(); update();
 }
 

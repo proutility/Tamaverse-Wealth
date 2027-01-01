@@ -290,6 +290,172 @@ function getGreetingIcon() {
 }
 
 
+// ================= BRAND BADGE & PROVIDER ASET KEUANGAN =================
+const ASSET_PROVIDER_PRESETS = {
+    rekening: [
+        { label: 'BCA', provider: 'BCA', product: 'Tabungan' },
+        { label: 'BRI', provider: 'BRI', product: 'Tabungan' },
+        { label: 'Mandiri', provider: 'Mandiri', product: 'Tabungan' },
+        { label: 'BNI', provider: 'BNI', product: 'Tabungan' },
+        { label: 'BSI', provider: 'BSI', product: 'Tabungan Syariah' },
+        { label: 'SeaBank', provider: 'SeaBank', product: 'Bank Digital' },
+        { label: 'Jago', provider: 'Jago', product: 'Bank Digital' },
+        { label: 'Blu', provider: 'Blu', product: 'Bank Digital' },
+        { label: 'GoPay', provider: 'GoPay', product: 'E-Wallet' },
+        { label: 'DANA', provider: 'DANA', product: 'E-Wallet' },
+        { label: 'OVO', provider: 'OVO', product: 'E-Wallet' },
+        { label: 'ShopeePay', provider: 'ShopeePay', product: 'E-Wallet' },
+        { label: 'Tunai', provider: 'Tunai', product: 'Cash' }
+    ],
+    reksadana: [
+        { label: 'Bibit · Pasar Uang', provider: 'Bibit', product: 'Pasar Uang' },
+        { label: 'Bibit · Obligasi', provider: 'Bibit', product: 'Obligasi' },
+        { label: 'Bibit · Saham', provider: 'Bibit', product: 'Saham' },
+        { label: 'SBN / ORI / SR', provider: 'Bibit', product: 'SBN' },
+        { label: 'Bareksa', provider: 'Bareksa', product: 'Reksa Dana' },
+        { label: 'Ajaib · RD', provider: 'Ajaib', product: 'Reksa Dana' },
+        { label: 'Makmur', provider: 'Makmur', product: 'Reksa Dana' }
+    ],
+    saham: [
+        { label: 'Stockbit', provider: 'Stockbit', product: 'Saham IDX' },
+        { label: 'Ajaib', provider: 'Ajaib', product: 'Saham IDX' },
+        { label: 'IPOT', provider: 'IPOT', product: 'Saham IDX' },
+        { label: 'Mirae', provider: 'Mirae Asset', product: 'Saham IDX' },
+        { label: 'BCA Sekuritas', provider: 'BCA Sekuritas', product: 'Saham IDX' },
+        { label: 'Pluang · US Stock', provider: 'Pluang', product: 'Saham US' }
+    ],
+    kripto: [
+        { label: 'Bitcoin (BTC)', provider: 'Bitcoin', product: 'Kripto' },
+        { label: 'Ethereum (ETH)', provider: 'Ethereum', product: 'Kripto' },
+        { label: 'Solana (SOL)', provider: 'Solana', product: 'Kripto' },
+        { label: 'Indodax', provider: 'Indodax', product: 'Exchange' },
+        { label: 'Tokocrypto', provider: 'Tokocrypto', product: 'Exchange' },
+        { label: 'Pintu', provider: 'Pintu', product: 'Exchange' },
+        { label: 'Ajaib Kripto', provider: 'Ajaib', product: 'Kripto' },
+        { label: 'Pluang Kripto', provider: 'Pluang', product: 'Kripto' },
+        { label: 'Reku', provider: 'Reku', product: 'Exchange' }
+    ],
+    emas: [
+        { label: 'Antam', provider: 'Antam', product: 'Emas Batangan' },
+        { label: 'Pegadaian', provider: 'Pegadaian', product: 'Tabungan Emas' },
+        { label: 'UBS', provider: 'UBS', product: 'Emas Batangan' },
+        { label: 'Treasury', provider: 'Treasury', product: 'Emas Digital' },
+        { label: 'Pluang Emas', provider: 'Pluang', product: 'Emas Digital' },
+        { label: 'Lakuemas', provider: 'Lakuemas', product: 'Emas Digital' }
+    ],
+    bergerak: [
+        { label: 'Motor', provider: 'Motor', product: 'Kendaraan' },
+        { label: 'Mobil', provider: 'Mobil', product: 'Kendaraan' },
+        { label: 'Gadget', provider: 'Gadget', product: 'Elektronik' }
+    ],
+    nonbergerak: [
+        { label: 'Rumah', provider: 'Rumah', product: 'Properti' },
+        { label: 'Tanah', provider: 'Tanah', product: 'Properti' },
+        { label: 'Apartemen', provider: 'Apartemen', product: 'Properti' }
+    ]
+};
+
+const ASSET_BRAND_MATCHERS = [
+    // Kripto (cek sebelum Ajaib/Pluang agar "Ajaib Bitcoin" tampil logo BTC!)
+    { re: /bitcoin|\bbtc\b/, bg: '#f7931a', color: '#ffffff', icon: 'fa-bitcoin-sign', label: 'Bitcoin' },
+    { re: /ethereum|\beth\b/, bg: '#627eea', color: '#ffffff', text: 'ETH', label: 'Ethereum' },
+    { re: /solana|\bsol\b/, bg: 'linear-gradient(135deg,#9945ff,#14f195)', color: '#ffffff', text: 'SOL', label: 'Solana' },
+    { re: /\busdt\b|\busdc\b|tether/, bg: '#26a17b', color: '#ffffff', icon: 'fa-dollar-sign', label: 'Stablecoin' },
+    { re: /indodax/, bg: '#0095d9', color: '#ffffff', text: 'IDX', label: 'Indodax' },
+    { re: /tokocrypto|\btko\b/, bg: '#16a34a', color: '#ffffff', text: 'TKO', label: 'Tokocrypto' },
+    { re: /pintu/, bg: '#1e40af', color: '#ffffff', text: 'PNT', label: 'Pintu' },
+    { re: /reku/, bg: '#2563eb', color: '#ffffff', text: 'RKU', label: 'Reku' },
+    { re: /binance/, bg: '#f0b90b', color: '#111827', text: 'BNB', label: 'Binance' },
+
+    // Investasi & Sekuritas
+    { re: /bibit/, bg: '#00ab6b', color: '#ffffff', icon: 'fa-seedling', label: 'Bibit' },
+    { re: /stockbit/, bg: '#00aa5b', color: '#ffffff', text: 'SB', label: 'Stockbit' },
+    { re: /ajaib/, bg: '#2962ff', color: '#ffffff', text: 'AJB', label: 'Ajaib' },
+    { re: /bareksa/, bg: '#1e3a8a', color: '#ffffff', text: 'BRK', label: 'Bareksa' },
+    { re: /makmur/, bg: '#0f766e', color: '#ffffff', text: 'MKR', label: 'Makmur' },
+    { re: /ipot|indo\s*premier/, bg: '#0284c7', color: '#ffffff', text: 'IPOT', label: 'IPOT' },
+    { re: /mirae/, bg: '#1d4ed8', color: '#ffffff', text: 'MR', label: 'Mirae' },
+    { re: /pluang/, bg: '#0d9488', color: '#ffffff', text: 'PLG', label: 'Pluang' },
+    { re: /\bsbn\b|\bori\b|\bsukuk\b|\bsbr\b|\bst\d/, bg: '#0f2942', color: '#fbbf24', icon: 'fa-landmark', label: 'SBN' },
+
+    // Emas
+    { re: /antam/, bg: 'linear-gradient(135deg,#b45309,#f59e0b)', color: '#ffffff', text: 'Au', label: 'Antam' },
+    { re: /pegadaian/, bg: '#006b3f', color: '#ffffff', text: 'PGD', label: 'Pegadaian' },
+    { re: /\bubs\b/, bg: 'linear-gradient(135deg,#a16207,#eab308)', color: '#ffffff', text: 'UBS', label: 'UBS' },
+    { re: /treasury/, bg: '#d97706', color: '#ffffff', text: 'TRS', label: 'Treasury' },
+    { re: /lakuemas/, bg: '#b45309', color: '#ffffff', text: 'LKE', label: 'Lakuemas' },
+
+    // E-Wallet
+    { re: /gopay|go-pay/, bg: '#00aed6', color: '#ffffff', text: 'GP', label: 'GoPay' },
+    { re: /\bovo\b/, bg: '#4c3494', color: '#ffffff', text: 'OVO', label: 'OVO' },
+    { re: /\bdana\b/, bg: '#118eea', color: '#ffffff', text: 'DANA', label: 'DANA' },
+    { re: /shopeepay|spay/, bg: '#ee4d2d', color: '#ffffff', text: 'SPay', label: 'ShopeePay' },
+    { re: /linkaja/, bg: '#e1251b', color: '#ffffff', text: 'LA', label: 'LinkAja' },
+
+    // Bank & Digital Bank
+    { re: /\bbca\b/, bg: '#0066ae', color: '#ffffff', text: 'BCA', label: 'BCA' },
+    { re: /\bbri\b/, bg: '#00529c', color: '#ffffff', text: 'BRI', label: 'BRI' },
+    { re: /mandiri|livin/, bg: '#003d79', color: '#fcd34d', text: 'MDR', label: 'Mandiri' },
+    { re: /\bbni\b/, bg: '#f15a22', color: '#ffffff', text: 'BNI', label: 'BNI' },
+    { re: /\bbsi\b/, bg: '#00a39d', color: '#ffffff', text: 'BSI', label: 'BSI' },
+    { re: /seabank|sea\s*bank/, bg: '#ee4d2d', color: '#ffffff', text: 'SEA', label: 'SeaBank' },
+    { re: /jago/, bg: '#f59e0b', color: '#111827', text: 'JGO', label: 'Jago' },
+    { re: /jenius/, bg: '#00a8e8', color: '#ffffff', text: 'JEN', label: 'Jenius' },
+    { re: /\bblu\b/, bg: '#0070e0', color: '#ffffff', text: 'blu', label: 'Blu' },
+    { re: /superbank/, bg: '#111827', color: '#a3e635', text: 'SPB', label: 'Superbank' },
+    { re: /cimb/, bg: '#b40000', color: '#ffffff', text: 'CMB', label: 'CIMB' },
+    { re: /btn/, bg: '#005baa', color: '#ffffff', text: 'BTN', label: 'BTN' },
+    { re: /danamon/, bg: '#f37021', color: '#ffffff', text: 'DNM', label: 'Danamon' },
+    { re: /permata/, bg: '#007a33', color: '#ffffff', text: 'PMT', label: 'Permata' },
+    { re: /tunai|cash|dompet/, bg: '#059669', color: '#ffffff', icon: 'fa-money-bill-wave', label: 'Tunai' },
+
+    // Aset Fisik
+    { re: /motor|vespa|nmax|pcx|vario|beat/, bg: '#334155', color: '#ffffff', icon: 'fa-motorcycle', label: 'Kendaraan' },
+    { re: /mobil|avanza|innova|brio|hrv|xpander|civic/, bg: '#1e293b', color: '#ffffff', icon: 'fa-car', label: 'Kendaraan' },
+    { re: /iphone|laptop|macbook|ipad|hp|gadget/, bg: '#475569', color: '#ffffff', icon: 'fa-laptop', label: 'Gadget' },
+    { re: /rumah|kost|apartemen|properti/, bg: '#0f2942', color: '#ffffff', icon: 'fa-house', label: 'Properti' },
+    { re: /tanah|kavling|sawah/, bg: '#15803d', color: '#ffffff', icon: 'fa-map-location-dot', label: 'Properti' }
+];
+
+function detectAssetBrand(name, type, provider) {
+    const combined = `${provider || ''} ${name || ''}`.toLowerCase();
+    for (const m of ASSET_BRAND_MATCHERS) {
+        if (m.re.test(combined)) return m;
+    }
+    const fallbacks = {
+        rekening: { bg: '#2563eb', color: '#ffffff', icon: 'fa-building-columns', label: 'Bank' },
+        reksadana: { bg: '#00ab6b', color: '#ffffff', icon: 'fa-seedling', label: 'Reksa Dana' },
+        saham: { bg: '#0f2942', color: '#ffffff', icon: 'fa-arrow-trend-up', label: 'Saham' },
+        kripto: { bg: '#f7931a', color: '#ffffff', icon: 'fa-bitcoin-sign', label: 'Kripto' },
+        emas: { bg: 'linear-gradient(135deg,#b45309,#f59e0b)', color: '#ffffff', icon: 'fa-coins', label: 'Emas' },
+        bergerak: { bg: '#334155', color: '#ffffff', icon: 'fa-car', label: 'Aset Bergerak' },
+        nonbergerak: { bg: '#0f2942', color: '#ffffff', icon: 'fa-house', label: 'Aset Tetap' }
+    };
+    return fallbacks[type] || { bg: '#64748b', color: '#ffffff', icon: 'fa-wallet', label: 'Aset' };
+}
+
+function getAssetBrandBadgeHtml(name, type, provider, sizeClass = '') {
+    const b = detectAssetBrand(name, type, provider);
+    const inner = b.icon
+        ? `<i class="fas ${b.icon}"></i>`
+        : `<span class="ab-txt ${b.text && b.text.length >= 4 ? 'is-tiny' : ''}">${escapeHtml(b.text || 'AT')}</span>`;
+    return `<span class="asset-brand-badge ${sizeClass}" style="background:${b.bg}; color:${b.color};">${inner}</span>`;
+}
+
+function detectAssetSubTags(asset) {
+    const tags = [];
+    const nameLower = String(asset.name || '').toLowerCase();
+    if (asset.provider) tags.push(asset.provider);
+    if (asset.product) tags.push(asset.product);
+    else {
+        if (/rdn|\(saham\)|sekuritas/.test(nameLower)) tags.push('RDN · Saham');
+        else if (/pasar\s*uang|pu\b/.test(nameLower)) tags.push('Pasar Uang');
+        else if (/obligasi|fixed\s*income|fr\d/.test(nameLower)) tags.push('Obligasi');
+        else if (/\bsbn\b|\bori\b|\bsr\d|\bsbr\d/.test(nameLower)) tags.push('SBN');
+    }
+    return tags;
+}
+
 function getCatIcon(catName) {
     let c = catName ? catName.toLowerCase() : "";
     if (c.includes('pokok') || c.includes('makan') || c.includes('belanja')) return '<i class="fas fa-shopping-basket" style="color: #3b82f6;"></i>';
