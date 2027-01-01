@@ -128,7 +128,7 @@ return `
     <button class="qa-btn qa-in" onclick="openQuickAdd('income')"><i class="fas fa-plus-circle"></i> Pemasukan</button>
     <button class="qa-btn qa-out" onclick="openQuickAdd('expense')"><i class="fas fa-minus-circle"></i> Pengeluaran</button>
     <button class="qa-btn qa-trf" onclick="openQuickAdd('transfer')"><i class="fas fa-right-left"></i> Transfer</button>
-    <button class="qa-btn qa-stk" onclick="showPage('kalkulator')"><i class="fas fa-chart-line"></i> Kalkulator Saham</button>
+    <button class="qa-btn qa-stk" onclick="openQuickAdd('beli_aset')"><i class="fas fa-seedling"></i> Beli Aset</button>
   </div>
 
   <div class="mobile-menu-grid">
@@ -136,7 +136,7 @@ return `
      <div class="menu-btn" onclick="showPage('budgeting')"><div class="icon-box" style="background:#dcfce7; color:#16a34a;"><i class="fas fa-chart-pie"></i></div><span>Budget</span></div>
      <div class="menu-btn" onclick="showPage('transaksi')"><div class="icon-box" style="background:#fef3c7; color:#d97706;"><i class="fas fa-arrow-right-arrow-left"></i></div><span>Mutasi</span></div>
      <div class="menu-btn" onclick="showPage('target')"><div class="icon-box" style="background:#f3e8ff; color:#9333ea;"><i class="fas fa-bullseye"></i></div><span>Target</span></div>
-     <div class="menu-btn" onclick="showPage('wedding')"><div class="icon-box" style="background:#fce7f3; color:#db2777;"><i class="fas fa-heart"></i></div><span>Wedding</span></div>
+     <div class="menu-btn" id="mobgrid-wedding" onclick="showPage('wedding')"><div class="icon-box" style="background:#fce7f3; color:#db2777;"><i class="fas fa-heart"></i></div><span>Wedding</span></div>
      <div class="menu-btn" onclick="showPage('hutang')"><div class="icon-box" style="background:#fee2e2; color:#dc2626;"><i class="fas fa-credit-card"></i></div><span>Hutang</span></div>
      <div class="menu-btn" onclick="showPage('kalkulator')"><div class="icon-box" style="background:#e0e7ff; color:#4f46e5;"><i class="fas fa-arrow-trend-up"></i></div><span>Saham</span></div>
      <div class="menu-btn" onclick="showPage('laporan')"><div class="icon-box" style="background:#ccfbf1; color:#0d9488;"><i class="fas fa-chart-column"></i></div><span>Laporan</span></div>
@@ -210,14 +210,27 @@ return `
         <button class="action" style="margin-top: 10px; border-radius: 12px; padding: 14px;" onclick="saveProfile()"><i class="fas fa-save"></i> Simpan Profil</button>
     </div>
     <hr style="border:none; border-top:1px dashed var(--border); margin: 26px 0;">
+    <label class="prof-toggle-row">
+        <div>
+            <strong>Tampilkan Menu Wedding Planner</strong>
+            <small>Sembunyikan tab Wedding dari navigasi jika tidak sedang dipakai.</small>
+        </div>
+        <input type="checkbox" id="profShowWedding" ${userProfile.showWedding !== false ? 'checked' : ''} onchange="toggleWeddingModule(this.checked)">
+    </label>
     <button id="btnToggleBiometric" class="action" style="width: 100%; padding: 14px; font-size: 0.96rem; border-radius: 12px; background: #0f766e; margin-bottom: 10px;" onclick="toggleBiometricForCurrentUser()"><i class="fas fa-fingerprint"></i> Aktifkan Biometrik Perangkat Ini</button>
     <button class="btn-danger" style="width: 100%; padding: 14px; font-size: 0.96rem; border-radius: 12px; font-weight: 700;" onclick="logout()"><i class="fas fa-right-from-bracket"></i> Keluar Akun (Logout)</button>
   </div>
 </div>
 
 <div id="kalkulator" class="page" style="display:none;">
-  <div class="header-with-picker" style="margin-bottom: 20px;">
+  <div class="header-with-picker" style="margin-bottom: 18px;">
     <h2 class="header-title">Kalkulator Saham</h2>
+    <div class="calc-portfolio-bar">
+      <i class="fas fa-briefcase"></i>
+      <select id="calcStockSelect" onchange="loadStockIntoCalculator(this.value)">
+        <option value="">-- Ambil dari Portofolio Saham --</option>
+      </select>
+    </div>
   </div>
 
   <div class="card" style="border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 4px 10px rgba(0,0,0,0.02); padding: 30px; margin-bottom: 25px;">
@@ -281,9 +294,12 @@ return `
                 <input type="number" id="calcLotPL" placeholder="Jumlah Lot" style="flex: 1; width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #cbd5e1; outline: none; transition: 0.2s;" onfocus="this.style.borderColor='#3b82f6'">
                 <input type="number" id="calcBuyPrice" placeholder="Harga Beli (Rp)" style="flex: 1; width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #cbd5e1; outline: none; transition: 0.2s;" onfocus="this.style.borderColor='#3b82f6'">
             </div>
-            <div style="margin-top: 10px;">
-                <input type="number" id="calcSellPrice" placeholder="Harga Jual / Target (Rp)" style="width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #cbd5e1; outline: none; transition: 0.2s;" onfocus="this.style.borderColor='#3b82f6'">
+            <div style="margin-top: 10px; display:flex; gap:10px; flex-wrap:wrap;">
+                <input type="number" id="calcSellPrice" placeholder="Harga Jual / Target (Rp)" style="flex: 2; min-width:160px; padding: 12px; border-radius: 10px; border: 1px solid #cbd5e1; outline: none;">
+                <input type="number" step="0.01" id="calcFeeBuy" value="0.15" title="Fee Beli (%)" placeholder="Fee Beli %" style="flex: 1; min-width:85px; padding: 12px; border-radius: 10px; border: 1px solid #cbd5e1; outline: none;">
+                <input type="number" step="0.01" id="calcFeeSell" value="0.25" title="Fee Jual (%)" placeholder="Fee Jual %" style="flex: 1; min-width:85px; padding: 12px; border-radius: 10px; border: 1px solid #cbd5e1; outline: none;">
             </div>
+            <div style="font-size:0.72rem; color:var(--muted); margin-top:6px;">Default fee broker Stockbit/Ajaib: Beli 0.15% · Jual 0.25% (ubah ke 0 jika tanpa fee).</div>
         </div>
         
         <button onclick="calculatePL()" style="width: 100%; padding: 14px; border-radius: 10px; font-weight: 700; background: #3b82f6; color: white; border: none; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3); cursor: pointer; transition: 0.2s; display: flex; justify-content: center; align-items: center; gap: 8px;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
@@ -314,15 +330,18 @@ return `
 </div>
 
 <div id="laporan" class="page" style="display:none;">
-  <div class="header-with-picker" style="margin-bottom: 25px;">
+  <div class="header-with-picker" style="margin-bottom: 22px;">
     <h2 class="header-title">Laporan Analytics</h2>
-    <div class="month-picker-capsule" onclick="try{document.getElementById('lapMonthFilter').showPicker()}catch(e){}" style="box-shadow: 0 2px 6px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; padding: 8px 16px;">
-      <i class="fas fa-calendar-alt text-primary"></i> <span id="lapMonthLabel" style="font-weight: 600;">Pilih Bulan</span>
-      <input type="month" id="lapMonthFilter" onchange="renderLaporan()" oninput="renderLaporan()">
+    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+      <div class="month-picker-capsule" onclick="try{document.getElementById('lapMonthFilter').showPicker()}catch(e){}">
+        <i class="fas fa-calendar-alt"></i> <span id="lapMonthLabel">Pilih Bulan</span>
+        <input type="month" id="lapMonthFilter" onchange="renderLaporan()" oninput="renderLaporan()">
+      </div>
+      <button type="button" class="btn-export-soft" onclick="exportLaporanCSV()"><i class="fas fa-file-csv"></i> Export CSV</button>
     </div>
   </div>
   
-  <div class="grid-3" id="laporanSummary" style="margin-bottom: 25px;"></div>
+  <div class="grid-4-lap" id="laporanSummary" style="margin-bottom: 22px;"></div>
   
   <div style="display: flex; flex-wrap: wrap; gap: 20px;">
       <div class="card" style="flex: 1; min-width: 300px; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 4px 10px rgba(0,0,0,0.02); padding: 25px; display: flex; flex-direction: column; align-items: center; background: white;">
@@ -348,48 +367,77 @@ return `
 <div id="transaksi" class="page" style="display:none;">
   <div class="header-with-picker">
     <h2 class="header-title">Mutasi Keuangan</h2>
+    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+      <div class="month-picker-capsule" onclick="try{document.getElementById('filterMonthTrx').showPicker()}catch(e){}">
+        <i class="fas fa-calendar-alt"></i> <span id="trxMonthLabel">Bulan Ini</span>
+        <input type="month" id="filterMonthTrx" value="${defaultYM}" onchange="window.trxShowAllMonths=false; update();" oninput="window.trxShowAllMonths=false; update();">
+      </div>
+      <button type="button" id="btnTrxShowAll" class="month-all-btn" onclick="toggleTrxShowAll()">Semua</button>
+    </div>
   </div>
   
-  <div class="card" style="border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px rgba(0,0,0,0.02); padding: 25px;">
-    <div class="form-group" style="display: flex; flex-direction: column; gap: 15px;">
-       <div style="display: flex; gap: 15px; flex-wrap: wrap;">
-          <select id="type" style="flex: 1; min-width: 160px; padding: 12px; border-radius: 10px;" onchange="handleTypeChange()">
-            <option value="income">Pemasukan 📈</option>
-            <option value="expense">Pengeluaran 📉</option>
-            <option value="beli_aset">Beli Saham/Aset 🛒</option>
-            <option value="jual_aset">Jual Saham/Aset 💰</option>
-            <option value="transfer">Transfer Bank 🔄</option>
-          </select>
-          <select id="walletSelect" style="flex: 1.5; min-width: 160px; padding: 12px; border-radius: 10px;"><option value="">-- Rekening Sumber --</option></select>
-          <select id="assetTargetSelect" style="flex: 1.5; min-width: 160px; padding: 12px; border-radius: 10px; display: none;"><option value="">-- Target Aset --</option></select>
-       </div>
-       <div style="display: flex; gap: 15px; flex-wrap: wrap;">
-          <select id="trxCategory" style="flex: 1.5; min-width: 160px; padding: 12px; border-radius: 10px;" onchange="handleTrxCategoryChange()"></select>
-          <select id="trxSubCategory" style="flex: 1.5; min-width: 160px; padding: 12px; border-radius: 10px; display: none;"></select>
-          <input type="text" id="customTrxCategory" placeholder="Ketik kategori baru..." style="flex: 1.5; min-width: 160px; padding: 12px; border-radius: 10px; display: none;">
-          <input type="text" inputmode="numeric" id="amount" placeholder="Nominal (Rp)" oninput="formatRupiahInput(this)" style="flex: 1; min-width: 160px; padding: 12px; border-radius: 10px;">
-       </div>
-       <div style="display: flex; gap: 15px; flex-wrap: wrap; align-items: stretch;">
-          <input type="text" id="desc" placeholder="Keterangan transaksi..." style="flex: 2; min-width: 200px; padding: 12px; border-radius: 10px;">
-          <input type="date" id="date" onchange="updateDropdowns()" style="flex: 0.8; min-width: 140px; padding: 12px; border-radius: 10px; border: 1px solid #cbd5e1; outline: none;">
-          <button class="action" onclick="addTransaction()" style="flex: 1; min-width: 160px; border-radius: 10px; font-weight: 700; background: #3b82f6; color: white; border: none; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3); cursor: pointer;"><i class="fas fa-plus-circle"></i> Proses Transaksi</button>
-       </div>
+  <div class="card trx-form-card">
+    <div class="trx-form-grid">
+      <div class="trx-field">
+        <label>Jenis Transaksi</label>
+        <select id="type" onchange="handleTypeChange()">
+          <option value="expense">Pengeluaran</option>
+          <option value="income">Pemasukan</option>
+          <option value="beli_aset">Beli Aset / Investasi</option>
+          <option value="jual_aset">Jual Aset / Cairkan</option>
+          <option value="transfer">Transfer Antar Rekening</option>
+        </select>
+      </div>
+      <div class="trx-field">
+        <label>Rekening Sumber</label>
+        <select id="walletSelect"><option value="">-- Pilih Rekening --</option></select>
+      </div>
+      <div class="trx-field" id="assetTargetWrap" style="display:none;">
+        <label>Tujuan</label>
+        <select id="assetTargetSelect" style="display:none;"><option value="">-- Pilih Tujuan --</option></select>
+      </div>
+      <div class="trx-field" id="trxCatWrap">
+        <label>Kategori</label>
+        <select id="trxCategory" onchange="handleTrxCategoryChange()"></select>
+      </div>
+      <div class="trx-field" id="trxSubCatWrap" style="display:none;">
+        <label>Sub Kategori</label>
+        <select id="trxSubCategory" style="display:none;"></select>
+      </div>
+      <div class="trx-field" id="trxCustomCatWrap" style="display:none;">
+        <label>Kategori Baru</label>
+        <input type="text" id="customTrxCategory" placeholder="Ketik kategori baru..." style="display:none;">
+      </div>
+      <div class="trx-field">
+        <label>Nominal (Rp)</label>
+        <input type="text" inputmode="numeric" id="amount" placeholder="Contoh: 50.000" oninput="formatRupiahInput(this)">
+      </div>
+      <div class="trx-field is-span2">
+        <label>Keterangan</label>
+        <input type="text" id="desc" placeholder="Keterangan transaksi...">
+      </div>
+      <div class="trx-field">
+        <label>Tanggal</label>
+        <input type="date" id="date" onchange="updateDropdowns()">
+      </div>
+      <div class="trx-field trx-submit-wrap">
+        <button class="action trx-submit-btn" onclick="addTransaction()"><i class="fas fa-plus"></i> Simpan Transaksi</button>
+      </div>
     </div>
   </div>
 
-  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; flex-wrap:wrap; gap: 15px; padding: 0 5px;">
-      <h3 style="margin:0; color:#1e293b; font-size: 1.15rem; font-weight: 800;">Riwayat Transaksi</h3>
-      <div style="display:flex; gap:12px; align-items: center; flex-wrap:wrap;">
-          <div style="position: relative;">
-              <i class="fas fa-search" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #94a3b8;"></i>
-              <input type="text" id="searchTrx" placeholder="Cari mutasi..." oninput="update()" style="padding: 10px 10px 10px 40px; width: 200px; border-radius: 10px; border: 1px solid #cbd5e1; outline: none; transition: 0.2s;" onfocus="this.style.borderColor='#3b82f6'">
+  <div class="trx-list-toolbar">
+      <h3 id="trxListHeading" style="margin:0; color:var(--text); font-size: 1.05rem; font-weight: 800;">Riwayat Bulan Ini</h3>
+      <div class="trx-toolbar-actions">
+          <div class="trx-search-wrap">
+              <i class="fas fa-search"></i>
+              <input type="text" id="searchTrx" placeholder="Cari mutasi..." oninput="update()">
           </div>
-          <input type="month" id="filterMonthTrx" onchange="update()" style="border-radius: 10px; border: 1px solid #cbd5e1; padding: 9px 14px; color: #475569; font-weight: 500; outline: none;">
-          <button onclick="exportTrxToCSV()" style="background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; padding: 10px 18px; border-radius: 10px; font-weight: 600; cursor: pointer; transition: 0.2s;" onmouseover="this.style.background='#dcfce7'" onmouseout="this.style.background='#f0fdf4'"><i class="fas fa-file-excel"></i> Export</button>
+          <button type="button" class="btn-export-soft" onclick="exportTrxToCSV()"><i class="fas fa-file-csv"></i> Export</button>
       </div>
   </div>
   
-  <div class="card" style="padding: 0; overflow: hidden; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px rgba(0,0,0,0.02);">
+  <div class="card" style="padding: 0; overflow: hidden; border-radius: 16px;">
       <div id="trxList" style="display: flex; flex-direction: column;"></div>
   </div>
 </div>
@@ -415,7 +463,7 @@ return `
     <div class="form-group">
       <select id="budgetCategory" style="flex: 1;" onchange="handleBudgetCategoryChange()"></select>
       <input type="text" id="customBudgetCategory" placeholder="Ketik kategori baru..." style="flex: 1; display: none;">
-      <input type="number" id="budgetAmount" placeholder="Batas Maksimal (Rp)" style="flex: 1;">
+      <input type="text" inputmode="numeric" id="budgetAmount" placeholder="Batas Maksimal (Rp)" oninput="formatRupiahInput(this)" style="flex: 1;">
       <button class="action" onclick="addBudget()" style="flex: 1; min-width: 150px; border-radius: 10px; font-weight: 700; background: #3b82f6; color: white; border: none; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3); cursor: pointer;"><i class="fas fa-plus-circle"></i> Set Anggaran</button>
     </div>
   </div>
@@ -474,7 +522,7 @@ return `
   <div class="card" style="border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px rgba(0,0,0,0.02); padding: 25px;">
     <div class="form-group" style="display: flex; gap: 15px; flex-wrap: wrap;">
       <input id="goalName" placeholder="Nama Target (Misal: Biaya Nikah)" style="flex: 1.5; min-width: 200px; padding: 12px; border-radius: 10px;">
-      <input type="number" id="goalValue" placeholder="Nominal Target (Rp)" style="flex: 1; min-width: 160px; padding: 12px; border-radius: 10px;">
+      <input type="text" inputmode="numeric" id="goalValue" placeholder="Nominal Target (Rp)" oninput="formatRupiahInput(this)" style="flex: 1; min-width: 160px; padding: 12px; border-radius: 10px;">
       <button id="btnSelectSource" style="flex: 1; min-width: 180px; padding: 12px; border-radius: 10px; background: #f8fafc; color: #475569; border: 1px solid #cbd5e1; font-weight: 600; cursor: pointer; transition: 0.2s;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='#f8fafc'" onclick="openSourceModal('add')"><i class="fas fa-layer-group text-primary"></i> Semua Saldo Kas</button>
       <button class="action" onclick="addGoal()" style="flex: 1; min-width: 160px; border-radius: 10px; font-weight: 700; background: #3b82f6; color: white; border: none; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3); cursor: pointer;"><i class="fas fa-plus-circle"></i> Simpan Target</button>
     </div>
@@ -507,7 +555,7 @@ return `
       <div class="card" style="border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px rgba(0,0,0,0.02); padding: 25px;">
         <div class="form-group" style="display: flex; flex-wrap: wrap; gap: 15px;">
           <input id="wedBudgetItem" placeholder="Item (Catering, Venue, dll)" style="flex: 1.5; min-width: 180px; padding: 12px; border-radius: 10px;">
-          <input type="number" id="wedBudgetTarget" placeholder="Alokasi Target (Rp)" style="flex: 1; min-width: 150px; padding: 12px; border-radius: 10px;">
+          <input type="text" inputmode="numeric" id="wedBudgetTarget" placeholder="Alokasi Target (Rp)" oninput="formatRupiahInput(this)" style="flex: 1; min-width: 150px; padding: 12px; border-radius: 10px;">
           <input id="wedBudgetNotes" placeholder="Keterangan / Link IG Vendor" style="flex: 2; min-width: 200px; padding: 12px; border-radius: 10px;">
          <button class="action" onclick="addWedBudget()" style="flex: 1; min-width: 150px; border-radius: 10px; font-weight: 700; background: #3b82f6; color: white; border: none; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3); cursor: pointer;"><i class="fas fa-plus"></i> Tambah Item</button>
         </div>
@@ -581,8 +629,12 @@ return `
         </div>
       </div>
 
-      <div style="display:flex; justify-content:flex-end; margin-bottom: 15px;">
-          <select id="guestSortSelect" onchange="changeGuestSort(this.value)" style="padding: 10px 18px; border-radius: 10px; border: 1px solid #cbd5e1; background: white; font-weight: 600; color: #475569; outline: none; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.02);">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom: 15px;">
+          <div class="trx-search-wrap">
+              <i class="fas fa-search"></i>
+              <input type="text" id="wedGuestSearch" placeholder="Cari nama atau kota tamu..." oninput="renderWedding()">
+          </div>
+          <select id="guestSortSelect" onchange="changeGuestSort(this.value)" style="padding: 10px 18px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); font-weight: 600; color: var(--text); outline: none; cursor: pointer; flex:0;">
               <option value="newest">Urutkan: Paling Baru</option>
               <option value="name">Urutkan: Abjad (A-Z)</option>
               <option value="city">Urutkan: Kota (A-Z)</option>
@@ -643,7 +695,7 @@ return `
   <div class="card" style="border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px rgba(0,0,0,0.02); padding: 25px; margin-bottom: 25px;">
     <div class="form-group" style="display: flex; flex-wrap: wrap; gap: 15px; align-items: stretch;">
       <input id="debtName" placeholder="Nama Hutang / Cicilan" style="flex: 1.5; min-width: 180px; padding: 12px; border-radius: 10px; border: 1px solid #cbd5e1; outline: none;">
-      <input type="number" id="debtAmount" placeholder="Total Hutang (Rp)" style="flex: 1; min-width: 150px; padding: 12px; border-radius: 10px; border: 1px solid #cbd5e1; outline: none;">
+      <input type="text" inputmode="numeric" id="debtAmount" placeholder="Total Hutang (Rp)" oninput="formatRupiahInput(this)" style="flex: 1; min-width: 150px; padding: 12px; border-radius: 10px; border: 1px solid var(--border); outline: none;">
       <div style="flex: 1; min-width: 150px; display: flex; align-items: center; border: 1px solid #cbd5e1; border-radius: 10px; background: #ffffff; padding: 0 12px;">
           <i class="far fa-calendar-alt" style="color: #94a3b8; margin-right: 8px;"></i>
           <input type="date" id="debtDate" title="Tanggal Jatuh Tempo" style="border: none; background: transparent; width: 100%; outline: none; padding: 10px 0;">
@@ -686,10 +738,11 @@ return `
       <h3 style="margin:0; font-size:1.1rem; font-weight:800; color:var(--text);">Catat Cepat</h3>
       <button type="button" onclick="closeQuickAdd()" style="border:none; background:transparent; color:var(--muted); font-size:1.15rem; cursor:pointer;"><i class="fas fa-times"></i></button>
     </div>
-    <div class="qa-type-tabs">
-      <button type="button" class="qa-type-tab active" data-qatype="expense" onclick="setQuickAddType('expense')">Pengeluaran</button>
-      <button type="button" class="qa-type-tab" data-qatype="income" onclick="setQuickAddType('income')">Pemasukan</button>
+    <div class="qa-type-tabs is-four">
+      <button type="button" class="qa-type-tab active" data-qatype="expense" onclick="setQuickAddType('expense')">Keluar</button>
+      <button type="button" class="qa-type-tab" data-qatype="income" onclick="setQuickAddType('income')">Masuk</button>
       <button type="button" class="qa-type-tab" data-qatype="transfer" onclick="setQuickAddType('transfer')">Transfer</button>
+      <button type="button" class="qa-type-tab" data-qatype="beli_aset" onclick="setQuickAddType('beli_aset')">Beli Aset</button>
     </div>
     <div class="qa-field">
       <label>Nominal (Rp)</label>
@@ -700,12 +753,16 @@ return `
       <select id="qaWallet"></select>
     </div>
     <div class="qa-field" id="qaTargetWrap" style="display:none;">
-      <label>Rekening Tujuan</label>
+      <label id="qaTargetLabel">Rekening Tujuan</label>
       <select id="qaTarget"></select>
     </div>
     <div class="qa-field" id="qaCatWrap">
       <label>Kategori</label>
-      <select id="qaCategory"></select>
+      <select id="qaCategory" onchange="updateQuickAddSubCats()"></select>
+    </div>
+    <div class="qa-field" id="qaSubCatWrap" style="display:none;">
+      <label>Sub Kategori (Opsional)</label>
+      <select id="qaSubCategory"></select>
     </div>
     <div class="qa-field">
       <label>Keterangan</label>
@@ -787,6 +844,15 @@ function showPage(p){
   
   if (p === 'wedding') renderWedding();
   if (p === 'laporan') renderLaporan();
+  if (p === 'transaksi') {
+      const fEl = document.getElementById('filterMonthTrx');
+      if (fEl && !fEl.value) fEl.value = defaultYM;
+      const dEl = document.getElementById('date');
+      if (dEl && !dEl.value) dEl.value = new Date().toISOString().split('T')[0];
+  }
+  if (p === 'kalkulator' && typeof populateStockCalculatorSelect === 'function') {
+      populateStockCalculatorSelect();
+  }
   if (p === 'aset' && typeof renderAssetProviderChips === 'function') {
       renderAssetProviderChips(document.getElementById('assetType')?.value || 'rekening');
   }
@@ -794,6 +860,7 @@ function showPage(p){
       updateBiometricProfileButton();
       if (typeof refreshUserAvatars === 'function') refreshUserAvatars();
   }
+  if (typeof applyWeddingVisibility === 'function') applyWeddingVisibility();
   update();
 }
 

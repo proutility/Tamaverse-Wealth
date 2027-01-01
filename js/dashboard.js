@@ -16,7 +16,11 @@ function update(){
               let parts = d.date.split('-');
               let dueYear = parts[0]; let dueMonth = parseInt(parts[1]) - 1; let dueDay = parseInt(parts[2]);
               let lunasStr = isNaN(dueMonth) ? "Belum diatur" : `${monthShort[dueMonth]} ${dueYear}`;
-              let isPaidThisMonth = transactions.some(t => t.type === 'expense' && t.desc.toLowerCase().includes(d.name.toLowerCase()) && t.date.startsWith(currentMonthPrefix));
+              let isPaidThisMonth = transactions.some(t =>
+                  t.type === 'expense' &&
+                  t.date.startsWith(currentMonthPrefix) &&
+                  ((d.id !== undefined && t.debtId === d.id) || t.desc.toLowerCase().includes(d.name.toLowerCase()))
+              );
 
               let tone = 'safe';
               let badgeLabel = 'Terjadwal';
@@ -190,63 +194,79 @@ function update(){
     if(trxList) {
         trxList.innerHTML = "";
         let searchKeyword = document.getElementById("searchTrx")?.value.toLowerCase() || "";
-        let filterMonth = document.getElementById("filterMonthTrx")?.value || "";
+        let filterMonthEl = document.getElementById("filterMonthTrx");
+        if (filterMonthEl && !filterMonthEl.value) filterMonthEl.value = defaultYM;
+        let filterMonth = window.trxShowAllMonths ? "" : (filterMonthEl?.value || defaultYM);
+
+        const trxLabelEl = document.getElementById("trxMonthLabel");
+        const trxHeadEl = document.getElementById("trxListHeading");
+        const allBtnEl = document.getElementById("btnTrxShowAll");
+        if (allBtnEl) allBtnEl.classList.toggle('active', !!window.trxShowAllMonths);
+        if (window.trxShowAllMonths) {
+            if (trxLabelEl) trxLabelEl.innerText = "Semua Bulan";
+            if (trxHeadEl) trxHeadEl.innerText = "Semua Riwayat Transaksi";
+        } else {
+            const fmDt = new Date(filterMonth + "-01");
+            const labelTxt = `${monthNames[fmDt.getMonth()]} ${fmDt.getFullYear()}`;
+            if (trxLabelEl) trxLabelEl.innerText = labelTxt;
+            if (trxHeadEl) trxHeadEl.innerText = `Riwayat ${labelTxt}`;
+        }
 
         let filteredTrx = transactions
           .filter(t => {
-              let matchSearch = t.desc.toLowerCase().includes(searchKeyword);
-              let matchMonth = filterMonth === "" || t.date.startsWith(filterMonth);
+              let matchSearch = (t.desc || '').toLowerCase().includes(searchKeyword) || (t.category || '').toLowerCase().includes(searchKeyword) || (t.walletName || '').toLowerCase().includes(searchKeyword);
+              let matchMonth = filterMonth === "" || (t.date || '').startsWith(filterMonth);
               return matchSearch && matchMonth;
           })
           .sort((a,b) => new Date(b.date) - new Date(a.date));
 
         if (filteredTrx.length === 0) {
-            trxList.innerHTML = `<div style="text-align:center; padding: 50px 20px; color:#94a3b8;"><i class="fas fa-receipt" style="font-size: 3rem; margin-bottom: 15px; color: #cbd5e1;"></i><br>Belum ada riwayat transaksi di bulan ini bro.</div>`;
+            const emptyMsg = window.trxShowAllMonths
+                ? "Belum ada riwayat transaksi tercatat."
+                : `Belum ada mutasi di bulan ${trxLabelEl ? trxLabelEl.innerText : filterMonth}.<br><small style="color:var(--muted);">Data bulan sebelumnya tetap aman &amp; bisa dibuka lewat pemilih bulan di atas.</small>`;
+            trxList.innerHTML = `<div style="text-align:center; padding: 48px 20px; color:var(--muted);"><i class="fas fa-receipt" style="font-size: 2.6rem; margin-bottom: 12px; opacity:0.4;"></i><br>${emptyMsg}</div>`;
         } else {
             const trxRows = [];
-            filteredTrx.slice(0, 50).forEach((t) => {
+            filteredTrx.slice(0, 100).forEach((t) => {
                 let originalIndex = transactions.findIndex(orig => orig.id === t.id);
-                
-                // Styling visual bedasarkan jenis mutasi
                 let isIncome = t.type === 'income' || t.type === 'jual_aset';
                 let isExpense = t.type === 'expense' || t.type === 'beli_aset';
                 let isTransfer = t.type === 'transfer';
                 
-                let amountColor = isIncome ? '#16a34a' : (isExpense ? '#1e293b' : '#0ea5e9');
+                let amountColor = isIncome ? 'var(--success)' : (isExpense ? 'var(--text)' : 'var(--primary-accent)');
                 let sign = isIncome ? '+' : (isExpense ? '-' : '');
                 
-                // Cari icon kategori (kalau nggak ada, pake icon default)
                 let displayIcon = getCatIcon(t.category);
-                if (isTransfer) displayIcon = `<i class="fas fa-exchange-alt" style="color: #0ea5e9;"></i>`;
-                else if (t.type === 'beli_aset') displayIcon = `<i class="fas fa-shopping-cart" style="color: #ef4444;"></i>`;
-                else if (t.type === 'jual_aset') displayIcon = `<i class="fas fa-hand-holding-usd" style="color: #16a34a;"></i>`;
+                if (isTransfer) displayIcon = `<i class="fas fa-arrow-right-arrow-left" style="color: #2563eb;"></i>`;
+                else if (t.type === 'beli_aset') displayIcon = `<i class="fas fa-seedling" style="color: #00ab6b;"></i>`;
+                else if (t.type === 'jual_aset') displayIcon = `<i class="fas fa-coins" style="color: #d97706;"></i>`;
 
-                let catBadge = t.category ? `<span style="background:#f8fafc; border: 1px solid #e2e8f0; padding:2px 8px; border-radius:6px; font-size:0.7rem; font-weight:600; color:#64748b;">${escapeHtml(t.category)}</span>` : "";
-                
+                let catBadge = t.category ? `<span class="asset-tag-chip">${escapeHtml(t.category)}${t.subCategory ? ' · ' + escapeHtml(t.subCategory) : ''}</span>` : "";
+                let walletMeta = t.targetWalletName
+                    ? `<i class="fas fa-wallet" style="opacity:0.6;"></i> ${escapeHtml(t.walletName)} <i class="fas fa-arrow-right" style="font-size:0.62rem;"></i> ${escapeHtml(t.targetWalletName)}`
+                    : `<i class="fas fa-wallet" style="opacity:0.6;"></i> ${escapeHtml(t.walletName)}`;
                 let amountStr = isBalanceHidden ? "Rp ***.***" : formatRp(t.amount);
 
                 trxRows.push(`
-                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 18px 20px; border-bottom: 1px solid #f1f5f9; transition: background 0.2s;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='transparent'">
-                        <div style="display: flex; align-items: center; gap: 16px;">
-                            <div style="width: 45px; height: 45px; border-radius: 12px; background: #f1f5f9; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);">
-                                ${displayIcon}
-                            </div>
-                            <div>
+                    <div class="trx-item-row">
+                        <div class="trx-item-left">
+                            <div class="trx-item-ico">${displayIcon}</div>
+                            <div style="min-width:0;">
                                 <div ondblclick="inlineEditTrx(${t.id}, 'desc')" style="cursor:pointer;" title="Klik 2x Edit Keterangan">
-                                    <strong style="color:#1e293b; font-size: 1.05rem; display:block; margin-bottom: 4px;">${escapeHtml(t.desc)}</strong>
+                                    <strong class="trx-item-desc">${escapeHtml(t.desc)}</strong>
                                 </div>
-                                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                                    <span style="font-size: 0.8rem; color: #94a3b8;"><i class="far fa-calendar-alt"></i> ${escapeHtml(t.date)}</span>
-                                    <span style="font-size: 0.8rem; color: #64748b; font-weight: 500;"><i class="fas fa-wallet" style="color:#cbd5e1;"></i> ${escapeHtml(t.walletName)}</span>
+                                <div class="trx-item-meta">
+                                    <span><i class="far fa-calendar-alt"></i> ${escapeHtml(t.date)}</span>
+                                    <span>${walletMeta}</span>
                                     ${catBadge}
                                 </div>
                             </div>
                         </div>
-                        <div style="display: flex; align-items: center; gap: 18px;">
-                            <div ondblclick="inlineEditTrx(${t.id}, 'amount')" style="font-weight:800; font-size: 1.15rem; color: ${amountColor}; cursor:pointer; text-align: right;" title="Klik 2x Edit Nominal">
+                        <div class="trx-item-right">
+                            <div ondblclick="inlineEditTrx(${t.id}, 'amount')" class="trx-item-amt" style="color: ${amountColor};" title="Klik 2x Edit Nominal">
                                 ${sign}${amountStr}
                             </div>
-                            <button style="background: transparent; color: #cbd5e1; border: none; cursor: pointer; transition: 0.2s; padding: 5px; font-size: 1.1rem;" onmouseover="this.style.color='#ef4444'" onmouseout="this.style.color='#cbd5e1'" onclick="deleteTransaction(${originalIndex})" title="Hapus Mutasi"><i class="fas fa-trash-alt"></i></button>
+                            <button class="asset-act-btn is-del" onclick="deleteTransaction(${originalIndex})" title="Hapus & Kembalikan Saldo"><i class="fas fa-trash-can"></i></button>
                         </div>
                     </div>
                 `);
@@ -487,9 +507,9 @@ function update(){
                 </div>
                 
                 <div style="display:flex; gap:6px; flex-shrink: 0;">
-                    <button style="width: 32px; height: 32px; border-radius: 8px; background: #f1f5f9; color: #0ea5e9; border: none; cursor: pointer; transition: 0.2s; display: flex; align-items: center; justify-content: center;" onmouseover="this.style.background='#e0f2fe'" onmouseout="this.style.background='#f1f5f9'" onclick="editGoalSource(${i})" title="Ganti/Tambah Sumber Dana"><i class="fas fa-coins"></i></button>
-                    <button style="width: 32px; height: 32px; border-radius: 8px; background: #fef9c3; color: #ca8a04; border: none; cursor: pointer; transition: 0.2s; display: flex; align-items: center; justify-content: center;" onmouseover="this.style.background='#fde047'" onmouseout="this.style.background='#fef9c3'" onclick="editGoal(${i})" title="Edit Nama & Nominal"><i class="fas fa-edit"></i></button>
-                    <button style="width: 32px; height: 32px; border-radius: 8px; background: #fee2e2; color: #ef4444; border: none; cursor: pointer; transition: 0.2s; display: flex; align-items: center; justify-content: center;" onmouseover="this.style.background='#fecaca'" onmouseout="this.style.background='#fee2e2'" onclick="deleteGoal(${i})" title="Hapus Target"><i class="fas fa-trash"></i></button>
+                    <button style="padding: 0 10px; height: 32px; border-radius: 8px; background: var(--primary-soft); color: var(--primary); border: none; cursor: pointer; font-size:0.72rem; font-weight:700; display: flex; align-items: center; gap:4px;" onclick="openQuickAdd('transfer')" title="Top Up Target"><i class="fas fa-plus"></i> Top Up</button>
+                    <button style="width: 32px; height: 32px; border-radius: 8px; background: var(--surface-alt); color: var(--primary); border: 1px solid var(--border); cursor: pointer; display: flex; align-items: center; justify-content: center;" onclick="editGoal(${i})" title="Edit Target & Sumber Dana"><i class="fas fa-pen"></i></button>
+                    <button style="width: 32px; height: 32px; border-radius: 8px; background: rgba(239,68,68,0.12); color: var(--danger); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center;" onclick="deleteGoal(${i})" title="Hapus Target"><i class="fas fa-trash-can"></i></button>
                 </div>
               </div>
 
@@ -649,11 +669,11 @@ function renderBudgetList(list, ym) {
         let cardHTML = `
             <div style="background: white; border: 1px solid #e2e8f0; border-radius: 16px; margin-bottom: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.02);">
                 <div style="padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0;">
-                    <div style="display: flex; align-items: center; gap: 12px;">
-                        <div style="width: 38px; height: 38px; background: #e0f2fe; color: #0284c7; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; box-shadow: inset 0 2px 4px rgba(255,255,255,0.5);">
+                    <div style="display: flex; align-items: center; gap: 12px; cursor:pointer;" onclick="showBudgetTransactions('${ym}', ${i})" title="Lihat transaksi kategori ini">
+                        <div style="width: 38px; height: 38px; background: var(--primary-soft); color: var(--primary-accent); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.05rem;">
                             ${catIcon}
                         </div>
-                        <strong style="color: #1e293b; font-size: 1.1rem; display:flex; align-items:center;">${escapeHtml(b.category)} ${isOver ? '<span style="color:#ef4444; font-size:0.75rem; margin-left:8px;">(Over!)</span>' : ''}</strong>
+                        <strong style="color: var(--text); font-size: 1.05rem; display:flex; align-items:center;">${escapeHtml(b.category)} ${isOver ? '<span style="color:var(--danger); font-size:0.74rem; margin-left:8px;">(Over!)</span>' : ''}</strong>
                     </div>
                     <div style="display:flex; gap:8px;">
                         <button style="padding: 6px 10px; background: #e0f2fe; color: #0ea5e9; border: none; border-radius: 8px; font-size: 0.75rem; font-weight: 600; cursor: pointer; display:flex; align-items:center; gap:4px;" onclick="addSubBudget('${ym}', ${i})"><i class="fas fa-plus"></i> Sub</button>
@@ -711,14 +731,42 @@ function renderBudgetList(list, ym) {
     const bVsL = document.getElementById("budgetVsLiquid");
     if(sCard && bVsL) {
         let isWarning = totalRealisasiBulanIni > totalTargetBulanIni;
-        bVsL.innerHTML = `<span style="color:${isWarning ? '#ef4444' : '#16a34a'}">${formatRp(totalRealisasiBulanIni)}</span> <small style="color:#94a3b8">/ ${formatRp(totalTargetBulanIni)}</small>`;
-        sCard.style.background = isWarning ? '#fff1f2' : '#f0fdf4';
-        sCard.style.borderColor = isWarning ? '#fecaca' : '#bbf7d0';
+        bVsL.innerHTML = `<span style="color:${isWarning ? 'var(--danger)' : 'var(--success)'}">${formatRp(totalRealisasiBulanIni)}</span> <small style="color:var(--muted)">/ ${formatRp(totalTargetBulanIni)}</small>`;
+        sCard.style.background = '';
+        sCard.style.borderColor = '';
+        sCard.classList.toggle('is-warn', isWarning);
+        sCard.classList.toggle('is-ok', !isWarning);
         document.getElementById("budgetCardTitle").innerText = "Ringkasan Anggaran";
         let descEl = document.querySelector("#budgetStatusCard p");
-        if(descEl) descEl.innerHTML = `Terpakai vs Rencana Anggaran<br><span style="color: #3b82f6; font-weight: 600; font-size: 0.85rem;"><i class="fas fa-wallet"></i> Saldo Kas Saat Ini: ${formatRp(cash)}</span>`;
+        if(descEl) descEl.innerHTML = `Terpakai vs Rencana Anggaran<br><span style="color: var(--primary-accent); font-weight: 600; font-size: 0.85rem;"><i class="fas fa-wallet"></i> Saldo Kas Saat Ini: ${formatRp(cash)}</span>`;
     }
   } catch(e) { console.error("Render Error:", e); }
+}
+
+function showBudgetTransactions(ym, bIdx) {
+  const b = (getBudgetsFor(ym) || [])[bIdx];
+  if (!b) return;
+  const list = transactions
+    .filter(t => t.date.startsWith(ym) && t.type === 'expense' && t.category === b.category)
+    .sort((a, x) => new Date(x.date) - new Date(a.date));
+  const html = list.length === 0
+    ? `<div style="padding:20px; color:var(--muted); font-size:0.9rem;">Belum ada pengeluaran di kategori ini bulan ${ym}.</div>`
+    : `<div style="max-height:300px; overflow-y:auto; text-align:left;">${list.map(t => `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 4px; border-bottom:1px dashed var(--border); gap:10px;">
+          <div>
+            <strong style="color:var(--text); font-size:0.9rem; display:block;">${escapeHtml(t.desc)}</strong>
+            <small style="color:var(--muted); font-size:0.75rem;">${escapeHtml(t.date)} · ${escapeHtml(t.walletName || '-')}${t.subCategory ? ' · ' + escapeHtml(t.subCategory) : ''}</small>
+          </div>
+          <strong style="color:var(--danger); font-size:0.9rem; white-space:nowrap;">-${formatRp(t.amount)}</strong>
+        </div>
+      `).join('')}</div>`;
+  Swal.fire({
+    titleText: `Mutasi: ${b.category}`,
+    html,
+    confirmButtonText: 'Tutup',
+    confirmButtonColor: '#0f2942',
+    customClass: { popup: 'swal2-custom-popup' }
+  });
 }
 // ==========================================
 // FITUR BARU: MINIMIZE GUEST LIST WEDDING

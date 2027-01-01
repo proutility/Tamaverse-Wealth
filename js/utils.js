@@ -54,6 +54,23 @@ function updateThemeIcons(theme) {
     });
 }
 
+function toggleWeddingModule(show) {
+    userProfile.showWedding = !!show;
+    applyWeddingVisibility();
+    save();
+    if (typeof showSaveToast === 'function') {
+        showSaveToast('success', show ? 'Menu Wedding diaktifkan.' : 'Menu Wedding disembunyikan.');
+    }
+}
+
+function applyWeddingVisibility() {
+    const show = userProfile && userProfile.showWedding !== false;
+    const topBtn = document.getElementById('topnav-wedding');
+    if (topBtn) topBtn.style.display = show ? 'inline-flex' : 'none';
+    const mobBtn = document.getElementById('mobgrid-wedding');
+    if (mobBtn) mobBtn.style.display = show ? 'flex' : 'none';
+}
+
 function toggleTheme() {
     const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
     const next = isDark ? 'light' : 'dark';
@@ -121,10 +138,37 @@ function setQuickAddType(type) {
         btn.classList.toggle('active', btn.dataset.qatype === type);
     });
     const targetWrap = document.getElementById('qaTargetWrap');
+    const targetLabel = document.getElementById('qaTargetLabel');
     const catWrap = document.getElementById('qaCatWrap');
-    if (targetWrap) targetWrap.style.display = type === 'transfer' ? 'block' : 'none';
-    if (catWrap) catWrap.style.display = type === 'transfer' ? 'none' : 'block';
+    const subWrap = document.getElementById('qaSubCatWrap');
+    const needsTarget = (type === 'transfer' || type === 'beli_aset');
+    if (targetWrap) targetWrap.style.display = needsTarget ? 'block' : 'none';
+    if (targetLabel) targetLabel.innerText = type === 'beli_aset' ? 'Target Investasi / Aset' : 'Rekening Tujuan';
+    if (catWrap) catWrap.style.display = needsTarget ? 'none' : 'block';
+    if (subWrap && needsTarget) subWrap.style.display = 'none';
     populateQuickAddDropdowns();
+}
+
+function updateQuickAddSubCats() {
+    const subWrap = document.getElementById('qaSubCatWrap');
+    const subSel = document.getElementById('qaSubCategory');
+    const catSel = document.getElementById('qaCategory');
+    if (!subWrap || !subSel || !catSel) return;
+    if (quickAddCurrentType !== 'expense') {
+        subWrap.style.display = 'none';
+        subSel.innerHTML = '';
+        return;
+    }
+    const b = getBudgetsFor(defaultYM).find(x => x.category === catSel.value);
+    if (b && b.subBudgets && b.subBudgets.length > 0) {
+        subSel.innerHTML = ['<option value="">-- Tanpa Sub Kategori --</option>']
+            .concat(b.subBudgets.map(s => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)}</option>`))
+            .join('');
+        subWrap.style.display = 'block';
+    } else {
+        subWrap.style.display = 'none';
+        subSel.innerHTML = '';
+    }
 }
 
 function populateQuickAddDropdowns() {
@@ -143,9 +187,10 @@ function populateQuickAddDropdowns() {
         walletSel.innerHTML = opts.join('');
     }
     if (targetSel) {
-        const opts = ['<option value="">-- Rekening Tujuan --</option>'];
+        const isBuy = quickAddCurrentType === 'beli_aset';
+        const opts = [isBuy ? '<option value="">-- Pilih Aset / Investasi --</option>' : '<option value="">-- Rekening Tujuan --</option>'];
         curAssets.forEach((a, i) => {
-            if (a.type === 'rekening') {
+            if (isBuy ? a.type !== 'rekening' : a.type === 'rekening') {
                 opts.push(`<option value="${i}">${escapeHtml(a.name)}</option>`);
             }
         });
@@ -161,41 +206,61 @@ function populateQuickAddDropdowns() {
                 extras.push(t.category);
             }
         });
+        getBudgetsFor(defaultYM).forEach(b => {
+            if (quickAddCurrentType === 'expense' && b.category && !defaults.includes(b.category) && !extras.includes(b.category)) {
+                extras.push(b.category);
+            }
+        });
         catSel.innerHTML = defaults.concat(extras).map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+        updateQuickAddSubCats();
     }
 }
 
-function submitQuickAdd() {
+async function submitQuickAdd() {
     const amountVal = parseRupiahInput(document.getElementById('qaAmount')?.value);
     const walletRaw = document.getElementById('qaWallet')?.value;
     const targetRaw = document.getElementById('qaTarget')?.value;
     const desc = (document.getElementById('qaDesc')?.value || '').trim();
-    const category = quickAddCurrentType === 'transfer' ? null : (document.getElementById('qaCategory')?.value || 'Tanpa Kategori');
+    const isTargetMode = (quickAddCurrentType === 'transfer' || quickAddCurrentType === 'beli_aset');
+    const category = isTargetMode ? null : (document.getElementById('qaCategory')?.value || 'Tanpa Kategori');
+    const subEl = document.getElementById('qaSubCategory');
+    const subCategory = (!isTargetMode && quickAddCurrentType === 'expense' && subEl && subEl.value) ? subEl.value : null;
 
     if (amountVal <= 0 || walletRaw === '' || !desc) {
         return alert('Lengkapi nominal (> 0), rekening, dan keterangan ya bro!');
     }
-    const curAssets = assetsData[defaultYM];
+    let curAssets = assetsData[defaultYM];
     if (!curAssets || curAssets.length === 0) {
-        return alert(`Aset di bulan ${defaultYM} masih kosong. Tambah rekening dulu di menu Asetku!`);
+        const allMonths = Object.keys(assetsData).sort().filter(m => m < defaultYM && (assetsData[m] || []).length > 0);
+        if (allMonths.length > 0) {
+            const ok = await modernConfirm('Aset Bulan Ini Kosong', `Salin aset dari ${allMonths[allMonths.length - 1]} ke ${defaultYM} dulu?`, 'Salin Aset');
+            if (ok) {
+                assetsData[defaultYM] = JSON.parse(JSON.stringify(assetsData[allMonths[allMonths.length - 1]]));
+                save(); update(); populateQuickAddDropdowns();
+            }
+            return;
+        }
+        return alert(`Aset di bulan ${defaultYM} masih kosong. Tambah rekening dulu di menu Aset!`);
     }
     const walletIdx = parseInt(walletRaw, 10);
+    let targetWalletName = null;
     if (quickAddCurrentType === 'income') {
         curAssets[walletIdx].value += amountVal;
     } else if (quickAddCurrentType === 'expense') {
         if (curAssets[walletIdx].value < amountVal) return alert('Saldo rekening tidak cukup!');
         curAssets[walletIdx].value -= amountVal;
-    } else if (quickAddCurrentType === 'transfer') {
-        if (targetRaw === '') return alert('Pilih rekening tujuan dulu!');
+    } else if (quickAddCurrentType === 'transfer' || quickAddCurrentType === 'beli_aset') {
+        if (targetRaw === '') return alert(quickAddCurrentType === 'beli_aset' ? 'Pilih aset tujuan dulu!' : 'Pilih rekening tujuan dulu!');
         const targetIdx = parseInt(targetRaw, 10);
-        if (walletIdx === targetIdx) return alert('Rekening sumber dan tujuan tidak boleh sama!');
-        if (curAssets[walletIdx].value < amountVal) return alert('Saldo rekening tidak cukup untuk transfer!');
+        if (walletIdx === targetIdx) return alert('Sumber dan tujuan tidak boleh sama!');
+        if (curAssets[walletIdx].value < amountVal) return alert('Saldo rekening tidak cukup!');
         curAssets[walletIdx].value -= amountVal;
         curAssets[targetIdx].value += amountVal;
+        targetWalletName = curAssets[targetIdx].name;
     }
 
     const todayStr = new Date().toISOString().split('T')[0];
-    transactions.push({
+    const newTrx = {
         id: Date.now(),
         amount: amountVal,
         desc,
@@ -203,8 +268,10 @@ function submitQuickAdd() {
         type: quickAddCurrentType,
         walletName: curAssets[walletIdx].name,
         category,
-        subCategory: null
-    });
+        subCategory
+    };
+    if (targetWalletName) newTrx.targetWalletName = targetWalletName;
+    transactions.push(newTrx);
     save();
     update();
     closeQuickAdd();

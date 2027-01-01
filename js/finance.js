@@ -3,28 +3,45 @@
 function handleTypeChange() {
   let type = document.getElementById("type").value;
   let assetTarget = document.getElementById("assetTargetSelect");
+  let assetTargetWrap = document.getElementById("assetTargetWrap");
   let trxCat = document.getElementById("trxCategory");
+  let trxCatWrap = document.getElementById("trxCatWrap");
   let customTrxCat = document.getElementById("customTrxCategory");
+  let customCatWrap = document.getElementById("trxCustomCatWrap");
+  let subCatWrap = document.getElementById("trxSubCatWrap");
+  const showTarget = (type === 'beli_aset' || type === 'jual_aset' || type === 'transfer');
+  const showCat = (type === 'income' || type === 'expense');
   
-  assetTarget.style.display = (type === 'beli_aset' || type === 'jual_aset' || type === 'transfer') ? "block" : "none";
-  trxCat.style.display = (type === 'income' || type === 'expense') ? "block" : "none";
+  if (assetTarget) assetTarget.style.display = showTarget ? "block" : "none";
+  if (assetTargetWrap) assetTargetWrap.style.display = showTarget ? "flex" : "none";
+  if (trxCat) trxCat.style.display = showCat ? "block" : "none";
+  if (trxCatWrap) trxCatWrap.style.display = showCat ? "flex" : "none";
   
-  if (type !== 'income' && type !== 'expense') customTrxCat.style.display = "none";
-  else handleTrxCategoryChange(); 
-  
+  if (!showCat) {
+    if (customTrxCat) customTrxCat.style.display = "none";
+    if (customCatWrap) customCatWrap.style.display = "none";
+    if (subCatWrap) subCatWrap.style.display = "none";
+  } else {
+    handleTrxCategoryChange();
+  }
   updateDropdowns();
 }
 
 function handleTrxCategoryChange() {
   let val = document.getElementById("trxCategory").value;
   let customCat = document.getElementById("customTrxCategory");
+  let customCatWrap = document.getElementById("trxCustomCatWrap");
   let subCatSel = document.getElementById("trxSubCategory");
+  let subCatWrap = document.getElementById("trxSubCatWrap");
   
   if (val === 'Lainnya') {
-    customCat.style.display = 'block';
-    subCatSel.style.display = 'none';
+    if (customCat) customCat.style.display = 'block';
+    if (customCatWrap) customCatWrap.style.display = 'flex';
+    if (subCatSel) subCatSel.style.display = 'none';
+    if (subCatWrap) subCatWrap.style.display = 'none';
   } else {
-    customCat.style.display = 'none';
+    if (customCat) customCat.style.display = 'none';
+    if (customCatWrap) customCatWrap.style.display = 'none';
     let type = document.getElementById("type").value;
     if(type === 'expense') {
         let trxDate = document.getElementById("date").value || defaultYM;
@@ -32,12 +49,19 @@ function handleTrxCategoryChange() {
         let budget = getBudgetsFor(ym).find(b => b.category === val);
         
         if (budget && budget.subBudgets && budget.subBudgets.length > 0) {
-            const subOpts = ['<option value="">-- Pilih Sub Kategori (Opsional) --</option>'];
+            const subOpts = ['<option value="">-- Tanpa Sub Kategori --</option>'];
             budget.subBudgets.forEach(sub => { subOpts.push(`<option value="${escapeHtml(sub.name)}">${escapeHtml(sub.name)}</option>`); });
             subCatSel.innerHTML = subOpts.join('');
             subCatSel.style.display = 'block';
-        } else { subCatSel.style.display = 'none'; subCatSel.value = ''; }
-    } else { subCatSel.style.display = 'none'; subCatSel.value = ''; }
+            if (subCatWrap) subCatWrap.style.display = 'flex';
+        } else {
+            subCatSel.style.display = 'none'; subCatSel.value = '';
+            if (subCatWrap) subCatWrap.style.display = 'none';
+        }
+    } else {
+        subCatSel.style.display = 'none'; subCatSel.value = '';
+        if (subCatWrap) subCatWrap.style.display = 'none';
+    }
   }
 }
 
@@ -223,7 +247,7 @@ function saveSourceSelection() {
 
 function closeSourceModal() { document.getElementById("sourceModal").style.display = "none"; }
 
-function addTransaction(){
+async function addTransaction(){
   let amountVal = parseRupiahInput(document.getElementById("amount").value);
   let desc = document.getElementById("desc").value.trim();
   let date = document.getElementById("date").value || new Date().toISOString().split('T')[0];
@@ -244,9 +268,22 @@ function addTransaction(){
   walletIdx = parseInt(walletIdx, 10);
 
   let trxYM = date.substring(0, 7);
-  if(!assetsData[trxYM]) return alert("Aset di bulan " + trxYM + " masih kosong. Buka menu Aset Portofolio, pilih bulan tersebut, lalu salin asetnya dulu bro!");
+  if(!assetsData[trxYM] || assetsData[trxYM].length === 0) {
+    const prevMonths = Object.keys(assetsData).sort().filter(m => m < trxYM && (assetsData[m] || []).length > 0);
+    if (prevMonths.length > 0) {
+      const lastM = prevMonths[prevMonths.length - 1];
+      const ok = await modernConfirm(`Aset ${trxYM} Masih Kosong`, `Salin aset dari ${lastM} ke ${trxYM} dulu biar saldo bisa langsung terhubung?`, 'Salin Aset');
+      if (ok) {
+        assetsData[trxYM] = JSON.parse(JSON.stringify(assetsData[lastM]));
+        save(); update();
+      }
+      return;
+    }
+    return alert("Aset di bulan " + trxYM + " masih kosong. Buka menu Aset, tambah rekening dulu bro!");
+  }
   
   let trxAssets = assetsData[trxYM];
+  let targetWalletName = null;
 
   if(type === "income") {
     trxAssets[walletIdx].value += amountVal;
@@ -259,12 +296,14 @@ function addTransaction(){
     if(trxAssets[walletIdx].value < amountVal) return alert("Saldo kas ga cukup!");
     trxAssets[walletIdx].value -= amountVal;
     trxAssets[assetIdx].value += amountVal;
+    targetWalletName = trxAssets[assetIdx].name;
   } else if(type === "jual_aset") {
     if(assetIdxRaw === "") return alert("Pilih aset yg dijual!");
     let assetIdx = parseInt(assetIdxRaw, 10);
     if(trxAssets[assetIdx].value < amountVal) return alert("Nominal penjualan melebihi nilai aset!");
     trxAssets[assetIdx].value -= amountVal;
     trxAssets[walletIdx].value += amountVal;
+    targetWalletName = trxAssets[assetIdx].name;
   } else if(type === "transfer") {
     if(assetIdxRaw === "") return alert("Pilih rekening tujuan bro!");
     let assetIdx = parseInt(assetIdxRaw, 10);
@@ -272,10 +311,13 @@ function addTransaction(){
     if(trxAssets[walletIdx].value < amountVal) return alert("Saldo ga cukup buat transfer!");
     trxAssets[walletIdx].value -= amountVal;
     trxAssets[assetIdx].value += amountVal;
+    targetWalletName = trxAssets[assetIdx].name;
   }
 
   let finalCategory = (type === 'expense' || type === 'income') ? category : null;
-  transactions.push({ id: Date.now(), amount: amountVal, desc, date, type, walletName: trxAssets[walletIdx].name, category: finalCategory, subCategory: subCategory });
+  const newTrx = { id: Date.now(), amount: amountVal, desc, date, type, walletName: trxAssets[walletIdx].name, category: finalCategory, subCategory: subCategory };
+  if (targetWalletName) newTrx.targetWalletName = targetWalletName;
+  transactions.push(newTrx);
   
   document.getElementById("amount").value = "";
   document.getElementById("desc").value = "";
@@ -289,8 +331,49 @@ function addTransaction(){
 }
 
 async function deleteTransaction(index) {
-  const ok = await modernConfirm("Hapus Transaksi?", "Catatan transaksi ini akan dihapus (saldo aset disesuaikan manual jika perlu).");
-  if (ok) { transactions.splice(index, 1); save(); update(); }
+  const trx = transactions[index];
+  if (!trx) return;
+  const ok = await modernConfirm(
+    "Hapus Transaksi?",
+    `"${trx.desc}" (${formatRp(trx.amount)}) akan dihapus dan saldo rekening terkait otomatis dikembalikan.`,
+    "Ya, Hapus & Kembalikan Saldo"
+  );
+  if (!ok) return;
+
+  // Rollback saldo aset di bulan transaksi
+  const trxYM = (trx.date || '').substring(0, 7);
+  const mAssets = assetsData[trxYM];
+  if (Array.isArray(mAssets)) {
+    const src = mAssets.find(a => a.name === trx.walletName);
+    const tgt = trx.targetWalletName ? mAssets.find(a => a.name === trx.targetWalletName) : null;
+    if (trx.type === 'income' && src) src.value = Math.max(0, src.value - trx.amount);
+    else if (trx.type === 'expense' && src) src.value += trx.amount;
+    else if (trx.type === 'beli_aset') {
+      if (src) src.value += trx.amount;
+      if (tgt) tgt.value = Math.max(0, tgt.value - trx.amount);
+    } else if (trx.type === 'jual_aset') {
+      if (src) src.value = Math.max(0, src.value - trx.amount);
+      if (tgt) tgt.value += trx.amount;
+    } else if (trx.type === 'transfer') {
+      if (src) src.value += trx.amount;
+      if (tgt) tgt.value = Math.max(0, tgt.value - trx.amount);
+    }
+  }
+
+  // Kembalikan sisa hutang jika transaksi berasal dari Bayar Cicilan
+  if (trx.debtId !== undefined) {
+    const d = debts.find(x => (x.id !== undefined && x.id === trx.debtId));
+    if (d) d.remaining = Math.min(d.total, d.remaining + trx.amount);
+  }
+
+  transactions.splice(index, 1);
+  save(); update();
+  if (typeof showSaveToast === 'function') showSaveToast('success', 'Transaksi dihapus & saldo dikembalikan.');
+}
+
+function toggleTrxShowAll() {
+  window.trxShowAllMonths = !window.trxShowAllMonths;
+  update();
 }
 
 function addBudget() {
@@ -299,8 +382,8 @@ function addBudget() {
     cat = document.getElementById("customBudgetCategory").value;
     if (!cat) return alert("Isi nama kategori barunya bro!");
   }
-  let amount = parseInt(document.getElementById("budgetAmount").value);
-  if(!amount || isNaN(amount)) return alert("Isi nominal budget maksimal bro!");
+  let amount = parseRupiahInput(document.getElementById("budgetAmount").value);
+  if(!amount || amount <= 0) return alert("Isi nominal budget maksimal bro!");
   
   let budgetYM = document.getElementById("budgetMonthFilter") ? document.getElementById("budgetMonthFilter").value : defaultYM;
   if(!budgetYM) budgetYM = defaultYM;
@@ -321,18 +404,40 @@ async function deleteBudget(ym, index) {
   if (await modernConfirm("Hapus Anggaran?", "Anggaran untuk kategori ini akan dihapus.")) { budgetsData[ym].splice(index, 1); save(); update(); }
 }
 
-function addSubBudget(ym, index) {
-  let name = prompt("Nama Sub Kategori (misal: Makan, Bensin):");
-  if(!name || name.trim() === "") return;
-  let amountInput = prompt(`Nominal budget maksimal untuk '${name}' (Rp):`);
-  let amount = parseInt(amountInput ? amountInput.replace(/\./g, '').replace(/,/g, '') : 0);
-  if(isNaN(amount) || amount <= 0) return alert("Nominal tidak valid!");
-  
-  if(!budgetsData[ym][index].subBudgets) budgetsData[ym][index].subBudgets = [];
-  let currentSubTotal = budgetsData[ym][index].subBudgets.reduce((acc, curr) => acc + curr.amount, 0);
-  if(currentSubTotal + amount > budgetsData[ym][index].amount) return alert(`Gagal! Total Sub-Budget (${formatRp(currentSubTotal + amount)}) melebihi Batas Maksimal Kategori Utama (${formatRp(budgetsData[ym][index].amount)}).`);
+async function addSubBudget(ym, index) {
+  const parent = budgetsData[ym] && budgetsData[ym][index];
+  if (!parent) return;
+  if (!parent.subBudgets) parent.subBudgets = [];
+  const currentSubTotal = parent.subBudgets.reduce((acc, curr) => acc + curr.amount, 0);
+  const sisa = Math.max(0, parent.amount - currentSubTotal);
 
-  budgetsData[ym][index].subBudgets.push({name: name.trim(), amount: amount});
+  const res = await Swal.fire({
+    titleText: `Tambah Sub-Budget (${parent.category})`,
+    html: `
+      <div style="font-size:0.8rem; color:var(--muted); margin-bottom:12px;">Sisa kuota kategori utama: <strong>${formatRp(sisa)}</strong></div>
+      <div style="text-align:left; font-size:0.74rem; font-weight:700; color:var(--muted); margin-bottom:4px; text-transform:uppercase;">Nama Sub Kategori</div>
+      <input id="swal-sbud-name" class="swal2-custom-input" style="width:100%; box-sizing:border-box; margin-bottom:12px;" placeholder="Misal: Makan, Bensin">
+      <div style="text-align:left; font-size:0.74rem; font-weight:700; color:var(--muted); margin-bottom:4px; text-transform:uppercase;">Batas Maksimal (Rp)</div>
+      <input id="swal-sbud-amt" type="text" inputmode="numeric" class="swal2-custom-input" style="width:100%; box-sizing:border-box;" placeholder="Contoh: 500.000" oninput="formatRupiahInput(this)">
+    `,
+    showCancelButton: true,
+    confirmButtonText: 'Tambah',
+    cancelButtonText: 'Batal',
+    confirmButtonColor: '#0f2942',
+    customClass: { popup: 'swal2-custom-popup' },
+    preConfirm: () => {
+      const name = document.getElementById('swal-sbud-name').value.trim();
+      const amount = parseRupiahInput(document.getElementById('swal-sbud-amt').value);
+      if (!name || amount <= 0) { Swal.showValidationMessage('Nama & nominal wajib valid!'); return false; }
+      if (currentSubTotal + amount > parent.amount) {
+        Swal.showValidationMessage(`Melebihi batas kategori utama (${formatRp(parent.amount)})!`);
+        return false;
+      }
+      return { name, amount };
+    }
+  });
+  if (!res.isConfirmed) return;
+  parent.subBudgets.push({ name: res.value.name, amount: res.value.amount });
   save(); update();
 }
 
@@ -427,27 +532,43 @@ function addAsset(){
   save(); update();
 }
 
-function updateStockValue(i) {
+async function updateStockValue(i) {
   let assetYM = document.getElementById("assetMonthFilter") ? document.getElementById("assetMonthFilter").value : defaultYM;
   if(!assetYM) assetYM = defaultYM;
   let curAssets = assetsData[assetYM];
   let asset = curAssets[i];
-  
-  if (asset.type === 'saham' && asset.lot) {
-      let currentPrice = asset.value / (asset.lot * 100);
-      let newPrice = prompt(`Update harga saham ${asset.name} (per lembar).\n\nHarga saat ini: Rp ${currentPrice}\nLot dimiliki: ${asset.lot} lot\nAvg beli: Rp ${asset.avg || 0}`, currentPrice);
-      if (newPrice === null || newPrice.trim() === "") return;
-      newPrice = parseFloat(newPrice.replace(/,/g, '.'));
-      if (isNaN(newPrice) || newPrice < 0) return alert("Harga gak valid bro!");
-      asset.value = newPrice * asset.lot * 100;
-  } else {
-      let newVal = prompt(`Update nominal terbaru untuk ${asset.name} (Rp):`, asset.value);
-      if (newVal === null || newVal.trim() === "") return;
-      newVal = parseFloat(newVal.replace(/,/g, '.'));
-      if (isNaN(newVal) || newVal < 0) return alert("Nominal gak valid bro!");
-      asset.value = newVal;
-  }
+  if (!asset) return;
+
+  const isStock = asset.type === 'saham' && asset.lot;
+  const currentNum = isStock ? Math.round(asset.value / (asset.lot * 100)) : Math.round(asset.value);
+  const label = isStock
+    ? `Harga saham per lembar (${asset.lot} lot · Avg ${formatRp(asset.avg || 0)})`
+    : `Nominal / saldo terbaru (Rp)`;
+
+  const { value } = await Swal.fire({
+    titleText: `Update ${asset.name}`,
+    html: `
+      <div style="text-align:left; font-size:0.78rem; font-weight:700; color:var(--muted); margin-bottom:6px; text-transform:uppercase;">${escapeHtml(label)}</div>
+      <input id="swal-asset-val" type="text" inputmode="numeric" class="swal2-custom-input" style="width:100%; box-sizing:border-box;" value="${currentNum.toLocaleString('id-ID')}" oninput="formatRupiahInput(this)">
+    `,
+    showCancelButton: true,
+    confirmButtonText: 'Simpan',
+    cancelButtonText: 'Batal',
+    confirmButtonColor: '#0f2942',
+    customClass: { popup: 'swal2-custom-popup' },
+    preConfirm: () => {
+      const parsed = parseRupiahInput(document.getElementById('swal-asset-val').value);
+      if (isNaN(parsed) || parsed < 0) {
+        Swal.showValidationMessage('Nominal tidak valid!');
+        return false;
+      }
+      return parsed;
+    }
+  });
+  if (value === undefined) return;
+  asset.value = isStock ? (value * asset.lot * 100) : value;
   save(); update();
+  if (typeof showSaveToast === 'function') showSaveToast('success', `${asset.name} diperbarui!`);
 }
 
 async function deleteAsset(index) { 
@@ -458,32 +579,33 @@ async function deleteAsset(index) {
     save(); update(); 
   } 
 }
-window.inlineEditStock = (i, field) => {
-  let filterEl = document.getElementById("assetMonthFilter");
-  let ym = filterEl ? filterEl.value : defaultYM;
-  let a = assetsData[ym][i];
-  
-  if (field === 'lot') {
-    let n = prompt("Edit Jumlah Lot untuk " + a.name + ":", a.lot);
-    if (n) {
-      n = parseInt(n.replace(/\D/g,''));
-      if (!isNaN(n) && n > 0) {
-        let curPrice = a.value / (a.lot * 100); // Ambil harga pasar saat ini per lembar
-        a.lot = n;
-        a.value = curPrice * n * 100; // Sesuaikan total saldo berdasarkan lot baru
-        save(); update();
-      }
-    }
-  } else if (field === 'avg') {
-    let n = prompt("Edit Average Harga Beli (Rp) untuk " + a.name + ":", a.avg);
-    if (n) {
-      n = parseFloat(n.replace(/,/g,'.'));
-      if (!isNaN(n) && n > 0) {
-        a.avg = n;
-        save(); update();
-      }
-    }
-  }
+window.inlineEditStock = async (i, field) => {
+  let filterEl = document.getElementById("assetMonthFilter");
+  let ym = filterEl ? filterEl.value : defaultYM;
+  let a = assetsData[ym] && assetsData[ym][i];
+  if (!a) return;
+  
+  if (field === 'lot') {
+    let n = await modernPrompt(`Edit Jumlah Lot — ${a.name}`, a.lot, 'number');
+    if (n !== undefined && n !== null) {
+      n = parseInt(String(n).replace(/\D/g, ''), 10);
+      if (!isNaN(n) && n > 0) {
+        let curPrice = a.value / (a.lot * 100);
+        a.lot = n;
+        a.value = curPrice * n * 100;
+        save(); update();
+      }
+    }
+  } else if (field === 'avg') {
+    let n = await modernPrompt(`Edit Avg Harga Beli (Rp) — ${a.name}`, a.avg, 'number');
+    if (n !== undefined && n !== null) {
+      n = parseFloat(String(n).replace(/,/g, '.'));
+      if (!isNaN(n) && n > 0) {
+        a.avg = n;
+        save(); update();
+      }
+    }
+  }
 };
 
 function copyPreviousMonthAssets() {
@@ -499,9 +621,9 @@ function copyPreviousMonthAssets() {
 }
 
 function addGoal(){
-  let name = document.getElementById("goalName").value; 
-  let target = parseInt(document.getElementById("goalValue").value);
-  if(!name || isNaN(target)) return alert("Isi nama dan nominal target!");
+  let name = document.getElementById("goalName").value.trim(); 
+  let target = parseRupiahInput(document.getElementById("goalValue").value);
+  if(!name || target <= 0) return alert("Isi nama dan nominal target (> 0)!");
   
   goals.push({name, target, source: tempSelectedSources}); 
   document.getElementById("goalName").value = "";
@@ -513,67 +635,145 @@ function addGoal(){
 
 function editGoalSource(i) { openSourceModal('edit', i); }
 
-function editGoal(i) {
-  let newName = prompt("Ubah nama target:", goals[i].name); if (!newName) return;
-  let newTarget = parseInt(prompt(`Ubah nominal target (Rp):`, goals[i].target));
-  if (isNaN(newTarget) || newTarget <= 0) return alert("Nominal gak valid!");
-  goals[i].name = newName; goals[i].target = newTarget;
-  save(); update();
+async function editGoal(i) {
+  const g = goals[i];
+  if (!g) return;
+  const res = await Swal.fire({
+    titleText: 'Edit Target & Impian',
+    html: `
+      <div style="text-align:left; font-size:0.75rem; font-weight:700; color:var(--muted); margin-bottom:5px; text-transform:uppercase;">Nama Target</div>
+      <input id="swal-goal-name" type="text" class="swal2-custom-input" style="width:100%; box-sizing:border-box; margin-bottom:14px;" value="${escapeHtml(g.name)}">
+      <div style="text-align:left; font-size:0.75rem; font-weight:700; color:var(--muted); margin-bottom:5px; text-transform:uppercase;">Nominal Target (Rp)</div>
+      <input id="swal-goal-target" type="text" inputmode="numeric" class="swal2-custom-input" style="width:100%; box-sizing:border-box; margin-bottom:12px;" value="${Number(g.target || 0).toLocaleString('id-ID')}" oninput="formatRupiahInput(this)">
+      <button type="button" onclick="Swal.close(); setTimeout(()=>openSourceModal('edit', ${i}), 100);" style="width:100%; padding:10px; border-radius:10px; border:1px solid var(--border); background:var(--surface-alt); color:var(--primary); font-weight:700; font-size:0.84rem; cursor:pointer;">
+        <i class="fas fa-layer-group"></i> Ubah Sumber Dana Target
+      </button>
+    `,
+    showCancelButton: true,
+    confirmButtonText: 'Simpan',
+    cancelButtonText: 'Batal',
+    confirmButtonColor: '#0f2942',
+    customClass: { popup: 'swal2-custom-popup' },
+    preConfirm: () => {
+      const name = document.getElementById('swal-goal-name').value.trim();
+      const target = parseRupiahInput(document.getElementById('swal-goal-target').value);
+      if (!name || target <= 0) { Swal.showValidationMessage('Nama & nominal target wajib valid!'); return false; }
+      return { name, target };
+    }
+  });
+  if (res.isConfirmed) {
+    goals[i].name = res.value.name;
+    goals[i].target = res.value.target;
+    save(); update();
+  }
 }
 
 async function deleteGoal(index) { if (await modernConfirm("Hapus Target?", "Target impian ini akan dihapus.")) { goals.splice(index, 1); save(); update(); } }
 
 function addDebt(){
-  let name = document.getElementById("debtName").value; 
-  let amountVal = parseInt(document.getElementById("debtAmount").value);
+  let name = document.getElementById("debtName").value.trim(); 
+  let amountVal = parseRupiahInput(document.getElementById("debtAmount").value);
   let date = document.getElementById("debtDate").value || new Date().toISOString().split('T')[0];
   
-  if(!name || isNaN(amountVal)) return alert("Isi nama dan nominal hutang!");
-  debts.push({name, total:amountVal, remaining:amountVal, date});
+  if(!name || amountVal <= 0) return alert("Isi nama dan nominal hutang (> 0)!");
+  debts.push({id: Date.now(), name, total: amountVal, remaining: amountVal, date});
   document.getElementById("debtName").value = "";
   document.getElementById("debtAmount").value = "";
   save(); update();
 }
 
-function editDebt(i) {
-  let newName = prompt("Ubah nama hutang:", debts[i].name); if (!newName) return;
-  let newTotal = parseInt(prompt(`Ubah total pinjaman (Rp):`, debts[i].total));
-  if (isNaN(newTotal) || newTotal < 0) return alert("Nominal gak valid!");
-  let sudahDibayar = debts[i].total - debts[i].remaining;
-  let newRemaining = newTotal - sudahDibayar;
-  if (newRemaining < 0) newRemaining = 0; 
-  debts[i].name = newName; debts[i].total = newTotal; debts[i].remaining = newRemaining;
-  save(); update();
+async function editDebt(i) {
+  const d = debts[i];
+  if (!d) return;
+  const res = await Swal.fire({
+    titleText: 'Edit Hutang / Cicilan',
+    html: `
+      <div style="text-align:left; font-size:0.75rem; font-weight:700; color:var(--muted); margin-bottom:5px; text-transform:uppercase;">Nama Tagihan</div>
+      <input id="swal-debt-name" type="text" class="swal2-custom-input" style="width:100%; box-sizing:border-box; margin-bottom:14px;" value="${escapeHtml(d.name)}">
+      <div style="text-align:left; font-size:0.75rem; font-weight:700; color:var(--muted); margin-bottom:5px; text-transform:uppercase;">Total Pinjaman (Rp)</div>
+      <input id="swal-debt-total" type="text" inputmode="numeric" class="swal2-custom-input" style="width:100%; box-sizing:border-box; margin-bottom:14px;" value="${Number(d.total || 0).toLocaleString('id-ID')}" oninput="formatRupiahInput(this)">
+      <div style="text-align:left; font-size:0.75rem; font-weight:700; color:var(--muted); margin-bottom:5px; text-transform:uppercase;">Tanggal Jatuh Tempo</div>
+      <input id="swal-debt-date" type="date" class="swal2-custom-input" style="width:100%; box-sizing:border-box;" value="${escapeHtml(d.date || '')}">
+    `,
+    showCancelButton: true,
+    confirmButtonText: 'Simpan',
+    cancelButtonText: 'Batal',
+    confirmButtonColor: '#0f2942',
+    customClass: { popup: 'swal2-custom-popup' },
+    preConfirm: () => {
+      const name = document.getElementById('swal-debt-name').value.trim();
+      const total = parseRupiahInput(document.getElementById('swal-debt-total').value);
+      const date = document.getElementById('swal-debt-date').value || d.date;
+      if (!name || total < 0) { Swal.showValidationMessage('Data tidak valid!'); return false; }
+      return { name, total, date };
+    }
+  });
+  if (res.isConfirmed) {
+    let sudahDibayar = d.total - d.remaining;
+    let newRemaining = Math.max(0, res.value.total - sudahDibayar);
+    d.name = res.value.name;
+    d.total = res.value.total;
+    d.remaining = newRemaining;
+    d.date = res.value.date;
+    save(); update();
+  }
 }
 
-function payDebt(i){
+async function payDebt(i){
+  const d = debts[i];
+  if (!d) return;
+  if (!d.id) d.id = Date.now();
   let currentMonthAssets = getAssetsFor(defaultYM);
-  let reks = currentMonthAssets.map((a, idx) => a.type === 'rekening' ? {idx, name: a.name, val: a.value} : null).filter(x => x);
-  if (reks.length === 0) return alert("Bikin aset jenis 'Rekening Bank / RDN' dulu bro buat sumber dana bayar cicilan!");
-  
-  let bayarInput = prompt(`Sisa hutang ${debts[i].name} = ${formatRp(debts[i].remaining)}.\nMau bayar berapa?`);
-  if(!bayarInput) return;
-  let bayar = parseInt(bayarInput.replace(/\./g, '').replace(/,/g, ''));
-  if(isNaN(bayar)) return alert("Nominal nggak valid bro!");
-  if(bayar > debts[i].remaining) bayar = debts[i].remaining;
+  let reks = currentMonthAssets.map((a, idx) => a.type === 'rekening' ? {idx, name: a.name, val: a.value} : null).filter(Boolean);
+  if (reks.length === 0) return alert("Tambah rekening di menu Aset dulu buat sumber dana bayar cicilan!");
 
-  let rekOptions = reks.map((r, index) => `${index + 1}. ${r.name} (Saldo: ${formatRp(r.val)})`).join("\n");
-  let rekChoice = prompt(`Pilih sumber dana (masukkan angkanya aja):\n${rekOptions}`, "1");
-  if(rekChoice === null) return; 
-  rekChoice = parseInt(rekChoice);
-  if(isNaN(rekChoice) || rekChoice < 1 || rekChoice > reks.length) return alert("Pilihan rekening gak valid bro!");
+  const optsHtml = reks.map(r => `<option value="${r.idx}">${escapeHtml(r.name)} (${formatRp(r.val)})</option>`).join('');
+  const res = await Swal.fire({
+    titleText: `Bayar: ${d.name}`,
+    html: `
+      <div style="font-size:0.84rem; color:var(--muted); margin-bottom:14px;">Sisa tagihan saat ini: <strong style="color:var(--danger);">${formatRp(d.remaining)}</strong></div>
+      <div style="text-align:left; font-size:0.75rem; font-weight:700; color:var(--muted); margin-bottom:5px; text-transform:uppercase;">Nominal Bayar (Rp)</div>
+      <input id="swal-pay-amt" type="text" inputmode="numeric" class="swal2-custom-input" style="width:100%; box-sizing:border-box; margin-bottom:14px;" placeholder="Masukkan nominal..." oninput="formatRupiahInput(this)">
+      <div style="text-align:left; font-size:0.75rem; font-weight:700; color:var(--muted); margin-bottom:5px; text-transform:uppercase;">Sumber Dana Rekening</div>
+      <select id="swal-pay-wallet" class="swal2-custom-input" style="width:100%; box-sizing:border-box; font-size:0.95rem;">${optsHtml}</select>
+    `,
+    showCancelButton: true,
+    confirmButtonText: '<i class="fas fa-check"></i> Bayar Sekarang',
+    cancelButtonText: 'Batal',
+    confirmButtonColor: '#059669',
+    customClass: { popup: 'swal2-custom-popup' },
+    preConfirm: () => {
+      let bayar = parseRupiahInput(document.getElementById('swal-pay-amt').value);
+      const selectedRekIdx = parseInt(document.getElementById('swal-pay-wallet').value, 10);
+      if (bayar <= 0) { Swal.showValidationMessage('Masukkan nominal lebih dari Rp 0!'); return false; }
+      if (bayar > d.remaining) bayar = d.remaining;
+      if (currentMonthAssets[selectedRekIdx].value < bayar) {
+        Swal.showValidationMessage(`Saldo ${currentMonthAssets[selectedRekIdx].name} tidak cukup!`);
+        return false;
+      }
+      return { bayar, selectedRekIdx };
+    }
+  });
+  if (!res.isConfirmed) return;
 
-  let selectedRekIdx = reks[rekChoice - 1].idx;
-  if(currentMonthAssets[selectedRekIdx].value < bayar) return alert(`Waduh, saldo di ${currentMonthAssets[selectedRekIdx].name} ga cukup buat bayar!`);
-
+  const { bayar, selectedRekIdx } = res.value;
   currentMonthAssets[selectedRekIdx].value -= bayar;
-  debts[i].remaining -= bayar;
-  if(debts[i].remaining < 0) debts[i].remaining = 0;
+  d.remaining = Math.max(0, d.remaining - bayar);
 
-  transactions.push({ id: Date.now(), amount: bayar, desc: "Bayar Cicilan: " + debts[i].name, date: new Date().toISOString().split('T')[0], type: "expense", walletName: currentMonthAssets[selectedRekIdx].name, category: "Cicilan / Tagihan" });
+  transactions.push({
+    id: Date.now(),
+    debtId: d.id,
+    amount: bayar,
+    desc: "Bayar Cicilan: " + d.name,
+    date: new Date().toISOString().split('T')[0],
+    type: "expense",
+    walletName: currentMonthAssets[selectedRekIdx].name,
+    category: "Cicilan / Tagihan"
+  });
 
-  alert(`Sukses! Saldo ${currentMonthAssets[selectedRekIdx].name} otomatis terpotong Rp ${bayar.toLocaleString('id-ID')}.`);
   save(); update();
+  if (typeof showSaveToast === 'function') showSaveToast('success', `Cicilan ${d.name} terbayar ${formatRp(bayar)}!`);
+  else alert(`Sukses! Saldo ${currentMonthAssets[selectedRekIdx].name} terpotong ${formatRp(bayar)}.`);
 }
 
 async function deleteDebt(index) { if (await modernConfirm("Hapus Hutang?", "Catatan hutang ini akan dihapus.")) { debts.splice(index, 1); save(); update(); } }

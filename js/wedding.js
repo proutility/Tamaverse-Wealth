@@ -23,11 +23,11 @@ function switchWedTab(tabName) {
 }
 
 function addWedBudget() {
-    let name = document.getElementById('wedBudgetItem').value;
-    let target = parseInt(document.getElementById('wedBudgetTarget').value);
-    let notes = document.getElementById('wedBudgetNotes').value;
+    let name = document.getElementById('wedBudgetItem').value.trim();
+    let target = parseRupiahInput(document.getElementById('wedBudgetTarget').value);
+    let notes = document.getElementById('wedBudgetNotes').value.trim();
     
-    if(!name || isNaN(target)) return alert("Isi nama item dan alokasi budgetnya bro!");
+    if(!name || target <= 0) return alert("Isi nama item dan alokasi budgetnya (> 0) bro!");
     
     let wedGoal = goals.find(g => g.name.toLowerCase().includes('nikah') || g.name.toLowerCase().includes('wedding'));
     let maxBudget = wedGoal ? wedGoal.target : 0;
@@ -35,7 +35,7 @@ function addWedBudget() {
     if (maxBudget > 0) {
         let currentTotalTarget = weddingData.budget.reduce((sum, b) => sum + b.target, 0);
         if (currentTotalTarget + target > maxBudget) {
-            return alert(`Gagal! Total target item (${formatRp(currentTotalTarget + target)}) melebihi Patokan Maksimal (${formatRp(maxBudget)}) bro! Naikkan dulu target di menu Impian.`);
+            return alert(`Gagal! Total target item (${formatRp(currentTotalTarget + target)}) melebihi Patokan Maksimal (${formatRp(maxBudget)}) bro! Naikkan dulu target di menu Target.`);
         }
     }
     
@@ -47,16 +47,70 @@ function addWedBudget() {
     save(); renderWedding();
 }
 
-function updateWedBudgetReal(id) {
+async function promptWeddingRealModal(labelName, currentReal) {
+    const curAssets = getAssetsFor(defaultYM);
+    const reks = curAssets.map((a, idx) => a.type === 'rekening' ? {idx, name: a.name, val: a.value} : null).filter(Boolean);
+    const walletOpts = reks.map(r => `<option value="${r.idx}">${escapeHtml(r.name)} (${formatRp(r.val)})</option>`).join('');
+    const walletBlock = reks.length > 0 ? `
+        <label style="display:flex; align-items:center; gap:8px; margin-top:14px; font-size:0.84rem; font-weight:600; color:var(--text); cursor:pointer; text-align:left;">
+            <input id="swal-wed-sync" type="checkbox" style="width:16px; height:16px; flex:none;" onchange="document.getElementById('swal-wed-wallet-wrap').style.display=this.checked?'block':'none';">
+            Catat selisihnya ke Mutasi &amp; potong saldo
+        </label>
+        <div id="swal-wed-wallet-wrap" style="display:none; margin-top:8px;">
+            <select id="swal-wed-wallet" class="swal2-custom-input" style="width:100%; box-sizing:border-box; font-size:0.9rem;">${walletOpts}</select>
+        </div>
+    ` : '';
+
+    const res = await Swal.fire({
+        titleText: `Realisasi: ${labelName}`,
+        html: `
+            <div style="text-align:left; font-size:0.74rem; font-weight:700; color:var(--muted); margin-bottom:5px; text-transform:uppercase;">Total Realisasi Saat Ini (Rp)</div>
+            <input id="swal-wed-real" type="text" inputmode="numeric" class="swal2-custom-input" style="width:100%; box-sizing:border-box;" value="${Number(currentReal || 0).toLocaleString('id-ID')}" oninput="formatRupiahInput(this)">
+            ${walletBlock}
+        `,
+        showCancelButton: true,
+        confirmButtonText: 'Simpan',
+        cancelButtonText: 'Batal',
+        confirmButtonColor: '#0f2942',
+        customClass: { popup: 'swal2-custom-popup' },
+        preConfirm: () => {
+            const newReal = parseRupiahInput(document.getElementById('swal-wed-real').value);
+            if (isNaN(newReal) || newReal < 0) { Swal.showValidationMessage('Nominal tidak valid!'); return false; }
+            const syncCb = document.getElementById('swal-wed-sync');
+            const doSync = syncCb ? syncCb.checked : false;
+            const walletIdx = doSync ? parseInt(document.getElementById('swal-wed-wallet').value, 10) : -1;
+            const diff = newReal - (currentReal || 0);
+            if (doSync && diff > 0 && curAssets[walletIdx] && curAssets[walletIdx].value < diff) {
+                Swal.showValidationMessage(`Saldo ${curAssets[walletIdx].name} tidak cukup untuk selisih ${formatRp(diff)}!`);
+                return false;
+            }
+            return { newReal, doSync, walletIdx, diff };
+        }
+    });
+    if (!res.isConfirmed) return null;
+    if (res.value.doSync && res.value.diff > 0 && curAssets[res.value.walletIdx]) {
+        curAssets[res.value.walletIdx].value -= res.value.diff;
+        transactions.push({
+            id: Date.now(),
+            amount: res.value.diff,
+            desc: `Wedding: ${labelName}`,
+            date: new Date().toISOString().split('T')[0],
+            type: 'expense',
+            walletName: curAssets[res.value.walletIdx].name,
+            category: 'Wedding'
+        });
+    }
+    return res.value.newReal;
+}
+
+async function updateWedBudgetReal(id) {
     let item = weddingData.budget.find(b => b.id === id);
+    if (!item) return;
     if (item.subItems && item.subItems.length > 0) return alert("Realisasi dihitung otomatis dari total Sub-Item bro! Update realisasi di masing-masing sub-item ya.");
-    let newReal = prompt(`Update Realisasi Biaya untuk ${item.name} (Rp):`, item.real);
-    if(newReal === null || newReal.trim() === "") return;
-    newReal = parseInt(newReal.replace(/\./g, '').replace(/,/g, ''));
-    if(isNaN(newReal)) return alert("Nominal nggak valid bro!");
-    
+    const newReal = await promptWeddingRealModal(item.name, item.real);
+    if (newReal === null) return;
     item.real = newReal;
-    save(); renderWedding();
+    save(); renderWedding(); update();
 }
 
 async function deleteWedBudget(id) {
@@ -66,36 +120,56 @@ async function deleteWedBudget(id) {
     }
 }
 
-function addWedSubItem(id) {
+async function addWedSubItem(id) {
     let item = weddingData.budget.find(b => b.id === id);
-    let name = prompt("Nama Sub Item (misal: Cincin Cowo):");
-    if(!name || name.trim() === "") return;
-    
-    let amountInput = prompt(`Alokasi target untuk '${name}' (Rp):`);
-    let amount = parseInt(amountInput ? amountInput.replace(/\./g, '').replace(/,/g, '') : 0);
-    if(isNaN(amount) || amount <= 0) return alert("Nominal tidak valid!");
-
+    if (!item) return;
     if(!item.subItems) item.subItems = [];
     let currentSubTotal = item.subItems.reduce((sum, sub) => sum + sub.target, 0);
-    if (currentSubTotal + amount > item.target) {
-        return alert(`Gagal! Total Target Sub-Item (${formatRp(currentSubTotal + amount)}) melebihi Target Induk ${item.name} (${formatRp(item.target)}) bro!`);
-    }
+    let sisa = Math.max(0, item.target - currentSubTotal);
 
-    let notes = prompt(`Keterangan / Link Vendor untuk '${name}' (Boleh dikosongkan):`);
-    item.subItems.push({ id: Date.now(), name: name.trim(), target: amount, real: 0, notes: notes || "" });
+    const res = await Swal.fire({
+        titleText: `Tambah Sub-Item (${item.name})`,
+        html: `
+            <div style="font-size:0.8rem; color:var(--muted); margin-bottom:12px;">Sisa kuota alokasi: <strong>${formatRp(sisa)}</strong></div>
+            <div style="text-align:left; font-size:0.74rem; font-weight:700; color:var(--muted); margin-bottom:4px; text-transform:uppercase;">Nama Sub Item</div>
+            <input id="swal-wsub-name" class="swal2-custom-input" style="width:100%; box-sizing:border-box; margin-bottom:12px;" placeholder="Misal: Cincin Cowo">
+            <div style="text-align:left; font-size:0.74rem; font-weight:700; color:var(--muted); margin-bottom:4px; text-transform:uppercase;">Alokasi Target (Rp)</div>
+            <input id="swal-wsub-amt" type="text" inputmode="numeric" class="swal2-custom-input" style="width:100%; box-sizing:border-box; margin-bottom:12px;" placeholder="Contoh: 3.000.000" oninput="formatRupiahInput(this)">
+            <div style="text-align:left; font-size:0.74rem; font-weight:700; color:var(--muted); margin-bottom:4px; text-transform:uppercase;">Catatan / Link Vendor (Opsional)</div>
+            <input id="swal-wsub-notes" class="swal2-custom-input" style="width:100%; box-sizing:border-box;" placeholder="Link IG / catatan...">
+        `,
+        showCancelButton: true,
+        confirmButtonText: 'Tambah',
+        cancelButtonText: 'Batal',
+        confirmButtonColor: '#0f2942',
+        customClass: { popup: 'swal2-custom-popup' },
+        preConfirm: () => {
+            const name = document.getElementById('swal-wsub-name').value.trim();
+            const amount = parseRupiahInput(document.getElementById('swal-wsub-amt').value);
+            const notes = document.getElementById('swal-wsub-notes').value.trim();
+            if (!name || amount <= 0) { Swal.showValidationMessage('Nama & nominal target wajib valid!'); return false; }
+            if (currentSubTotal + amount > item.target) {
+                Swal.showValidationMessage(`Melebihi target induk ${formatRp(item.target)}!`);
+                return false;
+            }
+            return { name, amount, notes };
+        }
+    });
+    if (!res.isConfirmed) return;
+    item.subItems.push({ id: Date.now(), name: res.value.name, target: res.value.amount, real: 0, notes: res.value.notes });
     save(); renderWedding();
 }
 
-function updateWedSubItemReal(itemId, subId) {
+async function updateWedSubItemReal(itemId, subId) {
     let item = weddingData.budget.find(b => b.id === itemId);
+    if (!item) return;
     let sub = item.subItems.find(s => s.id === subId);
-    let newReal = prompt(`Update Realisasi Biaya untuk ${sub.name} (Rp):`, sub.real || 0);
-    if(newReal === null || newReal.trim() === "") return;
-    newReal = parseInt(newReal.replace(/\./g, '').replace(/,/g, ''));
-    if(isNaN(newReal)) return alert("Nominal nggak valid bro!");
+    if (!sub) return;
+    const newReal = await promptWeddingRealModal(sub.name, sub.real || 0);
+    if (newReal === null) return;
     sub.real = newReal;
     item.real = item.subItems.reduce((acc, curr) => acc + (curr.real || 0), 0);
-    save(); renderWedding();
+    save(); renderWedding(); update();
 }
 
 async function deleteWedSubItem(itemId, subId) {
@@ -107,17 +181,20 @@ async function deleteWedSubItem(itemId, subId) {
     }
 }
 
-function editWedBudgetNotes(id) {
+async function editWedBudgetNotes(id) {
     let item = weddingData.budget.find(b => b.id === id);
-    let newNotes = prompt(`Update Keterangan/Link Vendor untuk ${item.name}:`, item.notes || "");
-    if (newNotes !== null) { item.notes = newNotes; save(); renderWedding(); }
+    if (!item) return;
+    let newNotes = await modernPrompt(`Keterangan / Link — ${item.name}`, item.notes || "", 'text');
+    if (newNotes !== undefined) { item.notes = newNotes.trim(); save(); renderWedding(); }
 }
 
-function editWedSubItemNotes(itemId, subId) {
+async function editWedSubItemNotes(itemId, subId) {
     let item = weddingData.budget.find(b => b.id === itemId);
+    if (!item) return;
     let sub = item.subItems.find(s => s.id === subId);
-    let newNotes = prompt(`Update Keterangan/Link Vendor untuk ${sub.name}:`, sub.notes || "");
-    if (newNotes !== null) { sub.notes = newNotes; save(); renderWedding(); }
+    if (!sub) return;
+    let newNotes = await modernPrompt(`Keterangan / Link — ${sub.name}`, sub.notes || "", 'text');
+    if (newNotes !== undefined) { sub.notes = newNotes.trim(); save(); renderWedding(); }
 }
 
 function addWedVendor() {
@@ -276,17 +353,6 @@ window.deleteVendorItem = function(id, field, index) {
     save(); renderWedding();
     manageVendorField(id, field); 
 };
-window.editWedVendorNotes = function(id) {
-    let vendor = weddingData.vendors.find(v => v.id === id);
-    if (!vendor) return;
-    
-    let newNotes = prompt("Masukkan Plus / Minus untuk " + vendor.name + ":", vendor.plusminus || "");
-    if (newNotes !== null) {
-        vendor.plusminus = newNotes.trim();
-        save();
-        renderWedding();
-    }
-};
 
 function toggleWedVendorStatus(id) {
     let vendor = weddingData.vendors.find(v => v.id === id);
@@ -371,32 +437,41 @@ async function deleteWedGuest(id) {
     if (await modernConfirm("Hapus Tamu?", "Nama tamu ini akan dihapus dari daftar undangan.")) { weddingData.guests = weddingData.guests.filter(g => g.id !== id); save(); renderWedding(); }
 }
 
-function editWedGuest(id) {
+async function editWedGuest(id) {
     let guest = weddingData.guests.find(g => g.id === id);
     if (!guest) return;
-    let newType = prompt("Pindah ke Jenis (Keluarga Pria / Keluarga Wanita / VIP / Reguler):", guest.type || 'Reguler');
-    if (newType === null) return;
-    const validTypes = ['VIP', 'Keluarga Pria', 'Keluarga Wanita', 'Reguler'];
-    if (!validTypes.includes(newType.trim())) return alert("Gagal! Jenis harus: VIP, Keluarga Pria, Keluarga Wanita, atau Reguler.");
-    guest.type = newType.trim();
+    const validTypes = ['Keluarga Pria', 'Keluarga Wanita', 'VIP', 'Reguler'];
+    const opts = validTypes.map(t => `<option value="${t}" ${(guest.type || 'Reguler') === t ? 'selected' : ''}>${t}</option>`).join('');
+    const res = await Swal.fire({
+        titleText: `Pindah Grup — ${guest.name}`,
+        html: `<select id="swal-guest-type" class="swal2-custom-input" style="width:100%; box-sizing:border-box;">${opts}</select>`,
+        showCancelButton: true,
+        confirmButtonText: 'Simpan',
+        cancelButtonText: 'Batal',
+        confirmButtonColor: '#0f2942',
+        customClass: { popup: 'swal2-custom-popup' },
+        preConfirm: () => document.getElementById('swal-guest-type').value
+    });
+    if (!res.isConfirmed) return;
+    guest.type = res.value;
     save(); renderWedding();
 }
 
-function inlineEditGuest(id, field) {
+async function inlineEditGuest(id, field) {
     let guest = weddingData.guests.find(g => g.id === id);
     if (!guest) return;
 
     if (field === 'name') {
-        let newName = prompt("Edit Nama Tamu:", guest.name);
-        if (newName !== null && newName.trim() !== "") { guest.name = newName.trim(); save(); renderWedding(); }
+        let newName = await modernPrompt("Edit Nama Tamu", guest.name, 'text');
+        if (newName !== undefined && newName.trim() !== "") { guest.name = newName.trim(); save(); renderWedding(); }
     } else if (field === 'city') {
-        let newCity = prompt("Edit Kota / Domisili:", guest.city || '-');
-        if (newCity !== null) { guest.city = newCity.trim(); save(); renderWedding(); }
+        let newCity = await modernPrompt("Edit Kota / Domisili", guest.city || '-', 'text');
+        if (newCity !== undefined) { guest.city = newCity.trim(); save(); renderWedding(); }
     } else if (field === 'count') {
-        let newCountStr = prompt(`Edit Jumlah (Pax) untuk ${guest.name}:`, guest.count);
-        if (newCountStr !== null) {
-            let newCount = parseInt(newCountStr);
-            if (!isNaN(newCount) && newCount > 0) { guest.count = newCount; save(); renderWedding(); } 
+        let newCountStr = await modernPrompt(`Edit Jumlah (Pax) — ${guest.name}`, guest.count, 'number');
+        if (newCountStr !== undefined) {
+            let newCount = parseInt(newCountStr, 10);
+            if (!isNaN(newCount) && newCount > 0) { guest.count = newCount; save(); renderWedding(); }
             else alert("Jumlah (Pax) nggak valid bro!");
         }
     }
@@ -642,6 +717,18 @@ function renderWedding() {
         let sortedGuests = [...weddingData.guests];
         if (currentGuestSort === 'name') sortedGuests.sort((a, b) => a.name.localeCompare(b.name));
         else if (currentGuestSort === 'city') sortedGuests.sort((a, b) => (a.city || '').localeCompare(b.city || ''));
+
+        const guestKeyword = (document.getElementById('wedGuestSearch')?.value || '').trim().toLowerCase();
+        if (guestKeyword) {
+            sortedGuests = sortedGuests.filter(g =>
+                String(g.name || '').toLowerCase().includes(guestKeyword) ||
+                String(g.city || '').toLowerCase().includes(guestKeyword)
+            );
+            ['Pria', 'Wanita', 'VIP', 'Reguler'].forEach(k => {
+                const tbl = document.getElementById('wedGuestList' + k);
+                if (tbl) tbl.style.display = 'table';
+            });
+        }
 
         sortedGuests.forEach(g => {
             let gType = g.type || 'Reguler'; let isAttend = g.isAttending !== false;
