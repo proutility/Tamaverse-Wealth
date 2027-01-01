@@ -22,11 +22,16 @@ function update(){
                   ((d.id !== undefined && t.debtId === d.id) || t.desc.toLowerCase().includes(d.name.toLowerCase()))
               );
 
+              let isDeferred = d.startYM && /^\d{4}-\d{2}$/.test(d.startYM) && currentMonthPrefix < d.startYM;
               let tone = 'safe';
               let badgeLabel = 'Terjadwal';
               let iconCls = 'fa-calendar-check';
               if (isPaidThisMonth) {
                   tone = 'paid'; badgeLabel = 'Lunas Bulan Ini'; iconCls = 'fa-check';
+              } else if (isDeferred) {
+                  const [sy, sm] = d.startYM.split('-');
+                  const startLbl = `${monthShort[parseInt(sm, 10) - 1] || sm} ${sy}`;
+                  tone = 'safe'; badgeLabel = `Mulai ${startLbl}`; iconCls = 'fa-calendar-plus';
               } else if (!isNaN(dueDay)) {
                   let diff = dueDay - currentDay;
                   if (diff === 0) { tone = 'danger'; badgeLabel = 'Hari Ini!'; iconCls = 'fa-exclamation'; }

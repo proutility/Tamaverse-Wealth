@@ -942,6 +942,7 @@ function renderNotifs() {
 
         // 2. Notif Cicilan
         debts.filter(d => d.remaining > 0).forEach(d => {
+            if (d.startYM && /^\d{4}-\d{2}$/.test(d.startYM) && ym < d.startYM) return;
             let dueDay = parseInt(d.date.split('-')[2]);
             if(!isNaN(dueDay)) {
                 let diff = dueDay - currentDay;

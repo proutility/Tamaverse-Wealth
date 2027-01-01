@@ -971,8 +971,11 @@ async function editDebt(i) {
       <input id="swal-debt-name" type="text" class="swal2-custom-input" style="width:100%; box-sizing:border-box; margin-bottom:14px;" value="${escapeHtml(d.name)}">
       <div style="text-align:left; font-size:0.75rem; font-weight:700; color:var(--muted); margin-bottom:5px; text-transform:uppercase;">Total Pinjaman (Rp)</div>
       <input id="swal-debt-total" type="text" inputmode="numeric" class="swal2-custom-input" style="width:100%; box-sizing:border-box; margin-bottom:14px;" value="${Number(d.total || 0).toLocaleString('id-ID')}" oninput="formatRupiahInput(this)">
-      <div style="text-align:left; font-size:0.75rem; font-weight:700; color:var(--muted); margin-bottom:5px; text-transform:uppercase;">Tanggal Jatuh Tempo</div>
-      <input id="swal-debt-date" type="date" class="swal2-custom-input" style="width:100%; box-sizing:border-box;" value="${escapeHtml(d.date || '')}">
+      <div style="text-align:left; font-size:0.75rem; font-weight:700; color:var(--muted); margin-bottom:5px; text-transform:uppercase;">Tanggal Jatuh Tempo / Estimasi Lunas</div>
+      <input id="swal-debt-date" type="date" class="swal2-custom-input" style="width:100%; box-sizing:border-box; margin-bottom:14px;" value="${escapeHtml(d.date || '')}">
+      <div style="text-align:left; font-size:0.75rem; font-weight:700; color:var(--muted); margin-bottom:5px; text-transform:uppercase;">Mulai Pengingat Bulan (Opsional)</div>
+      <input id="swal-debt-startym" type="month" class="swal2-custom-input" style="width:100%; box-sizing:border-box;" value="${escapeHtml(d.startYM || '')}">
+      <div style="text-align:left; font-size:0.72rem; color:var(--muted); margin-top:5px;">Contoh: isi <strong>2027-02</strong> jika Januari belum perlu bayar / sudah dibayar saat akad.</div>
     `,
     showCancelButton: true,
     confirmButtonText: 'Simpan',
@@ -983,8 +986,9 @@ async function editDebt(i) {
       const name = document.getElementById('swal-debt-name').value.trim();
       const total = parseRupiahInput(document.getElementById('swal-debt-total').value);
       const date = document.getElementById('swal-debt-date').value || d.date;
+      const startYM = (document.getElementById('swal-debt-startym').value || '').trim();
       if (!name || total < 0) { Swal.showValidationMessage('Data tidak valid!'); return false; }
-      return { name, total, date };
+      return { name, total, date, startYM };
     }
   });
   if (res.isConfirmed) {
@@ -994,6 +998,8 @@ async function editDebt(i) {
     d.total = res.value.total;
     d.remaining = newRemaining;
     d.date = res.value.date;
+    if (res.value.startYM) d.startYM = res.value.startYM;
+    else delete d.startYM;
     save(); update();
   }
 }
