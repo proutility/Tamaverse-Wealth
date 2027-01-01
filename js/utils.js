@@ -1,0 +1,193 @@
+// Tamaverse Wealth - Shared Helpers & UI Utilities
+
+// ========================================================
+// Fungsi Tombol Menu HP (Buka/Tutup Sidebar)
+// ========================================================
+// Fungsi Mode Fokus (Desktop)
+function toggleDesktopSidebar() {
+    document.body.classList.toggle('sidebar-collapsed');
+}
+function toggleSidebar() {
+  const sidebar = document.querySelector('.sidebar');
+  const overlay = document.getElementById('mobileOverlay');
+  if(sidebar && overlay) {
+    sidebar.classList.toggle('open');
+    overlay.classList.toggle('show');
+  }
+}
+
+
+// ================= FUNGSI BANTUAN =================
+function escapeHtml(val) {
+    if (val === null || val === undefined) return "";
+    return String(val)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+
+function safeHref(url) {
+    try {
+        const parsed = new URL(url);
+        if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+            return escapeHtml(parsed.href);
+        }
+    } catch (e) {}
+    return null;
+}
+
+function csvCell(val) {
+    let s = (val === null || val === undefined) ? "" : String(val);
+    // Netralisir CSV Formula Injection (Excel / Sheets)
+    if (/^[=+\-@\t\r]/.test(s)) {
+        s = "'" + s;
+    }
+    return `"${s.replace(/"/g, '""')}"`;
+}
+
+function downloadCSV(filename, rows) {
+    const csvContent = "\uFEFF" + rows.map(row => row.map(csvCell).join(",")).join("\r\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.setAttribute("href", url);
+    link.setAttribute("download", filename);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// FITUR BARU: Fungsi mendapatkan ucapan berdasarkan jam
+function getGreeting() {
+    const hour = new Date().getHours();
+    if (hour >= 5 && hour < 11) return "Selamat Pagi";
+    if (hour >= 11 && hour < 15) return "Selamat Siang";
+    if (hour >= 15 && hour < 18) return "Selamat Sore";
+    return "Selamat Malam";
+}
+function getGreetingIcon() {
+    const hour = new Date().getHours();
+    if (hour >= 5 && hour < 11) return "☕";
+    if (hour >= 11 && hour < 15) return "☀️";
+    if (hour >= 15 && hour < 18) return "🌇";
+    return "🌙";
+}
+
+
+function getCatIcon(catName) {
+    let c = catName ? catName.toLowerCase() : "";
+    if (c.includes('pokok') || c.includes('makan') || c.includes('belanja')) return '<i class="fas fa-shopping-basket" style="color: #3b82f6;"></i>';
+    if (c.includes('transport') || c.includes('bensin')) return '<i class="fas fa-gas-pump" style="color: #f59e0b;"></i>';
+    if (c.includes('cicilan') || c.includes('tagihan') || c.includes('hutang')) return '<i class="fas fa-file-invoice-dollar" style="color: #ef4444;"></i>';
+    if (c.includes('hiburan') || c.includes('date') || c.includes('nonton')) return '<i class="fas fa-ticket-alt" style="color: #8b5cf6;"></i>';
+    if (c.includes('gaji') || c.includes('bonus') || c.includes('dividen')) return '<i class="fas fa-hand-holding-usd" style="color: #10b981;"></i>';
+    if (c.includes('kuota') || c.includes('pulsa') || c.includes('internet')) return '<i class="fas fa-wifi" style="color: #06b6d4;"></i>';
+    if (c.includes('nikah') || c.includes('wedding')) return '<i class="fas fa-ring" style="color: #ec4899;"></i>';
+    return '<i class="fas fa-tag" style="color: #94a3b8;"></i>'; // Icon Default
+}
+// ================= FUNGSI NAVIGASI & MENU (UPDATE) =================
+
+const formatRp = (angka) => {
+  if(isBalanceHidden) return "***.***";
+  return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(angka);
+};
+
+// FITUR BARU: Toggle Hide Balance
+function toggleHideBalance() {
+  isBalanceHidden = !isBalanceHidden;
+  let eyeIcons = document.querySelectorAll(".toggle-eye-icon");
+  
+  eyeIcons.forEach(icon => {
+      if(isBalanceHidden) {
+          icon.classList.remove("fa-eye");
+          icon.classList.add("fa-eye-slash");
+          icon.style.color = "#3b82f6";
+      } else {
+          icon.classList.remove("fa-eye-slash");
+          icon.classList.add("fa-eye");
+          icon.style.color = "#94a3b8";
+      }
+  });
+  update();
+}
+
+
+function toggleAccordion(element) {
+  element.nextElementSibling.classList.toggle('active');
+  let icon = element.querySelector('.fa-chevron-down, .fa-chevron-up');
+  if(icon.classList.contains('fa-chevron-down')){ icon.classList.replace('fa-chevron-down', 'fa-chevron-up'); } 
+  else { icon.classList.replace('fa-chevron-up', 'fa-chevron-down'); }
+}
+
+function triggerAnim(id, diff, invertColor = false) {
+  let el = document.getElementById(id);
+  if(!el) return;
+  el.className = "anim-float"; 
+  void el.offsetWidth; 
+  let sign = diff > 0 ? "+ " : "- ";
+  
+  if(isBalanceHidden) el.innerText = sign + "***.***";
+  else el.innerText = sign + formatRp(Math.abs(diff));
+  
+  let isGood = diff > 0;
+  if (invertColor) isGood = diff < 0; 
+  el.classList.add(isGood ? "anim-up" : "anim-down");
+}
+
+
+// ==========================================
+// FITUR BARU: POP-UP INPUT MODERN & ELEGAN
+// ==========================================
+// 2. Mesin Pop-up Pintar
+window.modernPrompt = async function(title, defaultValue = '', inputType = 'text') {
+    const { value } = await Swal.fire({
+        titleText: title,
+        input: inputType,
+        inputValue: defaultValue,
+        showCancelButton: true,
+        confirmButtonText: '<i class="fas fa-save"></i> Simpan',
+        cancelButtonText: 'Batal',
+        confirmButtonColor: '#3b82f6',
+        cancelButtonColor: '#f1f5f9',
+        customClass: {
+            popup: 'swal2-custom-popup',
+            input: 'swal2-custom-input',
+            cancelButton: 'swal2-cancel-btn'
+        },
+        didOpen: () => {
+            // Ubah warna teks tombol batal biar abu-abu elegan
+            const cancelBtn = Swal.getCancelButton();
+            cancelBtn.style.color = '#475569';
+        }
+    });
+    return value; // Bakal undefined kalau di-cancel
+};
+
+
+// ==========================================
+// FUNGSI TRIGGER NOTIFIKASI SYSTEM HP (POP-UP)
+// ==========================================
+function sendSystemNotification(title, message) {
+    if (!("Notification" in window)) return;
+
+    if (Notification.permission === "granted") {
+        // Jika pakai Service Worker (PWA)
+        if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+            navigator.serviceWorker.ready.then(registration => {
+                registration.showNotification(title, {
+                    body: message,
+                    icon: 'logo.png', // Pastikan logo.png ada di folder GitHub lo
+                    badge: 'logo.png',
+                    vibrate: [200, 100, 200]
+                });
+            });
+        } else {
+            // Fallback kalau SW belum siap
+            new Notification(title, { body: message, icon: 'logo.png' });
+        }
+    }
+}
+
