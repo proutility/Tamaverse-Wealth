@@ -51,7 +51,8 @@ service cloud.firestore {
 
       // Sub-collection v2: goals, debts, wedding
       match /collections/{docId} {
-        allow read, delete: if isOwner(userId) && docId in ['goals', 'debts', 'wedding'];
+        allow read: if isOwner(userId);
+        allow delete: if isOwner(userId) && docId in ['goals', 'debts', 'wedding'];
         allow create, update: if isOwner(userId)
           && (
             (docId in ['goals', 'debts']
@@ -66,21 +67,24 @@ service cloud.firestore {
 
       // Sub-collection v2 bulanan: budgets, assets, transactions
       match /budgets/{ym} {
-        allow read, delete: if isOwner(userId) && isValidMonthKey(ym);
+        allow read: if isOwner(userId);
+        allow delete: if isOwner(userId) && isValidMonthKey(ym);
         allow create, update: if isOwner(userId) && isValidMonthKey(ym)
           && request.resource.data.keys().hasOnly(['items', 'lastUpdated'])
           && request.resource.data.items is list;
       }
 
       match /assets/{ym} {
-        allow read, delete: if isOwner(userId) && isValidMonthKey(ym);
+        allow read: if isOwner(userId);
+        allow delete: if isOwner(userId) && isValidMonthKey(ym);
         allow create, update: if isOwner(userId) && isValidMonthKey(ym)
           && request.resource.data.keys().hasOnly(['items', 'lastUpdated'])
           && request.resource.data.items is list;
       }
 
       match /transactions/{ym} {
-        allow read, delete: if isOwner(userId) && isValidMonthKey(ym);
+        allow read: if isOwner(userId);
+        allow delete: if isOwner(userId) && isValidMonthKey(ym);
         allow create, update: if isOwner(userId) && isValidMonthKey(ym)
           && request.resource.data.keys().hasOnly(['items', 'lastUpdated'])
           && request.resource.data.items is list;

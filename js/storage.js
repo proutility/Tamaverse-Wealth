@@ -82,7 +82,8 @@ async function loadDataFromFirebase() {
     }
   } catch (error) {
     console.error("Gagal narik data dari server:", error);
-    alert("Gagal narik data dari server bro!");
+    const code = error && error.code ? ` (${error.code})` : "";
+    alert("Gagal narik data dari server bro!" + code);
   }
 }
 
