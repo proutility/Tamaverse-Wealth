@@ -469,10 +469,10 @@ return `
     </div>
     <div class="bud-hero-info">
       <div class="bud-hero-head">
-        <span id="budgetCardTitle" class="bud-hero-label">Ringkasan Anggaran</span>
+        <span id="budgetCardTitle" class="bud-hero-label">Monthly Budget</span>
         <span id="budgetDaysLeft" class="bud-days-pill"><i class="far fa-clock"></i> -</span>
       </div>
-      <div id="budgetVsLiquid" class="bud-hero-main">Rp 0 <small>/ Rp 0</small></div>
+      <div id="budgetVsLiquid" class="bud-hero-main">Rp 0 <small>spent of Rp 0</small></div>
       <div id="budgetHeroMeta" class="bud-hero-meta"></div>
     </div>
   </div>

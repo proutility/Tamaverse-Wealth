@@ -688,7 +688,6 @@ function renderBudgetList(list, ym) {
       const pctClamp = Math.min(100, Math.max(0, pctAll));
       const isOverAll = spentAll > targetAll && targetAll > 0;
       const sisaAll = Math.max(0, targetAll - spentAll);
-      const dailySafe = isThisMonth && sisaAll > 0 ? Math.round(sisaAll / daysLeft) : 0;
 
       const arc = document.getElementById('budgetHeroRingArc');
       const pctEl = document.getElementById('budgetHeroPct');
@@ -702,17 +701,14 @@ function renderBudgetList(list, ym) {
         arc.style.stroke = isOverAll ? '#fb7185' : (pctAll >= 80 ? '#fbbf24' : '#34d399');
       }
       if (pctEl) pctEl.innerText = `${pctAll}%`;
-      if (daysEl) daysEl.innerHTML = `<i class="far fa-clock"></i> ${isThisMonth ? `${daysLeft} hr tersisa` : `${daysInMonth} hari`}`;
+      if (daysEl) daysEl.innerHTML = `<i class="far fa-clock"></i> ${isThisMonth ? `${daysLeft} days left` : `${daysInMonth} days`}`;
       if (mainEl) mainEl.innerHTML = isBalanceHidden
-        ? `Rp *** <small>/ Rp ***</small>`
-        : `${formatRp(spentAll)} <small>/ ${formatRp(targetAll)}</small>`;
+        ? `Rp *** <small>spent of Rp ***</small>`
+        : `${formatRp(spentAll)} <small>spent of ${formatRp(targetAll)}</small>`;
       if (metaEl) {
-        const chips = [`<span class="bh-chip"><i class="fas fa-wallet"></i> Kas: ${isBalanceHidden ? 'Rp ***' : formatRp(cash)}</span>`];
+        const chips = [`<span class="bh-chip"><i class="fas fa-wallet"></i> Bank Balance: ${isBalanceHidden ? 'Rp ***' : formatRp(cash)}</span>`];
         if (targetAll > 0) {
-          chips.push(`<span class="bh-chip ${isOverAll ? 'is-bad' : ''}"><i class="fas ${isOverAll ? 'fa-triangle-exclamation' : 'fa-shield-halved'}"></i> ${isOverAll ? 'Overbudget ' + (isBalanceHidden ? '***' : formatRp(spentAll - targetAll)) : 'Sisa ' + (isBalanceHidden ? '***' : formatRp(sisaAll))}</span>`);
-        }
-        if (dailySafe > 0) {
-          chips.push(`<span class="bh-chip is-accent"><i class="fas fa-calendar-day"></i> Aman ${isBalanceHidden ? '***' : formatRp(dailySafe)}/hr</span>`);
+          chips.push(`<span class="bh-chip ${isOverAll ? 'is-bad' : 'is-accent'}"><i class="fas ${isOverAll ? 'fa-triangle-exclamation' : 'fa-circle-check'}"></i> ${isOverAll ? 'Overbudget: ' + (isBalanceHidden ? '***' : formatRp(spentAll - targetAll)) : 'Remaining: ' + (isBalanceHidden ? '***' : formatRp(sisaAll))}</span>`);
         }
         metaEl.innerHTML = chips.join('');
       }
