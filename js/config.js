@@ -3,9 +3,11 @@
 // ========================================================
 // KONFIGURASI FIREBASE CLOUD
 // ========================================================
+const isArtamaVercelHost = typeof window !== 'undefined' && window.location.hostname === 'artama.vercel.app';
+
 const firebaseConfig = {
   apiKey: "AIzaSyCfz1UlF0HD3eZSwridBibwGMqn3-Z8Mu8",
-  authDomain: "pratama-finance.firebaseapp.com",
+  authDomain: isArtamaVercelHost ? "artama.vercel.app" : "pratama-finance.firebaseapp.com",
   projectId: "pratama-finance",
   storageBucket: "pratama-finance.firebasestorage.app",
   messagingSenderId: "38799030041",
