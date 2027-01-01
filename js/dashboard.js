@@ -292,6 +292,9 @@ function update(){
                 else if (t.type === 'jual_aset') displayIcon = `<i class="fas fa-coins" style="color: #d97706;"></i>`;
 
                 let catBadge = t.category ? `<span class="asset-tag-chip">${escapeHtml(t.category)}${t.subCategory ? ' · ' + escapeHtml(t.subCategory) : ''}</span>` : "";
+                if (t.type === 'transfer' && t.adminFee > 0) {
+                    catBadge += ` <span class="asset-tag-chip" style="color:var(--danger); border-color:rgba(239,68,68,0.28);">Admin ${isBalanceHidden ? '***' : formatRp(t.adminFee)}</span>`;
+                }
                 let walletMeta = t.targetWalletName
                     ? `<i class="fas fa-wallet" style="opacity:0.6;"></i> ${escapeHtml(t.walletName)} <i class="fas fa-arrow-right" style="font-size:0.62rem;"></i> ${escapeHtml(t.targetWalletName)}`
                     : `<i class="fas fa-wallet" style="opacity:0.6;"></i> ${escapeHtml(t.walletName)}`;

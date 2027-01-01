@@ -42,6 +42,8 @@ function handleTypeChange() {
   
   if (assetTarget) assetTarget.style.display = showTarget ? "block" : "none";
   if (assetTargetWrap) assetTargetWrap.style.display = showTarget ? "flex" : "none";
+  const feeWrap = document.getElementById("trxAdminFeeWrap");
+  if (feeWrap) feeWrap.style.display = (type === 'transfer') ? "flex" : "none";
   if (trxCat) trxCat.style.display = showCat ? "block" : "none";
   if (trxCatWrap) trxCatWrap.style.display = showCat ? "flex" : "none";
   
@@ -458,10 +460,37 @@ async function addTransaction(){
     if(assetIdxRaw === "") return alert("Pilih rekening tujuan bro!");
     let assetIdx = parseInt(assetIdxRaw, 10);
     if(walletIdx === assetIdx) return alert("Pilih rekening tujuan yang berbeda bro!");
-    if(trxAssets[walletIdx].value < amountVal) return alert("Saldo ga cukup buat transfer!");
-    trxAssets[walletIdx].value -= amountVal;
+    const feeVal = parseRupiahInput(document.getElementById("trxAdminFee")?.value);
+    const totalDebit = amountVal + feeVal;
+    if(trxAssets[walletIdx].value < totalDebit) {
+      return alert(`Saldo ga cukup buat transfer! Butuh ${formatRp(totalDebit)}${feeVal > 0 ? ` (termasuk admin ${formatRp(feeVal)})` : ''}.`);
+    }
+    trxAssets[walletIdx].value -= totalDebit;
     trxAssets[assetIdx].value += amountVal;
     targetWalletName = trxAssets[assetIdx].name;
+    let finalTrxId = Date.now();
+    const trfObj = { id: finalTrxId, amount: amountVal, desc, date, type, walletName: trxAssets[walletIdx].name, category: null, subCategory: null, targetWalletName };
+    if (feeVal > 0) trfObj.adminFee = feeVal;
+    transactions.push(trfObj);
+    if (feeVal > 0) {
+      transactions.push({
+        id: finalTrxId + 1,
+        parentTransferId: finalTrxId,
+        amount: feeVal,
+        desc: `Biaya Admin: ${desc}`,
+        date,
+        type: 'expense',
+        walletName: trxAssets[walletIdx].name,
+        category: 'Cicilan / Tagihan',
+        subCategory: null
+      });
+    }
+    document.getElementById("amount").value = "";
+    document.getElementById("desc").value = "";
+    if (document.getElementById("trxAdminFee")) document.getElementById("trxAdminFee").value = "";
+    save(); update();
+    if (typeof showSaveToast === 'function') showSaveToast('success', feeVal > 0 ? `Transfer disimpan (+ admin ${formatRp(feeVal)})!` : 'Transfer berhasil disimpan!');
+    return;
   }
 
   let finalCategory = (type === 'expense' || type === 'income') ? category : null;
@@ -523,6 +552,20 @@ async function deleteTransaction(index) {
   }
 
   transactions.splice(index, 1);
+
+  // Hapus & kembalikan juga Biaya Admin yang tertaut dengan transfer ini
+  if (trx.type === 'transfer' && trx.id !== undefined) {
+    for (let k = transactions.length - 1; k >= 0; k--) {
+      if (transactions[k].parentTransferId === trx.id) {
+        const feeTrx = transactions[k];
+        if (Array.isArray(mAssets)) {
+          const fSrc = mAssets.find(a => a.name === feeTrx.walletName);
+          if (fSrc) fSrc.value += feeTrx.amount;
+        }
+        transactions.splice(k, 1);
+      }
+    }
+  }
   save(); update();
   if (typeof showSaveToast === 'function') showSaveToast('success', 'Transaksi dihapus & saldo dikembalikan.');
 }

@@ -410,6 +410,15 @@ return `
         <label id="assetTargetLabel">Tujuan</label>
         <select id="assetTargetSelect" style="display:none;"><option value="">-- Pilih Tujuan --</option></select>
       </div>
+      <div class="trx-field" id="trxAdminFeeWrap" style="display:none;">
+        <label>Biaya Admin (Rp)</label>
+        <input type="text" inputmode="numeric" id="trxAdminFee" placeholder="0 (Gratis)" oninput="formatRupiahInput(this)">
+        <div class="fee-chips">
+          <button type="button" onclick="setAdminFeeInput('trxAdminFee', 0)">Gratis</button>
+          <button type="button" onclick="setAdminFeeInput('trxAdminFee', 2500)">BI-FAST 2.500</button>
+          <button type="button" onclick="setAdminFeeInput('trxAdminFee', 6500)">Online 6.500</button>
+        </div>
+      </div>
       <div class="trx-field" id="trxCatWrap">
         <label>Kategori</label>
         <select id="trxCategory" onchange="handleTrxCategoryChange()"></select>
@@ -799,6 +808,15 @@ return `
     <div class="qa-field" id="qaTargetWrap" style="display:none;">
       <label id="qaTargetLabel">Rekening Tujuan</label>
       <select id="qaTarget"></select>
+    </div>
+    <div class="qa-field" id="qaAdminFeeWrap" style="display:none;">
+      <label>Biaya Admin (Opsional)</label>
+      <input type="text" inputmode="numeric" id="qaAdminFee" placeholder="0 (Gratis)" oninput="formatRupiahInput(this)">
+      <div class="fee-chips">
+        <button type="button" onclick="setAdminFeeInput('qaAdminFee', 0)">Gratis</button>
+        <button type="button" onclick="setAdminFeeInput('qaAdminFee', 2500)">BI-FAST 2.500</button>
+        <button type="button" onclick="setAdminFeeInput('qaAdminFee', 6500)">Online 6.500</button>
+      </div>
     </div>
     <div class="qa-field" id="qaCatWrap">
       <label>Kategori</label>

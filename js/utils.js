@@ -114,14 +114,22 @@ async function modernConfirm(title, text = '', confirmText = 'Ya, Hapus') {
 
 let quickAddCurrentType = 'expense';
 
+function setAdminFeeInput(id, amount) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.value = amount > 0 ? amount.toLocaleString('id-ID') : '';
+}
+
 function openQuickAdd(type = 'expense') {
     const sheet = document.getElementById('quickAddSheet');
     if (!sheet) return;
     setQuickAddType(type);
     const qaAmount = document.getElementById('qaAmount');
     const qaDesc = document.getElementById('qaDesc');
+    const qaFee = document.getElementById('qaAdminFee');
     if (qaAmount) qaAmount.value = '';
     if (qaDesc) qaDesc.value = '';
+    if (qaFee) qaFee.value = '';
     populateQuickAddDropdowns();
     sheet.classList.add('show');
     setTimeout(() => { if (qaAmount) qaAmount.focus(); }, 180);
@@ -139,11 +147,13 @@ function setQuickAddType(type) {
     });
     const targetWrap = document.getElementById('qaTargetWrap');
     const targetLabel = document.getElementById('qaTargetLabel');
+    const feeWrap = document.getElementById('qaAdminFeeWrap');
     const catWrap = document.getElementById('qaCatWrap');
     const subWrap = document.getElementById('qaSubCatWrap');
     const needsTarget = (type === 'transfer' || type === 'beli_aset');
     if (targetWrap) targetWrap.style.display = needsTarget ? 'block' : 'none';
     if (targetLabel) targetLabel.innerText = type === 'beli_aset' ? 'Target Investasi / Aset' : 'Rekening Tujuan';
+    if (feeWrap) feeWrap.style.display = type === 'transfer' ? 'block' : 'none';
     if (catWrap) catWrap.style.display = needsTarget ? 'none' : 'block';
     if (subWrap && needsTarget) subWrap.style.display = 'none';
     populateQuickAddDropdowns();
@@ -259,8 +269,12 @@ async function submitQuickAdd() {
         if (targetRaw === '') return alert(quickAddCurrentType === 'beli_aset' ? 'Pilih aset tujuan dulu!' : 'Pilih rekening tujuan dulu!');
         const targetIdx = parseInt(targetRaw, 10);
         if (walletIdx === targetIdx) return alert('Sumber dan tujuan tidak boleh sama!');
-        if (curAssets[walletIdx].value < amountVal) return alert('Saldo rekening tidak cukup!');
-        curAssets[walletIdx].value -= amountVal;
+        const adminFee = quickAddCurrentType === 'transfer' ? parseRupiahInput(document.getElementById('qaAdminFee')?.value) : 0;
+        const totalDebit = amountVal + adminFee;
+        if (curAssets[walletIdx].value < totalDebit) {
+            return alert(`Saldo rekening tidak cukup! Butuh ${formatRp(totalDebit)}${adminFee > 0 ? ` (termasuk admin ${formatRp(adminFee)})` : ''}.`);
+        }
+        curAssets[walletIdx].value -= totalDebit;
         const tgtAsset = curAssets[targetIdx];
         if (quickAddCurrentType === 'beli_aset' && isInvestAssetType(tgtAsset.type)) {
             const baseCost = getAssetCostBasis(tgtAsset);
@@ -268,6 +282,38 @@ async function submitQuickAdd() {
         }
         tgtAsset.value += amountVal;
         targetWalletName = tgtAsset.name;
+
+        const todayStr = new Date().toISOString().split('T')[0];
+        const trxId = Date.now();
+        const newTrx = {
+            id: trxId,
+            amount: amountVal,
+            desc,
+            date: todayStr,
+            type: quickAddCurrentType,
+            walletName: curAssets[walletIdx].name,
+            category: null,
+            subCategory: null,
+            targetWalletName
+        };
+        if (adminFee > 0) newTrx.adminFee = adminFee;
+        transactions.push(newTrx);
+        if (adminFee > 0) {
+            transactions.push({
+                id: trxId + 1,
+                parentTransferId: trxId,
+                amount: adminFee,
+                desc: `Biaya Admin: ${desc}`,
+                date: todayStr,
+                type: 'expense',
+                walletName: curAssets[walletIdx].name,
+                category: 'Cicilan / Tagihan',
+                subCategory: null
+            });
+        }
+        save(); update(); closeQuickAdd();
+        if (typeof showSaveToast === 'function') showSaveToast('success', adminFee > 0 ? `Transfer dicatat (+ admin ${formatRp(adminFee)})!` : 'Transaksi berhasil dicatat!');
+        return;
     }
 
     const todayStr = new Date().toISOString().split('T')[0];

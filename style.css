@@ -3214,3 +3214,18 @@ button, .nav-item, .menu-btn, .rem-row, .asset-preset-chip, .asset-group-head {
   .trx-mini-sum { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .tms-item { padding: 10px 12px; }
 }
+
+/* Transfer Admin Fee Quick Chips */
+.fee-chips {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px;
+}
+.fee-chips button {
+  padding: 5px 10px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--surface-alt);
+  color: var(--muted); font-size: 0.7rem; font-weight: 700;
+  cursor: pointer; transition: all 0.14s ease;
+}
+.fee-chips button:hover {
+  border-color: var(--primary-accent); color: var(--primary);
+  background: var(--primary-soft);
+}
