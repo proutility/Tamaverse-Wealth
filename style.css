@@ -667,6 +667,7 @@ body.landing-active ::-webkit-scrollbar { display: none !important; width: 0 !im
 /* ========================================================= */
 /* PINDAHAN DARI app.js: SWEETALERT2 & LOADER                */
 /* ========================================================= */
+.swal2-container { z-index: 100000 !important; }
 .swal2-custom-popup { border-radius: 20px !important; padding: 20px !important; box-shadow: 0 20px 40px rgba(0,0,0,0.1) !important; }
 .swal2-custom-input { border-radius: 14px !important; border: 2px solid #e2e8f0 !important; font-size: 1.1rem !important; padding: 15px !important; transition: all 0.2s; text-align: center; font-weight: 600; color: #1e293b !important; }
 .swal2-custom-input:focus { border-color: #3b82f6 !important; box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1) !important; outline: none !important; }
