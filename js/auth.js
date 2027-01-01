@@ -343,7 +343,7 @@ function renderLandingPage() {
                       </div>
                   </div>
                   <div class="lp-footer-meta">
-                      <strong>ArTama</strong> &nbsp;·&nbsp; <span style="font-family:'IBM Plex Mono',monospace; font-size:0.74rem;">ASET · MUTASI · ANGGARAN</span>
+                      &copy; ${new Date().getFullYear()} <strong>ArTama</strong>. All rights reserved.
                   </div>
               </footer>
           </div>
