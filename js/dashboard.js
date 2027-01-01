@@ -11,29 +11,49 @@ function update(){
       let activeDebts = debts.filter(d => d.remaining > 0);
       
       if(activeDebts.length > 0) {
-          let tempHTML = `<div class="reminder-card"><div class="reminder-title"><i class="fas fa-bell" style="color: var(--warning);"></i> Status Cicilan Bulanan</div>`;
-          let monthNames = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
-          
-          activeDebts.forEach(d => {
+          let monthShort = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Ags", "Sep", "Okt", "Nov", "Des"];
+          const rows = activeDebts.map(d => {
               let parts = d.date.split('-');
               let dueYear = parts[0]; let dueMonth = parseInt(parts[1]) - 1; let dueDay = parseInt(parts[2]);
-              let lunasStr = isNaN(dueMonth) ? "Belum Diatur" : monthNames[dueMonth] + " " + dueYear;
-              let warningText = "";
-              
+              let lunasStr = isNaN(dueMonth) ? "Belum diatur" : `${monthShort[dueMonth]} ${dueYear}`;
               let isPaidThisMonth = transactions.some(t => t.type === 'expense' && t.desc.toLowerCase().includes(d.name.toLowerCase()) && t.date.startsWith(currentMonthPrefix));
 
-              if (isPaidThisMonth) warningText = `<span style="color: var(--success); font-weight: 700; font-size: 0.85rem; margin-left: 10px; background: #dcfce7; padding: 2px 8px; border-radius: 4px;">(Sudah Dibayar Bulan Ini ✓)</span>`;
-              else if (!isNaN(dueDay)) {
+              let tone = 'safe';
+              let badgeLabel = 'Terjadwal';
+              let iconCls = 'fa-calendar-check';
+              if (isPaidThisMonth) {
+                  tone = 'paid'; badgeLabel = 'Lunas Bulan Ini'; iconCls = 'fa-check';
+              } else if (!isNaN(dueDay)) {
                   let diff = dueDay - currentDay;
-                  if (diff === 0) warningText = `<span style="color: var(--danger); font-weight: 700; font-size: 0.85rem; margin-left: 10px; background: #fee2e2; padding: 2px 8px; border-radius: 4px;">(HARI INI JATUH TEMPO!)</span>`;
-                  else if (diff > 0 && diff <= 7) warningText = `<span style="color: var(--danger); font-weight: 700; font-size: 0.85rem; margin-left: 10px; background: #fee2e2; padding: 2px 8px; border-radius: 4px;">(H-${diff} Jatuh Tempo)</span>`;
-                  else if (diff < 0) warningText = `<span style="color: #b91c1c; font-weight: 700; font-size: 0.85rem; margin-left: 10px; background: #fef08a; padding: 2px 8px; border-radius: 4px;">(Lewat ${Math.abs(diff)} hari)</span>`;
-                  else warningText = `<span style="color: var(--primary-dark); font-weight: 600; font-size: 0.85rem; margin-left: 10px; background: #eff6ff; padding: 2px 8px; border-radius: 4px;">(Aman, ${diff} hari lagi)</span>`;
+                  if (diff === 0) { tone = 'danger'; badgeLabel = 'Hari Ini!'; iconCls = 'fa-exclamation'; }
+                  else if (diff > 0 && diff <= 7) { tone = 'warn'; badgeLabel = `H-${diff}`; iconCls = 'fa-clock'; }
+                  else if (diff < 0) { tone = 'danger'; badgeLabel = `Lewat ${Math.abs(diff)} hr`; iconCls = 'fa-triangle-exclamation'; }
+                  else { tone = 'safe'; badgeLabel = `Aman · ${diff} hr lagi`; iconCls = 'fa-calendar-day'; }
               }
-              tempHTML += `<div class="reminder-item"><i class="fas fa-chevron-right"></i> <span><strong>${escapeHtml(d.name)}</strong> - Tgl <strong>${isNaN(dueDay) ? '-' : dueDay}</strong> <span style="color:#64748b; font-size: 0.85rem;">(Lunas: ${lunasStr})</span> ${warningText}</span></div>`;
-          });
-          tempHTML += `</div>`;
-          reminderHTML = tempHTML;
+
+              return `
+                <div class="rem-row" onclick="showPage('hutang')" role="button" tabindex="0">
+                  <div class="rem-left">
+                    <span class="rem-ico is-${tone}"><i class="fas ${iconCls}"></i></span>
+                    <div class="rem-meta">
+                      <strong>${escapeHtml(d.name)}</strong>
+                      <small>Jatuh tempo tgl ${isNaN(dueDay) ? '-' : dueDay} · Estimasi lunas ${lunasStr}</small>
+                    </div>
+                  </div>
+                  <span class="rem-pill is-${tone}">${badgeLabel}</span>
+                </div>
+              `;
+          }).join('');
+
+          reminderHTML = `
+            <div class="rem-card">
+              <div class="rem-head">
+                <span class="rem-label"><i class="fas fa-bell"></i> Pengingat Cicilan</span>
+                <button type="button" class="rem-link" onclick="showPage('hutang')">Lihat semua <i class="fas fa-chevron-right"></i></button>
+              </div>
+              <div class="rem-list">${rows}</div>
+            </div>
+          `;
       }
       reminderContainer.innerHTML = reminderHTML;
   }

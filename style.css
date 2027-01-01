@@ -38,7 +38,7 @@
   --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
-body { font-family: 'Inter', sans-serif; margin: 0; background: var(--bg); color: var(--text); display: flex; height: 100vh; overflow: hidden; transition: background-color 0.25s ease, color 0.25s ease; }
+body { font-family: 'Inter', sans-serif; margin: 0; background: var(--bg); color: var(--text); display: block; min-height: 100vh; overflow-x: hidden; overflow-y: auto; transition: background-color 0.25s ease, color 0.25s ease; }
 
 /* Tabular numbers agar nominal Rp sejajar presisi */
 h2, td, .tabular-nums, #balance, #wealth, #totalDebtDisplay, #resAvg, #resPLNominal, #resTotalReturn, #resFunds, #resModalAwal, #budgetVsLiquid, #wedMaxBudget, #wedTotalGuests {
@@ -69,18 +69,18 @@ h2, td, .tabular-nums, #balance, #wealth, #totalDebtDisplay, #resAvg, #resPLNomi
 /* FITUR BARU: SCROLLBAR ESTETIK ALA MAC/IOS                 */
 /* ========================================================= */
 ::-webkit-scrollbar {
-    width: 8px; /* Lebar scrollbar vertikal */
-    height: 8px; /* Tinggi scrollbar horizontal (misal di tabel) */
+    width: 6px;
+    height: 6px;
 }
 ::-webkit-scrollbar-track {
-    background: transparent; /* Background track dibikin transparan biar clean */
+    background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-    background: #cbd5e1; /* Warna abu-abu kalem */
-    border-radius: 10px; /* Ujungnya melengkung */
+    background: rgba(148, 163, 184, 0.35);
+    border-radius: 99px;
 }
 ::-webkit-scrollbar-thumb:hover {
-    background: #94a3b8; /* Warnanya sedikit gelap pas di-hover */
+    background: rgba(100, 116, 139, 0.55);
 }
 
 /* --- SIDEBAR MODERN SAAS --- */
@@ -177,7 +177,7 @@ h2, td, .tabular-nums, #balance, #wealth, #totalDebtDisplay, #resAvg, #resPLNomi
 }
 
 /* --- MAIN CONTENT --- */
-.main-content { flex: 1; overflow-y: auto; padding: 30px; position: relative; z-index: 1; background-color: var(--bg); }
+.main-content { flex: 1; overflow: visible; padding: 30px; position: relative; z-index: 1; background-color: var(--bg); }
 .page { animation: fadeIn 0.3s ease-in-out; max-width: 1200px; margin: 0 auto; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 .header-title { margin-top: 0; margin-bottom: 0; font-size: 1.8rem; font-weight: 700; color: var(--text); }
@@ -2339,4 +2339,71 @@ input:focus, select:focus { border-color: var(--primary-accent); box-shadow: 0 0
     min-height: 44px; justify-content: center; font-size: 0.68rem; gap: 3px;
   }
   .bottom-nav .nav-item i { font-size: 1.18rem; margin-bottom: 0; }
+}
+
+/* Minimalist Modern Debt Reminder Strip */
+.rem-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 12px 16px;
+  margin-bottom: 18px;
+  box-shadow: var(--shadow-sm);
+}
+.rem-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 8px; padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.rem-label {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.66rem; font-weight: 600; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--muted);
+  display: inline-flex; align-items: center; gap: 7px;
+}
+.rem-label i { color: var(--primary-accent); font-size: 0.72rem; }
+.rem-link {
+  border: none; background: transparent; cursor: pointer;
+  font-size: 0.76rem; font-weight: 700; color: var(--primary);
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 2px 6px; border-radius: 6px;
+  transition: background 0.15s;
+}
+.rem-link:hover { background: var(--primary-soft); }
+.rem-link i { font-size: 0.62rem; }
+.rem-list { display: flex; flex-direction: column; gap: 6px; }
+.rem-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 8px 10px; border-radius: 11px;
+  cursor: pointer; transition: background 0.15s ease;
+}
+.rem-row:hover { background: var(--surface-alt); }
+.rem-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.rem-ico {
+  width: 32px; height: 32px; border-radius: 10px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.78rem;
+}
+.rem-ico.is-paid, .rem-ico.is-safe { background: rgba(16, 185, 129, 0.12); color: #059669; }
+.rem-ico.is-warn { background: rgba(245, 158, 11, 0.14); color: #d97706; }
+.rem-ico.is-danger { background: rgba(239, 68, 68, 0.12); color: #dc2626; }
+.rem-meta { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.rem-meta strong { font-size: 0.88rem; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rem-meta small { font-size: 0.74rem; color: var(--muted); }
+.rem-pill {
+  flex-shrink: 0;
+  font-size: 0.72rem; font-weight: 700;
+  padding: 5px 10px; border-radius: 999px;
+  white-space: nowrap;
+}
+.rem-pill.is-paid, .rem-pill.is-safe { background: rgba(16, 185, 129, 0.12); color: #047857; }
+.rem-pill.is-warn { background: rgba(245, 158, 11, 0.16); color: #b45309; }
+.rem-pill.is-danger { background: rgba(239, 68, 68, 0.14); color: #b91c1c; }
+[data-theme="dark"] .rem-pill.is-paid, [data-theme="dark"] .rem-pill.is-safe,
+[data-theme="dark"] .rem-ico.is-paid, [data-theme="dark"] .rem-ico.is-safe { color: #34d399; }
+[data-theme="dark"] .rem-pill.is-warn, [data-theme="dark"] .rem-ico.is-warn { color: #fbbf24; }
+[data-theme="dark"] .rem-pill.is-danger, [data-theme="dark"] .rem-ico.is-danger { color: #f87171; }
+@media (max-width: 520px) {
+  .rem-row { flex-wrap: wrap; gap: 8px; }
+  .rem-pill { margin-left: 43px; }
 }
